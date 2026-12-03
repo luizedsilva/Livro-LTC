@@ -1,4 +1,4 @@
-# A Máquina de Turing e as Máquinas Virtuais
+# A Máquina de Turing e as Máquinas Virtuais {#sec-maquinas}
 
 ![](/chapters/images/maquinas.png){fig-align="center" width=70%}
 

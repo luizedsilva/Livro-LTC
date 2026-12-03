@@ -1,4 +1,4 @@
-# Introdução à Teoria de Linguagens
+# Introdução à Teoria de Linguagens {#sec-teoria}
 
 ![](/chapters/images/introducao.png){fig-align="center" width=70%}
 

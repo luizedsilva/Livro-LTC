@@ -1,4 +1,4 @@
-# A Análise Semântica e a Geração de Código
+# A Análise Semântica e a Geração de Código {#sec-semantico}
 
 ![](/chapters/images/semantico.png){fig-align="center" width=70%}
 

@@ -1,4 +1,4 @@
-# Fundamentos Matemáticos
+# Fundamentos Matemáticos {#sec-fundamentos}
 
 ![](/chapters/images/fundamentos.png){fig-align="center" width=70%}
 

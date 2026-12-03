@@ -1,4 +1,4 @@
-# As Linguagens Regulares e a Analise Léxica
+# As Linguagens Regulares e a Análise Léxica {#sec-lexico}
 
 ![](/chapters/images/lexico.png){fig-align="center" width="70%"}
 

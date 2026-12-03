@@ -1,2 +1,119 @@
-# Sumário
+# Sumário {#sec-sumario}
 
+Ao longo deste livro, a teoria das linguagens formais e a construção de compiladores foram apresentadas lado a lado. Cada formalismo estudado (expressões regulares, autômatos finitos, gramáticas livres de contexto, autômatos com pilha e máquinas de Turing) foi acompanhado de sua aplicação em uma etapa do processo de compilação, até a obtenção de um compilador completo para a linguagem Simples.
+
+Este capítulo reúne esses conteúdos em uma visão de conjunto. Inicialmente, retoma-se o percurso realizado ao longo dos capítulos. Em seguida, apresenta-se a hierarquia das classes de linguagens e dos modelos de máquina que as reconhecem, com os resultados que estabelecem os limites de cada classe. Por fim, mostra-se como essa hierarquia se reflete na organização de um compilador, acompanhando um único comando da linguagem Simples por todas as etapas da tradução.
+
+## O percurso do livro
+
+O @sec-teoria apresentou as três grandes áreas da Teoria da Computação (complexidade, computabilidade e autômatos) e as perguntas que orientam o estudo: o que pode ser computado, a que custo e com quais modelos de máquina. O @sec-compiladores apresentou o compilador como um programa tradutor organizado em fases de análise e de síntese. O @sec-fundamentos reuniu o vocabulário matemático necessário: conjuntos, funções, relações, grafos, lógica booleana e técnicas de demonstração.
+
+A partir daí, cada capítulo associou uma classe de linguagens a uma etapa do compilador. O @sec-lexico estudou as linguagens regulares, os autômatos finitos e as expressões regulares e os aplicou à análise léxica com Lex/Flex. O @sec-analise-sintatica estudou as linguagens livres de contexto, as gramáticas e os autômatos com pilha e os aplicou à análise sintática com Yacc/Bison. O @sec-maquinas apresentou a máquina de Turing, os limites da computação e a Máquina Virtual Simples, destino do código gerado. O @sec-semantico tratou da análise semântica e da geração de código por meio da tradução dirigida por sintaxe. Finalmente, o @sec-projetos estendeu o compilador com funções, procedimentos e passagem de parâmetros, apoiado na pilha de execução e nos registros de ativação.
+
+Em paralelo, o projeto do compilador da linguagem Simples foi construído de forma incremental, como resume a @tbl-projeto.
+
+| Parte | Capítulo | Componente construído | Ferramenta |
+|:-----:|:--------:|:----------------------|:-----------|
+| 1 | 4 | Analisador léxico | Flex |
+| 2 | 5 | Analisador sintático | Bison |
+| 3 | 7 | Análise semântica e geração de código para a MVS | Bison e C |
+| — | 6 | Interpretador da Máquina Virtual Simples | C |
+| — | 8 | Funções, procedimentos e parâmetros | Bison, C e MVS estendida |
+
+: Etapas do projeto do compilador da linguagem Simples. {#tbl-projeto}
+
+## A hierarquia de linguagens e máquinas
+
+Os modelos estudados formam uma hierarquia: cada modelo acrescenta ao anterior um recurso de memória e, com isso, reconhece uma classe maior de linguagens. A @tbl-hierarquia resume essa relação.
+
+| Classe de linguagens | Formalismo gerador | Reconhecedor | Memória | Capítulo |
+|:---------------------|:-------------------|:-------------|:--------|:--------:|
+| Regulares | Expressões regulares | AFD e AFN | Apenas o estado corrente | 4 |
+| Livres de contexto | Gramáticas livres de contexto | Autômato com pilha | Uma pilha ilimitada | 5 |
+| Decidíveis | — | Máquina de Turing que sempre para | Fita ilimitada | 6 |
+| Turing-reconhecíveis | — | Máquina de Turing | Fita ilimitada | 6 |
+
+: Classes de linguagens, formalismos e modelos de máquina estudados no livro. {#tbl-hierarquia}
+
+Essas classes estão contidas umas nas outras, e cada inclusão é **própria**: em cada nível existe uma linguagem que pertence à classe maior, mas não à menor, conforme ilustra a @fig-hierarquia-linguagens.
+
+![Hierarquia das classes de linguagens estudadas, com um exemplo de linguagem que separa cada classe da anterior.](/chapters/images/hierarquia-linguagens.png){#fig-hierarquia-linguagens fig-align="center" width="90%"}
+
+$$
+\text{Regulares}
+\subsetneq
+\text{Livres de contexto}
+\subsetneq
+\text{Decidíveis}
+\subsetneq
+\text{Turing-reconhecíveis}.
+$$
+
+Cada uma dessas separações foi demonstrada ao longo do livro:
+
+-   A linguagem $\{0^n1^n\mid n\geq0\}$ é livre de contexto, mas **não é regular**, como mostra o lema do bombeamento para linguagens regulares (@sec-bombeamento-regular). O mesmo vale para a linguagem dos parênteses balanceados.
+-   A linguagem $\{a^nb^nc^n\mid n\geq0\}$ é decidível, pois uma máquina de Turing pode verificar as três quantidades, mas **não é livre de contexto**, como mostra o lema do bombeamento para linguagens livres de contexto.
+-   A linguagem $A_{MT}$, formada pelos pares $\langle M,w\rangle$ em que a máquina de Turing $M$ aceita a cadeia $w$, é Turing-reconhecível, pois basta simular $M$ sobre $w$, mas **não é decidível**, como mostra o argumento da diagonalização.
+
+Os dois lemas do bombeamento têm a mesma natureza: ambos exploram a finitude de algum componente do modelo (o número de estados de um autômato finito ou o número de variáveis de uma gramática) para mostrar que cadeias suficientemente longas contêm trechos que podem ser repetidos. Por isso, ambos são utilizados para provar que uma linguagem **não** pertence a uma classe, e nenhum deles é suficiente para provar que uma linguagem pertence a ela.
+
+A decidibilidade também varia ao longo da hierarquia. Para linguagens regulares, os problemas de aceitação, vacuidade e equivalência são decidíveis. Para linguagens livres de contexto, a aceitação e a vacuidade continuam decidíveis, mas a equivalência entre gramáticas deixa de ser. Para máquinas de Turing, até mesmo a aceitação e o problema da parada são indecidíveis. Quanto mais poderoso o modelo, menos se pode decidir algoritmicamente sobre ele.
+
+## Da teoria ao compilador
+
+A organização de um compilador acompanha a hierarquia de linguagens. Cada etapa utiliza o modelo mais simples capaz de realizar sua tarefa, pois modelos mais simples admitem implementações mais eficientes e permitem decidir mais propriedades. A @tbl-fases relaciona cada etapa do compilador ao formalismo correspondente.
+
+| Etapa | Entrada | Saída | Formalismo | Ferramenta | Capítulo |
+|:------|:--------|:------|:-----------|:-----------|:--------:|
+| Análise léxica | Sequência de caracteres | Sequência de *tokens* | Expressões regulares e autômatos finitos | Flex | 4 |
+| Análise sintática | Sequência de *tokens* | Estrutura sintática | Gramáticas livres de contexto e autômatos com pilha | Bison | 5 |
+| Análise semântica | Estrutura sintática | Programa verificado | Tradução dirigida por sintaxe e tabela de símbolos | Ações do Bison | 7 |
+| Geração de código | Programa verificado | Código da MVS | Esquemas de tradução | Ações do Bison | 7 |
+| Execução | Código da MVS | Resultado do programa | Máquina virtual de pilha | Interpretador da MVS | 6 e 8 |
+
+: Etapas do compilador da linguagem Simples e formalismos correspondentes. {#tbl-fases}
+
+Para visualizar esse encadeamento, considere o comando da linguagem Simples
+
+```{.simples}
+a <- a + 1
+```
+
+e suponha que a variável `a` ocupe o endereço `0` da memória da MVS.
+
+1.  **Análise léxica.** O analisador léxico, gerado pelo Flex a partir de expressões regulares, percorre os caracteres do comando e produz a sequência de *tokens*
+
+    ```
+    a: identificador
+    <-: atribuicao
+    a: identificador
+    +: soma
+    1: numero
+    ```
+
+    Cada padrão, como o de identificadores ou o de números, é uma linguagem regular, reconhecida por um autômato finito.
+
+2.  **Análise sintática.** O analisador sintático, gerado pelo Bison a partir da gramática da linguagem, verifica que a sequência de *tokens* corresponde à produção de uma atribuição, formada por um identificador, o símbolo de atribuição e uma expressão. A estrutura aninhada das expressões, que pode conter parênteses em qualquer profundidade, exige uma gramática livre de contexto.
+
+3.  **Análise semântica.** As ações semânticas consultam a tabela de símbolos para verificar que `a` foi declarada e que os tipos da expressão e da variável são compatíveis.
+
+4.  **Geração de código.** As mesmas ações emitem as instruções da MVS que avaliam a expressão na pilha e armazenam o resultado:
+
+    ```{.mvs}
+    CRVG  0
+    CRCT  1
+    SOMA
+    ARZG  0
+    ```
+
+5.  **Execução.** A MVS empilha o valor de `a` e a constante `1`, substitui os dois valores por sua soma e armazena o resultado no endereço de `a`.
+
+Esse percurso mostra a divisão de trabalho entre as etapas. O analisador léxico não precisa saber nada sobre a estrutura das expressões, e o analisador sintático não precisa lidar com caracteres individuais. Essa separação não é apenas uma questão de organização: ela decorre diretamente dos limites de cada classe de linguagens. Os *tokens* podem ser reconhecidos por autômatos finitos, mas a correspondência de parênteses e o aninhamento de comandos exigem uma pilha. Já as propriedades semânticas, como a declaração prévia de variáveis, dependem de informações que nem mesmo uma gramática livre de contexto consegue expressar e, por isso, são verificadas com o auxílio da tabela de símbolos.
+
+Os resultados de indecidibilidade, por sua vez, explicam por que certas verificações não podem ser realizadas por nenhum compilador. Como o problema da parada é indecidível, nenhum compilador pode garantir, para todo programa, se ele terminará ou se entrará em um laço infinito. Compiladores reais realizam análises aproximadas, que detectam casos específicos, mas nunca resolvem o problema em geral.
+
+## Considerações finais
+
+Este livro procurou mostrar que a teoria das linguagens formais e a construção de compiladores são duas faces de um mesmo assunto. Os autômatos e as gramáticas não são apenas objetos matemáticos: são os modelos que fundamentam ferramentas como Flex e Bison e que determinam a divisão de um compilador em etapas. Do mesmo modo, a construção de um compilador real dá significado concreto a conceitos abstratos como estado, configuração, derivação e computação.
+
+O compilador da linguagem Simples, construído ao longo dos capítulos, é deliberadamente pequeno, mas contém os elementos essenciais de um compilador real: análise léxica, análise sintática, análise semântica, geração de código e um ambiente de execução com suporte a subprogramas. A partir dele, o estudo pode ser aprofundado em várias direções, como a construção de representações intermediárias, a otimização de código, a alocação de registros e a geração de código para arquiteturas reais [@aho; @louden], ou, no lado teórico, o estudo das linguagens sensíveis ao contexto, da complexidade computacional e das reduções entre problemas [@sipser; @hopcroft].

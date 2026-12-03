@@ -1,4 +1,4 @@
-# Introdução aos Compiladores
+# Introdução aos Compiladores {#sec-compiladores}
 
 ![](/chapters/images/compilador.png){fig-align="center" width=70%}
 
