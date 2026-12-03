@@ -1445,7 +1445,63 @@ A partir desse modelo, foi possível estudar a **decidibilidade**, que distingue
 
 Na segunda parte do capítulo, a Máquina Virtual Simples (MVS) foi apresentada como um modelo de execução adequado à implementação de compiladores. Sua organização em memória de programa, pilha de dados e registradores torna explícitos os mecanismos de execução: expressões são traduzidas em sequências que manipulam a pilha; atribuições combinam avaliação e armazenamento; seleções e repetições são implementadas por desvios; e comandos de entrada e saída utilizam instruções específicas. A descrição de sua execução por meio de memória, registradores e instruções reforça uma ideia central da teoria da computação: um programa pode ser entendido como uma sequência de transformações de estado.
 
-O estudo da MVS complementa, assim, o estudo da máquina de Turing. Enquanto a máquina de Turing oferece uma base para compreender **o que** pode ser computado, a máquina virtual ajuda a compreender **como** um compilador representa e prepara um programa para execução. No próximo capítulo, a análise semântica e a geração de código estabelecerão a ligação entre a estrutura sintática dos programas e as instruções da MVS. O código do interpretador da MVS, em linguagem C, é apresentado na seção seguinte.
+O estudo da MVS complementa, assim, o estudo da máquina de Turing. Enquanto a máquina de Turing oferece uma base para compreender **o que** pode ser computado, a máquina virtual ajuda a compreender **como** um compilador representa e prepara um programa para execução. No próximo capítulo, a análise semântica e a geração de código estabelecerão a ligação entre a estrutura sintática dos programas e as instruções da MVS. O código do interpretador da MVS, em linguagem C, é apresentado ao final do capítulo, após os exercícios.
+
+## Exercícios
+
+1.  Construa máquinas de Turing para as tarefas a seguir e teste-as no simulador de máquina de Turing.
+
+    a.  Decidir a linguagem $\{a^nb^nc^n\mid n\geq0\}$.
+    b.  Decidir a linguagem dos palíndromos sobre $\{a,b\}$.
+    c.  Calcular o sucessor de um número escrito em binário, deixando o resultado na fita.
+
+2.  Para a máquina de Turing que reconhece $\{w.w\mid w\in\{a,b\}^*\}$, apresentada como exemplo neste capítulo, escreva a sequência de configurações instantâneas para a entrada $ab.ab$ e para a entrada $ab.ba$.
+
+3.  Explique a diferença entre uma máquina de Turing que **reconhece** uma linguagem e uma que **decide** uma linguagem. Dê um exemplo de linguagem que é Turing-reconhecível, mas não é decidível.
+
+4.  Mostre que a classe das linguagens decidíveis é fechada sob complemento. Por que o mesmo argumento não pode ser aplicado às linguagens Turing-reconhecíveis?
+
+5.  Descreva um algoritmo que, dado um AFD $A$, decida se a linguagem $L(A)$ é infinita. (Sugestão: analise os ciclos do diagrama de estados que são alcançáveis a partir do estado inicial e que alcançam algum estado final.)
+
+6.  Explique como a construção da diferença simétrica $(L(A)\cap\overline{L(B)})\cup(\overline{L(A)}\cap L(B))$, combinada com o teste de vacuidade, permite decidir se dois AFDs $A$ e $B$ são equivalentes.
+
+7.  Um colega afirma ter escrito um programa que detecta, para qualquer programa em C e qualquer entrada, se a execução entrará em um laço infinito. Explique por que essa afirmação não pode ser verdadeira e o que as ferramentas reais de análise de programas fazem diante dessa limitação.
+
+8.  Traduza a expressão `(a + b) * (c - 2)` para instruções da MVS, supondo que as variáveis `a`, `b` e `c` ocupem os endereços `0`, `1` e `2`, respectivamente. Mostre o conteúdo da pilha após cada instrução, considerando $a=3$, $b=4$ e $c=5$.
+
+9.  Simule manualmente a execução do programa da MVS a seguir, mostrando o conteúdo da pilha e dos registradores ao final de cada iteração do laço. Que valor é escrito? Que função esse programa calcula? Confira sua resposta no simulador da MVS.
+
+    ```{.mvs}
+    	INPP
+    	AMEM	2
+    	CRCT	5
+    	ARZG	0
+    	CRCT	1
+    	ARZG	1
+    L1	NADA
+    	CRVG	0
+    	CRCT	0
+    	CMMA
+    	DSVF	L2
+    	CRVG	1
+    	CRVG	0
+    	MULT
+    	ARZG	1
+    	CRVG	0
+    	CRCT	1
+    	SUBT
+    	ARZG	0
+    	DSVS	L1
+    L2	NADA
+    	CRVG	1
+    	ESCR
+    	DMEM	2
+    	FIMP
+    ```
+
+10. Escreva um programa na linguagem Simples que leia um número inteiro $n$ e escreva a soma $1+2+\cdots+n$. Traduza-o manualmente para a MVS, seguindo os padrões de tradução apresentados neste capítulo, e execute o código no simulador da MVS.
+
+11. Compare a máquina de Turing e a MVS quanto à organização da memória, ao mecanismo de controle e à finalidade de cada modelo.
 
 ## Código do Interpretador para MVS
 

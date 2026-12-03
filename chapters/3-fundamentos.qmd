@@ -1958,3 +1958,37 @@ A **lógica booleana** fornece uma linguagem para representar informações com 
 Por fim, foram estudados os elementos da construção matemática. As **definições** estabelecem o significado preciso dos conceitos, os **enunciados** apresentam propriedades que podem ser analisadas e as **provas** fornecem argumentos formais que estabelecem sua validade. Um resultado demonstrado pode desempenhar o papel de teorema, lema ou corolário, enquanto uma conjectura é uma afirmação que ainda não possui demonstração. As principais estratégias de demonstração (prova direta, prova por construção, prova por contradição e prova por indução) serão empregadas repetidamente nos próximos capítulos, como nas provas de fechamento das linguagens regulares, na equivalência entre autômatos e no lema do bombeamento.
 
 No próximo capítulo, esses fundamentos serão aplicados ao estudo das cadeias, das linguagens e dos autômatos finitos, o primeiro formalismo da hierarquia de modelos computacionais e a base da análise léxica.
+
+## Exercícios
+
+1.  Sejam $A=\{1,2,3,4\}$ e $B=\{3,4,5\}$. Determine $A\cup B$, $A\cap B$, $A-B$, $B-A$, $\mathcal{P}(B)$ e $|A\times B|$.
+
+2.  Prove que, para quaisquer conjuntos $A$ e $B$ contidos em um conjunto universo $U$, vale $A-B=A\cap\overline{B}$.
+
+3.  Prove, por indução matemática, que se $|A|=n$, então $|\mathcal{P}(A)|=2^n$.
+
+4.  Seja $\Sigma=\{0,1\}$. Quantas sequências de comprimento $3$ podem ser formadas com os símbolos de $\Sigma$? Relacione sua resposta com o produto cartesiano $\Sigma\times\Sigma\times\Sigma$ e generalize para sequências de comprimento $k$ sobre um alfabeto com $m$ símbolos.
+
+5.  Considere a função de transição de um autômato, $\delta:Q\times\Sigma\rightarrow Q$, com $Q=\{q_0,q_1,q_2\}$ e $\Sigma=\{a,b\}$. Quantas funções de transição diferentes podem ser definidas? Justifique.
+
+6.  Para cada relação sobre o conjunto dos números inteiros, verifique se ela é reflexiva, simétrica e transitiva. Quais delas são relações de equivalência? Para essas, descreva as classes de equivalência.
+
+    a.  $a\,R\,b$ se e somente se $a-b$ é par.
+    b.  $a\,R\,b$ se e somente se $a\leq b$.
+    c.  $a\,R\,b$ se e somente se $|a-b|\leq1$.
+
+7.  Considere o grafo direcionado com vértices $\{1,2,3,4\}$ e arestas $\{(1,2),(2,3),(3,1),(3,4)\}$. Desenhe o grafo, determine o grau de entrada e o grau de saída de cada vértice, identifique um ciclo e verifique se o grafo é fortemente conexo.
+
+8.  Mostre que, em todo grafo não direcionado, a soma dos graus dos vértices é igual ao dobro do número de arestas. Conclua que a quantidade de vértices de grau ímpar é sempre par.
+
+9.  Construa a tabela-verdade da expressão $(p\rightarrow q)\leftrightarrow(\neg q\rightarrow\neg p)$ e classifique-a como tautologia, contradição ou contingência.
+
+10. Utilize as equivalências booleanas, em particular as Leis de De Morgan, para simplificar a expressão $\neg(p\wedge\neg q)\vee\neg p$.
+
+11. Mostre que o conjunto de operadores $\{\neg,\wedge\}$ é completo, expressando $p\vee q$ e $p\rightarrow q$ apenas com esses operadores.
+
+12. Prove, por contradição, que $\sqrt{2}$ é um número irracional.
+
+13. Prove, por indução matemática, que $1+2+\cdots+n=\dfrac{n(n+1)}{2}$ para todo $n\geq1$.
+
+14. Apresente um contraexemplo para a afirmação: "toda função injetora de $\mathbb{N}$ em $\mathbb{N}$ é sobrejetora".

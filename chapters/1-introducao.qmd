@@ -75,3 +75,23 @@ Neste capítulo, foram apresentadas as três áreas que compõem a Teoria da Com
 Vimos também que esses modelos formam uma hierarquia: autômatos finitos reconhecem as linguagens regulares, autômatos de pilha reconhecem as linguagens livres de contexto e máquinas de Turing representam o modelo mais geral de computação. Essa hierarquia acompanha diretamente a organização de um compilador, em que os autômatos finitos fundamentam a análise léxica e os autômatos de pilha fundamentam a análise sintática.
 
 No próximo capítulo, o foco passa da teoria para os compiladores: serão apresentados os conceitos de tradutor, compilador e interpretador, bem como as fases que compõem o processo de compilação.
+
+## Exercícios
+
+1.  Explique, com suas palavras, a diferença entre as perguntas investigadas pela teoria da computabilidade e pela teoria da complexidade. Dê um exemplo de problema que ilustre cada uma delas.
+
+2.  Ordene as funções $1$, $\log_2 n$, $n$, $n\log_2 n$, $n^2$, $2^n$ e $n!$ de acordo com sua taxa de crescimento. Calcule o valor aproximado de cada uma para $n=10$, $n=20$ e $n=50$ e comente o que os resultados indicam sobre a viabilidade de algoritmos com essas complexidades.
+
+3.  Um algoritmo de complexidade $O(2^n)$ resolve uma instância de tamanho $n=30$ em 1 segundo. Estime o tempo necessário para resolver instâncias de tamanho $n=40$ e $n=60$. Repita a estimativa para um algoritmo de complexidade $O(n^2)$ que também resolve a instância de tamanho $30$ em 1 segundo.
+
+4.  O que é o *Entscheidungsproblem*? Por que respondê-lo exigiu, antes de tudo, uma definição matemática precisa do conceito de algoritmo?
+
+5.  Descreva informalmente o problema da parada. Explique por que sua indecidibilidade estabelece um limite para ferramentas como compiladores e analisadores de programas.
+
+6.  Para cada um dos modelos (autômato finito, autômato de pilha e máquina de Turing), indique o recurso de memória disponível e a classe de linguagens reconhecida.
+
+7.  Cite três aplicações de autômatos finitos fora da construção de compiladores. Para uma delas, descreva quais seriam os estados, as entradas e as transições do autômato.
+
+8.  Explique por que a análise léxica pode ser realizada por autômatos finitos, enquanto a análise sintática exige autômatos de pilha. Que tipo de construção das linguagens de programação motiva essa diferença?
+
+9.  Pesquise e explique a relação entre a existência de problemas considerados intratáveis e a segurança de sistemas criptográficos como o RSA.

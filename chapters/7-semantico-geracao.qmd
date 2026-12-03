@@ -1289,7 +1289,39 @@ A **tradução dirigida por sintaxe** forneceu o mecanismo para integrar essas t
 
 Na terceira parte do projeto, a análise semântica e a geração de código foram realizadas de maneira integrada: a tabela de símbolos mantém as informações sobre os identificadores, a pilha semântica acompanha os tipos das expressões e as ações semânticas emitem diretamente as instruções da MVS. Com isso, é possível acompanhar concretamente o percurso de um programa desde o reconhecimento de suas construções sintáticas até a geração das instruções que serão executadas.
 
-Essa abordagem permite estudar a tradução de uma linguagem simples sem introduzir todas as etapas de um compilador industrial, mas também evidencia limitações que podem orientar extensões do projeto, como a ampliação das regras de compatibilidade de tipos, o tratamento de erros com recuperação da análise, a validação mais rigorosa das condições de execução e a introdução de uma representação intermediária que separe a análise sintática da geração de código. No próximo capítulo, o compilador será estendido com funções, procedimentos e passagem de parâmetros. O código completo do compilador é apresentado na seção seguinte.
+Essa abordagem permite estudar a tradução de uma linguagem simples sem introduzir todas as etapas de um compilador industrial, mas também evidencia limitações que podem orientar extensões do projeto, como a ampliação das regras de compatibilidade de tipos, o tratamento de erros com recuperação da análise, a validação mais rigorosa das condições de execução e a introdução de uma representação intermediária que separe a análise sintática da geração de código. No próximo capítulo, o compilador será estendido com funções, procedimentos e passagem de parâmetros. O código completo do compilador é apresentado ao final do capítulo, após os exercícios.
+
+## Exercícios
+
+1.  Diferencie atributos sintetizados e atributos herdados. Dê um exemplo de informação que é naturalmente representada por cada tipo de atributo em um compilador.
+
+2.  Utilizando a definição dirigida por sintaxe da calculadora apresentada neste capítulo, construa a árvore de derivação anotada para a expressão `3 * (4 + 5)`, indicando o valor do atributo de cada nó.
+
+3.  Escreva uma definição dirigida por sintaxe que calcule o valor decimal de um número binário, a partir da gramática $N\rightarrow N\,B\mid B$ e $B\rightarrow 0\mid 1$. Construa a árvore anotada para a cadeia $1011$.
+
+4.  Considere a gramática de declarações
+
+    $$
+    D\rightarrow T\,L,\qquad
+    T\rightarrow\mathtt{inteiro}\mid\mathtt{logico},\qquad
+    L\rightarrow L\;\mathtt{id}\mid\mathtt{id}.
+    $$
+
+    Escreva uma definição dirigida por sintaxe que utilize um atributo herdado para registrar o tipo de cada identificador na tabela de símbolos. Construa a árvore anotada para `inteiro a b c`.
+
+5.  Escreva um esquema de tradução que converta expressões aritméticas da notação infixa para a notação pós-fixa, para uma gramática com os operadores `+`, `-`, `*` e `/` e com parênteses. Mostre a tradução de `9 - 5 + 2` e de `9 - (5 + 2) * 3`.
+
+6.  Estenda a calculadora implementada com Lex/Flex e Yacc/Bison para aceitar subtração, divisão, o operador de menos unário e um operador de potência associativo à direita. Utilize as declarações `%left`, `%right` e `%prec` para definir a precedência e a associatividade.
+
+7.  Explique a diferença entre a pilha de análise e a pilha de valores do Yacc/Bison e o significado das pseudovariáveis `$$`, `$1`, `$2` e `$3` nas ações semânticas.
+
+8.  Escreva um programa da linguagem Simples com um comando `se ... entao ... senao ... fimse` dentro de um comando `enquanto`. Compile-o com o compilador do projeto e explique, no código gerado, onde cada rótulo foi criado e qual desvio o utiliza.
+
+9.  Verifique como o compilador do projeto trata uma variável declarada duas vezes e uma variável utilizada sem ter sido declarada. Se necessário, implemente as mensagens de erro correspondentes.
+
+10. Explique como a pilha semântica é utilizada pelo compilador do projeto para verificar os tipos da expressão `a + b > c e d`, em que `a`, `b` e `c` são variáveis inteiras e `d` é uma variável lógica.
+
+11. Acrescente ao compilador do projeto o comando `repita <lista de comandos> ate <expressão>`, que executa a lista de comandos até que a expressão se torne verdadeira. Defina o padrão de tradução para a MVS e implemente as ações semânticas correspondentes.
 
 ## Código completo do compilador
 

@@ -1508,7 +1508,27 @@ A implementação deve ser realizada de maneira incremental, definindo primeiro 
 
 Ao final, o compilador deverá ser capaz de traduzir programas estruturados em subprogramas, verificar a consistência das declarações e chamadas e gerar código que preserve o comportamento esperado durante a execução. Esse resultado constitui uma base para futuras extensões, como parâmetros opcionais, sobrecarga de funções, tipos estruturados e mecanismos mais sofisticados de gerenciamento de memória.
 
-Com este capítulo, encerra-se o percurso proposto pelo livro: partindo das linguagens regulares e dos autômatos finitos, passando pelas gramáticas livres de contexto, pelos autômatos com pilha e pela máquina de Turing, chegou-se a um compilador completo para a linguagem Simples, capaz de traduzir programas com subprogramas para uma máquina virtual. O simulador apresentado a seguir reúne as etapas desse compilador em um único ambiente.
+Com este capítulo, encerra-se o percurso proposto pelo livro: partindo das linguagens regulares e dos autômatos finitos, passando pelas gramáticas livres de contexto, pelos autômatos com pilha e pela máquina de Turing, chegou-se a um compilador completo para a linguagem Simples, capaz de traduzir programas com subprogramas para uma máquina virtual. O simulador apresentado ao final do capítulo reúne as etapas desse compilador em um único ambiente.
+
+## Exercícios
+
+1.  Diferencie a alocação estática, a alocação em pilha e a alocação no *heap*. Dê um exemplo, na linguagem C, de dado armazenado em cada uma dessas áreas.
+
+2.  Desenhe a árvore de ativação para a chamada `fib(4)` de uma função recursiva que calcula os números de Fibonacci, definida por $\mathit{fib}(n)=n$ para $n<2$ e $\mathit{fib}(n)=\mathit{fib}(n-1)+\mathit{fib}(n-2)$ nos demais casos. Qual é o número máximo de registros de ativação presentes simultaneamente na pilha de execução?
+
+3.  Relacione a árvore de ativação do exercício anterior com a evolução da pilha de execução, mostrando o conteúdo da pilha no momento em que a primeira chamada `fib(1)` é ativada.
+
+4.  Quais são os campos de um registro de ativação? Explique a finalidade do elo de controle e do elo de acesso. Em que situações o elo de acesso é necessário? A linguagem Simples, como apresentada neste capítulo, necessita dele? Justifique.
+
+5.  Considere um procedimento `troca`, que recebe dois parâmetros inteiros e troca seus valores. Escreva-o na linguagem Simples, primeiro com passagem por valor e depois com passagem por referência, e explique o efeito de cada versão sobre as variáveis do programa principal.
+
+6.  Explique por que linguagens que permitem recursão necessitam de registros de ativação alocados em pilha, e não de áreas de dados alocadas estaticamente para cada rotina.
+
+7.  Escreva uma função recursiva na linguagem Simples que calcule o fatorial de um número. Compile-a com o simulador do compilador e mostre a evolução da pilha da MVS durante a execução de `fatorial(3)`, identificando os parâmetros, os endereços de retorno e os valores retornados em cada ativação.
+
+8.  Explique como a tabela de símbolos é modificada durante a compilação de uma função com parâmetros e variáveis locais: o que é incluído ao iniciar a declaração da rotina e o que é removido ao encontrar `fimfunc`.
+
+9.  Pesquise os mecanismos de passagem de parâmetros por valor-resultado e por nome. Compare-os com a passagem por valor e por referência, apresentando um exemplo em que os quatro mecanismos produzem resultados diferentes.
 
 ## Simulador do compilador
 

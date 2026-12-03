@@ -3969,3 +3969,61 @@ No modelo de reconhecimento, os **autômatos com pilha** acrescentam aos autôma
 Na parte prática, esses formalismos fundamentaram o analisador sintático. As técnicas de análise LL e LR mostram como a gramática da linguagem é transformada em um reconhecedor, e a ferramenta Yacc/Bison automatiza a construção de analisadores LR, inclusive com a resolução de conflitos por meio de precedência e associatividade. Na segunda parte do projeto, o analisador léxico foi integrado ao analisador sintático da linguagem Simples.
 
 Reconhecer a estrutura de um programa, porém, não é suficiente para executá-lo. No próximo capítulo, serão estudadas a máquina de Turing, modelo geral de computação que permite discutir os limites do que pode ser computado, e a Máquina Virtual Simples, que servirá de destino para o código gerado pelo compilador.
+
+## Exercícios
+
+1.  Considere a gramática $G$ com as produções $S\rightarrow aSb\mid\varepsilon$. Descreva a linguagem $L(G)$, apresente uma derivação mais à esquerda da cadeia $aaabbb$ e desenhe a árvore de derivação correspondente.
+
+2.  Construa gramáticas livres de contexto para as linguagens a seguir.
+
+    a.  Palíndromos sobre o alfabeto $\{a,b\}$.
+    b.  $\{a^ib^j\mid 0\leq i\leq j\}$.
+    c.  Parênteses balanceados.
+    d.  Cadeias sobre $\{a,b\}$ com a mesma quantidade de símbolos $a$ e $b$.
+
+3.  Mostre que a gramática $E\rightarrow E+E\mid E*E\mid(E)\mid\mathtt{id}$ é ambígua, apresentando duas árvores de derivação diferentes para $\mathtt{id}+\mathtt{id}*\mathtt{id}$. Em seguida, escreva uma gramática não ambígua para a mesma linguagem que respeite a precedência usual dos operadores.
+
+4.  Converta para a Forma Normal de Chomsky a gramática
+
+    $$
+    S\rightarrow ASA\mid aB,\qquad
+    A\rightarrow B\mid S,\qquad
+    B\rightarrow b\mid\varepsilon.
+    $$
+
+5.  Considere a gramática na Forma Normal de Chomsky
+
+    $$
+    S\rightarrow AB\mid BC,\qquad
+    A\rightarrow BA\mid a,\qquad
+    B\rightarrow CC\mid b,\qquad
+    C\rightarrow AB\mid a.
+    $$
+
+    Utilize o algoritmo CYK para verificar se a cadeia $baaba$ pertence à linguagem gerada. Confira sua tabela no simulador do algoritmo CYK.
+
+6.  Elimine a recursão à esquerda da gramática
+
+    $$
+    E\rightarrow E+T\mid T,\qquad
+    T\rightarrow T*F\mid F,\qquad
+    F\rightarrow(E)\mid\mathtt{id}.
+    $$
+
+7.  Para a gramática obtida no exercício anterior, calcule os conjuntos FIRST e FOLLOW de cada variável, construa a tabela de análise LL(1) e apresente a análise da cadeia $\mathtt{id}+\mathtt{id}*\mathtt{id}$.
+
+8.  Construa autômatos com pilha para as linguagens a seguir e apresente a computação de uma cadeia aceita por cada um deles.
+
+    a.  $\{wcw^R\mid w\in\{a,b\}^*\}$.
+    b.  Palíndromos sobre $\{a,b\}$. Explique por que o não determinismo é necessário nesse caso.
+    c.  $\{a^ib^jc^k\mid i=j\text{ ou }j=k\}$.
+
+9.  Utilize a construção apresentada no capítulo para obter um autômato com pilha a partir da gramática do exercício 1.
+
+10. Construa a coleção de itens LR(0) e a tabela de análise SLR(1) para a gramática $S\rightarrow(S)\mid a$. Apresente a análise da cadeia $((a))$ e confira o resultado no simulador do analisador LR.
+
+11. Utilize o lema do bombeamento para linguagens livres de contexto para provar que $\{a^ib^jc^k\mid 0\leq i\leq j\leq k\}$ não é livre de contexto.
+
+12. Considere a gramática de comandos condicionais $C\rightarrow\mathtt{if}\;E\;\mathtt{then}\;C\mid\mathtt{if}\;E\;\mathtt{then}\;C\;\mathtt{else}\;C\mid\mathtt{outro}$. Explique o conflito empilha-reduz que ela provoca em um analisador LR, como o Bison o resolve por padrão e como esse conflito pode ser tratado com declarações de precedência.
+
+13. Estenda a gramática da linguagem Simples com um comando `repita <lista de comandos> ate <expressão>`. Escreva as novas produções, inclua o comando no arquivo `sintatico.y` do projeto e teste-o com um programa de exemplo.

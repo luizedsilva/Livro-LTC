@@ -117,3 +117,20 @@ Os resultados de indecidibilidade, por sua vez, explicam por que certas verifica
 Este livro procurou mostrar que a teoria das linguagens formais e a construção de compiladores são duas faces de um mesmo assunto. Os autômatos e as gramáticas não são apenas objetos matemáticos: são os modelos que fundamentam ferramentas como Flex e Bison e que determinam a divisão de um compilador em etapas. Do mesmo modo, a construção de um compilador real dá significado concreto a conceitos abstratos como estado, configuração, derivação e computação.
 
 O compilador da linguagem Simples, construído ao longo dos capítulos, é deliberadamente pequeno, mas contém os elementos essenciais de um compilador real: análise léxica, análise sintática, análise semântica, geração de código e um ambiente de execução com suporte a subprogramas. A partir dele, o estudo pode ser aprofundado em várias direções, como a construção de representações intermediárias, a otimização de código, a alocação de registros e a geração de código para arquiteturas reais [@aho; @louden], ou, no lado teórico, o estudo das linguagens sensíveis ao contexto, da complexidade computacional e das reduções entre problemas [@sipser; @hopcroft].
+
+## Exercícios
+
+1.  Classifique cada linguagem a seguir na hierarquia estudada (regular; livre de contexto, mas não regular; decidível, mas não livre de contexto; Turing-reconhecível, mas não decidível), justificando cada resposta.
+
+    a.  $\{a^nb^m\mid n,m\geq0\}$.
+    b.  $\{a^nb^n\mid n\geq0\}$.
+    c.  $\{a^nb^nc^n\mid n\geq0\}$.
+    d.  Representações binárias dos números múltiplos de $5$.
+    e.  Expressões aritméticas com parênteses balanceados.
+    f.  $\{\langle M\rangle\mid M\text{ é uma máquina de Turing que para quando recebe a cadeia vazia}\}$.
+
+2.  Acompanhe o comando `enquanto i < n faca i <- i + 1 fimenquanto` por todas as etapas do compilador da linguagem Simples: liste os *tokens* produzidos pela análise léxica, desenhe a árvore sintática, indique as verificações semânticas realizadas e escreva o código gerado para a MVS.
+
+3.  Explique por que a verificação de que toda variável foi declarada antes de ser utilizada é realizada com o auxílio da tabela de símbolos, e não diretamente pela gramática da linguagem. Que relação essa questão tem com a linguagem $\{ww\mid w\in\{a,b\}^*\}$?
+
+4.  É possível construir um compilador que detecte, para todo programa, todas as divisões por zero que ocorrerão durante a execução? Justifique sua resposta com base nos resultados de decidibilidade estudados.

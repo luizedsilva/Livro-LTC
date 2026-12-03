@@ -3563,3 +3563,54 @@ O lema do bombeamento evidenciou o limite desse poder de expressão: por possuí
 Na parte prática, esses conceitos fundamentaram a análise léxica. A ferramenta Lex/Flex aplica os algoritmos estudados para gerar, a partir de expressões regulares, um analisador que transforma o programa-fonte em uma sequência de *tokens*, como foi feito na primeira parte do projeto do compilador da linguagem Simples.
 
 As estruturas aninhadas das linguagens de programação, como expressões com parênteses e blocos de comandos, exigem um formalismo mais poderoso. No próximo capítulo, serão estudadas as gramáticas livres de contexto e os autômatos com pilha, que fundamentam a análise sintática.
+
+## Exercícios
+
+1.  Seja $\Sigma=\{a,b\}$, com $a<b$. Liste, em ordem lexicográfica agrupada por comprimento, todas as cadeias de $\Sigma^*$ com comprimento menor ou igual a $3$. Quantas cadeias de comprimento $n$ existem sobre $\Sigma$?
+
+2.  Para a cadeia $w=abba$, determine todos os seus prefixos e sufixos, o reverso $w^R$, a potência $w^2$ e o comprimento $|w^3|$. A cadeia $w$ é um palíndromo?
+
+3.  Sejam $L_1=\{a,ab\}$ e $L_2=\{\varepsilon,b\}$. Determine $L_1L_2$, $L_2L_1$, $L_1^2$ e as cadeias de $L_2^*$ com comprimento menor ou igual a $3$. A concatenação de linguagens é comutativa?
+
+4.  Construa AFDs completos sobre o alfabeto $\{0,1\}$ que reconheçam as linguagens a seguir. Descreva cada autômato pela quíntupla $(Q,\Sigma,\delta,q_0,F)$ e por seu diagrama.
+
+    a.  Cadeias que terminam em $00$.
+    b.  Cadeias com uma quantidade par de símbolos $0$ e uma quantidade ímpar de símbolos $1$.
+    c.  Cadeias que contêm a subcadeia $101$.
+    d.  Cadeias que representam, em binário, números múltiplos de $3$.
+
+5.  Para o AFD construído no item (b) do exercício anterior, apresente a computação da cadeia $0110$ por meio da sequência de configurações instantâneas e calcule $\hat{\delta}(q_0,0110)$. A cadeia é aceita?
+
+6.  Utilize a construção do autômato produto para obter um AFD que reconheça a interseção da linguagem das cadeias com uma quantidade par de símbolos $0$ com a linguagem das cadeias que terminam em $1$. Quais estados devem ser finais para que o mesmo autômato reconheça a união dessas linguagens?
+
+7.  Construa um AFD para o complemento da linguagem do item (c) do exercício 4. Explique por que essa construção exige um AFD completo e por que não pode ser aplicada diretamente a um AFN.
+
+8.  Aplique o algoritmo de minimização aos AFDs obtidos no exercício 4 e verifique se eles já possuíam o menor número possível de estados.
+
+9.  Escreva expressões regulares para as linguagens a seguir.
+
+    a.  Identificadores da linguagem Simples: uma letra seguida de qualquer quantidade de letras e dígitos.
+    b.  Números inteiros sem zeros à esquerda (o número $0$ deve ser aceito).
+    c.  Cadeias sobre $\{a,b\}$ que contêm no máximo dois símbolos $a$.
+    d.  Cadeias sobre $\{0,1\}$ em que todo símbolo $1$ é imediatamente seguido por um símbolo $0$.
+
+10. Converta a expressão regular $(a+b)^*abb$ em um AFN utilizando o método de Thompson. Em seguida, obtenha o AFD equivalente por meio do $\varepsilon$-fecho e minimize-o. Confira os resultados no simulador de conversão de expressões regulares em autômatos.
+
+11. Mostre que, se $A$ é uma linguagem regular, então $A^R=\{w^R\mid w\in A\}$ também é regular. (Sugestão: a partir de um AFD para $A$, construa um AFN invertendo o sentido das transições.)
+
+12. Utilize o lema do bombeamento para provar que as linguagens a seguir não são regulares.
+
+    a.  $\{a^nb^{2n}\mid n\geq0\}$.
+    b.  $\{ww^R\mid w\in\{0,1\}^*\}$.
+    c.  $\{a^k\mid k\text{ é um número primo}\}$.
+    d.  $\{0^n1^m\mid n\neq m\}$. (Sugestão: utilize as propriedades de fechamento sob complemento e interseção, juntamente com o resultado para $\{0^n1^n\mid n\geq0\}$.)
+
+13. Um estudante apresentou a seguinte "demonstração" de que $\{0^n1^n\mid n\geq0\}$ não é regular: "Seja $p=3$ e $s=000111$. Tomando $x=0$, $y=0$ e $z=0111$, temos $xy^2z=0000111\notin L$". Identifique os erros desse argumento.
+
+14. Classifique cada linguagem como regular ou não regular, justificando sua resposta: (a) $\{a^nb^m\mid n,m\geq0\}$; (b) $\{0^n1^n\mid 0\leq n\leq100\}$; (c) $\{w\in\{0,1\}^*\mid w\text{ possui tantos }0\text{s quanto }1\text{s}\}$.
+
+15. Escreva uma especificação Flex que reconheça os identificadores, os números inteiros, as palavras reservadas e os operadores da linguagem Simples e que ignore espaços em branco. Explique por que as regras das palavras reservadas devem aparecer antes da regra dos identificadores.
+
+16. Explique por que uma especificação Flex formada apenas por expressões regulares não consegue reconhecer comentários aninhados, como `/* ... /* ... */ ... */`. Como esse problema pode ser contornado nas ações associadas às regras?
+
+17. No simulador do lema do bombeamento, escolha a linguagem das cadeias com a mesma quantidade de $0$s e $1$s e compare as cadeias $0^p1^p$ e $(01)^p$. Explique por que apenas uma delas leva à contradição.
