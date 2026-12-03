@@ -1,6 +1,6 @@
 # Projetos de Extensão do Compilador {#sec-extensoes}
 
-Ao longo dos capítulos anteriores, foi construído um compilador completo para a linguagem Simples: o analisador léxico, no @sec-lexico; o analisador sintático, no @sec-analise-sintatica; a análise semântica e a geração de código para a Máquina Virtual Simples, no @sec-semantico; e o suporte a subprogramas, no @sec-projetos. Esse compilador é deliberadamente pequeno, o que o torna um ponto de partida adequado para experimentar novas construções de linguagem e novas técnicas de tradução.
+Ao longo dos capítulos anteriores, foi construído um compilador completo para a linguagem Simples: o analisador léxico, no @sec-lexico; o analisador sintático, no @sec-analise-sintatica; a análise semântica e a geração de código para a Máquina Virtual Simples, no @sec-semantico; e o suporte a subprogramas, no @sec-execucao. Esse compilador é deliberadamente pequeno, o que o torna um ponto de partida adequado para experimentar novas construções de linguagem e novas técnicas de tradução.
 
 Este capítulo reúne cinco projetos de extensão desse compilador, propostos como trabalhos práticos em diferentes edições da disciplina de Teoria de Linguagens e Compiladores. Cada projeto acrescenta ao compilador uma característica encontrada em linguagens e compiladores reais: a construção de uma árvore sintática, os tipos vetor e registro, funções com retorno no estilo da linguagem C e a geração de código para uma arquitetura real, o MIPS. Os projetos podem ser desenvolvidos de forma independente e são apresentados com objetivo, descrição do problema, roteiro de implementação e exemplos da tradução esperada, que servem como casos de teste.
 
@@ -498,7 +498,7 @@ O objetivo deste projeto é modificar o compilador da linguagem Simples para per
 
 ### Descrição do problema
 
-Uma função é um trecho de código que pode ser chamado em qualquer ponto do programa por meio de seu nome. Valores podem ser passados por parâmetros, e o resultado da função é devolvido na expressão em que ela foi chamada. As linguagens semelhantes a Pascal devolvem o resultado por meio de uma variável com o nome da função: a atribuição a essa variável, dentro da função, define o valor que será retornado quando a função terminar. Esse é o mecanismo utilizado nas funções `func ... fimfunc` da linguagem Simples, apresentadas no @sec-projetos.
+Uma função é um trecho de código que pode ser chamado em qualquer ponto do programa por meio de seu nome. Valores podem ser passados por parâmetros, e o resultado da função é devolvido na expressão em que ela foi chamada. As linguagens semelhantes a Pascal devolvem o resultado por meio de uma variável com o nome da função: a atribuição a essa variável, dentro da função, define o valor que será retornado quando a função terminar. Esse é o mecanismo utilizado nas funções `func ... fimfunc` da linguagem Simples, apresentadas no @sec-execucao.
 
 As linguagens semelhantes a C adotam um mecanismo diferente: o comando `return expressão` pode aparecer em qualquer ponto da função e encerra sua execução, devolvendo o valor da expressão. Dessa forma, uma função pode ter vários pontos de saída, como no exemplo a seguir.
 
@@ -534,7 +534,7 @@ Para distinguir as duas formas, neste projeto as funções no estilo C são decl
 
 5.  O compilador deve verificar a compatibilidade do tipo da função e o número e os tipos dos argumentos em cada chamada.
 
-6.  Na tradução, cada comando `retorne` deve armazenar o valor da expressão na posição reservada para o resultado (`ARZL`), desalocar as variáveis locais (`DMEM`), se houver, e encerrar a função (`RTSP`), seguindo a convenção de chamada apresentada no @sec-projetos.
+6.  Na tradução, cada comando `retorne` deve armazenar o valor da expressão na posição reservada para o resultado (`ARZL`), desalocar as variáveis locais (`DMEM`), se houver, e encerrar a função (`RTSP`), seguindo a convenção de chamada apresentada no @sec-execucao.
 
 ### Exemplos de tradução
 
@@ -739,7 +739,7 @@ L0	NADA
 
 O projeto é formado pelos arquivos `lexico.l`, `sintatico.y`, `utils.c` e `Makefile`, e deve gerar o arquivo `nomeprograma.mvs`.
 
-## Projeto: geração de código para MIPS
+## Projeto: geração de código para MIPS {#sec-projeto-mips}
 
 ### Objetivo
 

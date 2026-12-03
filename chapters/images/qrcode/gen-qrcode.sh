@@ -11,3 +11,4 @@ qrencode -o mvs.png "${BASE_URL}/p5js/mvs/"
 qrencode -o ativTree.png "${BASE_URL}/p5js/ativTree/"
 
 qrencode -o bombeamento.png "${BASE_URL}/p5js/bombeamento/"
+qrencode -o jsimples.png "https://luizedsilva.github.io/jsimples/"

@@ -3,5 +3,5 @@ Fazer:
 (x) 2. Corrigir as introduções e conclusões finais dos capítulos
 (x) 3. incluir o sumário
 (x) 4. acrescentar exercícios
-5. acrescentar atividades
+(x) 5. acrescentar atividades
 (x) 6. inserir bibliografias e referências
