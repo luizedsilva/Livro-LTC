@@ -148,7 +148,7 @@ Dessa forma, será possível acompanhar o percurso completo de um programa: da e
 
 ## Tradução dirigida por sintaxe
 
-A tradução dirigida por sintaxe é uma técnica utilizada na construção de compiladores na qual a tradução de um programa é associada às regras gramaticais empregadas para reconhecê-lo. A ideia central consiste em aproveitar a estrutura sintática identificada pelo analisador para calcular informações semânticas ou produzir código correspondente às construções reconhecidas.
+A tradução dirigida por sintaxe é uma técnica utilizada na construção de compiladores na qual a tradução de um programa é associada às regras gramaticais empregadas para reconhecê-lo [@aho; @louden]. A ideia central consiste em aproveitar a estrutura sintática identificada pelo analisador para calcular informações semânticas ou produzir código correspondente às construções reconhecidas.
 
 Durante a análise sintática, o compilador identifica as produções utilizadas para reconhecer o programa. Na tradução dirigida por sintaxe, cada produção pode ser complementada por regras semânticas ou ações que determinam o que deve ser realizado quando essa produção é aplicada.
 

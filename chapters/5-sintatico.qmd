@@ -16,7 +16,7 @@ $$
 
 que exige que a quantidade de símbolos `0` seja igual à quantidade de símbolos `1`, mantendo ainda a ordem em que esses símbolos aparecem. Esse tipo de dependência não pode ser mantido por um autômato finito.
 
-Para descrever linguagens com estruturas desse tipo, utilizam-se as **gramáticas livres de contexto (GLC)**. As GLCs constituem um formalismo mais poderoso que as gramáticas regulares e são particularmente importantes na especificação da sintaxe das linguagens de programação. Os analisadores sintáticos dos compiladores utilizam gramáticas livres de contexto para descrever e verificar as construções sintáticas de uma linguagem.
+Para descrever linguagens com estruturas desse tipo, utilizam-se as **gramáticas livres de contexto (GLC)**. As GLCs constituem um formalismo mais poderoso que as gramáticas regulares e são particularmente importantes na especificação da sintaxe das linguagens de programação. Os analisadores sintáticos dos compiladores utilizam gramáticas livres de contexto para descrever e verificar as construções sintáticas de uma linguagem [@chomsky; @aho].
 
 As linguagens geradas pelas gramáticas livres de contexto são denominadas **linguagens livres de contexto**. No modelo de reconhecimento, essas linguagens estão associadas aos **autômatos de pilha**, uma classe de máquinas que dispõe de uma pilha como memória auxiliar.
 
@@ -368,7 +368,7 @@ Dessa maneira, as produções passam gradualmente a obedecer às restrições da
 
 #### Algoritmo CYK
 
-O **algoritmo de Cocke-Younger-Kasami (CYK)** é um algoritmo de análise sintática para linguagens livres de contexto. O algoritmo utiliza uma estratégia de análise de baixo para cima associada à programação dinâmica.
+O **algoritmo de Cocke-Younger-Kasami (CYK)** é um algoritmo de análise sintática para linguagens livres de contexto. O algoritmo utiliza uma estratégia de análise de baixo para cima associada à programação dinâmica [@younger; @hopcroft].
 
 A versão padrão do CYK opera sobre gramáticas que estão na Forma Normal de Chomsky. Como toda GLC pode ser transformada para essa forma, o algoritmo pode ser aplicado, após a transformação apropriada, a uma ampla classe de linguagens livres de contexto.
 
@@ -769,7 +769,7 @@ Para demonstrar formalmente que uma linguagem não é livre de contexto, uma das
 
 ### Lema do Bombeamento para Linguagens Livres de Contexto
 
-O lema do bombeamento fornece uma propriedade que toda linguagem livre de contexto deve satisfazer. Se $A$ é uma linguagem livre de contexto, então existe um número inteiro $p$, chamado **comprimento de bombeamento**, tal que toda cadeia $s\in A$, com comprimento suficientemente grande, pode ser dividida em cinco partes:
+O lema do bombeamento fornece uma propriedade que toda linguagem livre de contexto deve satisfazer [@barhillel; @sipser]. Se $A$ é uma linguagem livre de contexto, então existe um número inteiro $p$, chamado **comprimento de bombeamento**, tal que toda cadeia $s\in A$, com comprimento suficientemente grande, pode ser dividida em cinco partes:
 
 $$
 s=uvxyz,
@@ -1036,7 +1036,7 @@ Apresentamos nessa seção uma estratégia (existem outras) para análise descen
 
 ### Análise Sintática LL
 
-Os analisadores descendentes (*top-down*) podem ser construídos com uma classe de gramática chamada LL(1). O primeiro \"L\" se refere a forma como é lida a cadeia de entrada na análise, nesse caso da esquerda para direita (*Left-to-right*). O segundo \"L\" se refere a forma como é obtida a sequência de derivação para obtenção da sentença avaliada, nesse caso derivação mais à esquerda (*leftmost*). O número \"1\" se refere ao número de símbolos a frente deve-se olhar para decidir que regra da gramática deve ser utilizada.
+Os analisadores descendentes (*top-down*) podem ser construídos com uma classe de gramática chamada LL(1) [@aho; @louden]. O primeiro \"L\" se refere a forma como é lida a cadeia de entrada na análise, nesse caso da esquerda para direita (*Left-to-right*). O segundo \"L\" se refere a forma como é obtida a sequência de derivação para obtenção da sentença avaliada, nesse caso derivação mais à esquerda (*leftmost*). O número \"1\" se refere ao número de símbolos a frente deve-se olhar para decidir que regra da gramática deve ser utilizada.
 
 Para construção de Analisadores LL(k), são necessárias duas funções sobre símbolos da gramática: função *FIRST* e *FOLLOW*. A @fig-firstfollow é usada para ilustrar o cálculo dessas funções. Intuitivamente, todos os símbolos que iniciam derivações de $A$ compõe o conjunto [*FIRST* de A]{.underline} (por exemplo, o terminal [c]{.underline} da Figura). Todo símbolo terminal que segue o símbolo [A]{.underline} em qualquer derivação faz parte do conjunto [*FOLLOW* de A]{.underline} (por exemplo, o terminal [a]{.underline} da @fig-firstfollow.
 
@@ -1309,7 +1309,7 @@ Uma gramática G não recursiva à esquerda é LL(1)se e somente se, sempre que 
 
 ### Análise sintática LR
 
-Os analisadores sintáticos ascendentes, também denominados analisadores *bottom-up*, realizam a construção da árvore sintática partindo dos símbolos da cadeia de entrada e progredindo em direção ao símbolo inicial da gramática. Enquanto os analisadores descendentes procuram construir a sentença a partir do símbolo inicial, os analisadores ascendentes realizam o processo inverso: começam pela sentença e procuram reconstruir, por meio de reduções, a derivação que levou à sua geração.
+Os analisadores sintáticos ascendentes, também denominados analisadores *bottom-up*, realizam a construção da árvore sintática partindo dos símbolos da cadeia de entrada e progredindo em direção ao símbolo inicial da gramática [@knuth; @aho]. Enquanto os analisadores descendentes procuram construir a sentença a partir do símbolo inicial, os analisadores ascendentes realizam o processo inverso: começam pela sentença e procuram reconstruir, por meio de reduções, a derivação que levou à sua geração.
 
 Uma importante classe de analisadores ascendentes é formada pelos analisadores **LR**. A denominação LR possui um significado específico. A letra **L** (*Left-to-right*) indica que a cadeia de entrada é examinada da **esquerda para a direita**. Portanto, diferentemente do que poderia sugerir a expressão "análise ascendente", a entrada não é percorrida da direita para a esquerda.
 
@@ -2484,9 +2484,9 @@ Abaixo está uma versão revisada, mantendo a sequência didática e a notação
 
 ## Yacc/Bison – Geradores de Analisadores Sintáticos
 
-Ferramentas como **Yacc** (*Yet Another Compiler Compiler*) e **Bison** são geradores de analisadores sintáticos. A partir de uma especificação gramatical, essas ferramentas constroem automaticamente um analisador, normalmente baseado em técnicas de análise sintática ascendente da família LR.
+Ferramentas como **Yacc** (*Yet Another Compiler Compiler*) e **Bison** são geradores de analisadores sintáticos. A partir de uma especificação gramatical, essas ferramentas constroem automaticamente um analisador, normalmente baseado em técnicas de análise sintática ascendente da família LR [@levine].
 
-As gramáticas utilizadas por essas ferramentas são especificadas por meio de uma notação semelhante à **Forma de Backus-Naur (BNF)**. A BNF foi desenvolvida por John Backus e Peter Naur e utilizada originalmente para a descrição da sintaxe da linguagem ALGOL 60. Por sua simplicidade e capacidade de representar estruturas hierárquicas, a BNF e suas variantes tornaram-se amplamente utilizadas na especificação da sintaxe de linguagens de programação.
+As gramáticas utilizadas por essas ferramentas são especificadas por meio de uma notação semelhante à **Forma de Backus-Naur (BNF)**. A BNF foi desenvolvida por John Backus e Peter Naur e utilizada originalmente para a descrição da sintaxe da linguagem ALGOL 60 [@naur]. Por sua simplicidade e capacidade de representar estruturas hierárquicas, a BNF e suas variantes tornaram-se amplamente utilizadas na especificação da sintaxe de linguagens de programação.
 
 Como apresentado anteriormente, as gramáticas livres de contexto permitem descrever as construções sintáticas de uma linguagem, enquanto os algoritmos LL e LR estabelecem estratégias para reconhecer essas construções. No caso do Yacc e do Bison, a especificação gramatical é utilizada para gerar um analisador sintático ascendente, que realiza operações de deslocamento e redução (*shift-reduce parsing*).
 

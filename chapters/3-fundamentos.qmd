@@ -7,7 +7,7 @@ O estudo da **Teoria de Linguagens e Autômatos** utiliza uma série de conceito
 
 Essa formalização é particularmente importante porque, ao longo do estudo, serão utilizados conceitos matemáticos para definir **alfabetos, palavras, linguagens, autômatos, funções de transição e relações**. Além disso, diversas propriedades dos modelos computacionais serão demonstradas matematicamente. Para que essas definições e demonstrações possam ser compreendidas sem ambiguidades, é necessário estabelecer previamente o significado dos principais objetos e operações matemáticas utilizados.
 
-Entre os conceitos fundamentais, os **conjuntos** ocupam uma posição central. Praticamente todos os objetos da Teoria de Linguagens podem ser definidos a partir deles ou representados como conjuntos. Um alfabeto, por exemplo, pode ser entendido como um conjunto finito de símbolos, enquanto uma linguagem pode ser definida como um conjunto de palavras. Da mesma forma, os estados de um autômato e suas transições podem ser organizados e manipulados utilizando operações sobre conjuntos.
+Entre os conceitos fundamentais, os **conjuntos** ocupam uma posição central. Praticamente todos os objetos da Teoria de Linguagens podem ser definidos a partir deles ou representados como conjuntos. Um alfabeto, por exemplo, pode ser entendido como um conjunto finito de símbolos, enquanto uma linguagem pode ser definida como um conjunto de palavras. Da mesma forma, os estados de um autômato e suas transições podem ser organizados e manipulados utilizando operações sobre conjuntos. Um tratamento mais completo desses conceitos pode ser encontrado em @gersting e no capítulo introdutório de @sipser.
 
 ## Conjuntos
 

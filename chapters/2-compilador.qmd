@@ -12,7 +12,7 @@ Desde o surgimento dos computadores digitais, existe uma preocupação fundament
 
 Os primeiros programas eram escritos utilizando diretamente as instruções disponíveis no processador. Essas instruções são representadas por códigos binários ou, em uma forma mais legível, por **linguagens de montagem**, conhecidas como *assembly languages*. Em uma linguagem de montagem, as instruções são representadas por mnemônicos que correspondem, de maneira relativamente direta, às instruções da arquitetura do processador. Embora representem uma evolução em relação à programação diretamente em código de máquina, as linguagens de montagem ainda mantêm uma forte dependência da arquitetura do computador [@aho; @ziviani; @price; @louden; @tomasz].
 
-A necessidade de aumentar a produtividade dos programadores e reduzir a dependência em relação ao hardware levou ao desenvolvimento das **linguagens de programação de alto nível**. Na década de 1950 surgiram linguagens como FORTRAN e, posteriormente, ALGOL 60. Essas linguagens permitiram que algoritmos fossem descritos de maneira mais próxima da forma utilizada para expressar problemas matemáticos e procedimentos, reduzindo a quantidade de detalhes relacionados diretamente ao funcionamento do processador.
+A necessidade de aumentar a produtividade dos programadores e reduzir a dependência em relação ao hardware levou ao desenvolvimento das **linguagens de programação de alto nível**. Na década de 1950 surgiram linguagens como FORTRAN e, posteriormente, ALGOL 60 [@naur]. Essas linguagens permitiram que algoritmos fossem descritos de maneira mais próxima da forma utilizada para expressar problemas matemáticos e procedimentos, reduzindo a quantidade de detalhes relacionados diretamente ao funcionamento do processador.
 
 Desde então, centenas de linguagens de programação foram desenvolvidas. Algumas foram projetadas para aplicações científicas e numéricas; outras, para sistemas operacionais, inteligência artificial, processamento de dados, desenvolvimento Web, sistemas embarcados ou computação de alto desempenho. Apesar das diferenças entre elas, todas precisam, de alguma maneira, ter suas instruções transformadas em uma representação que possa ser executada ou processada por um computador.
 
@@ -117,7 +117,7 @@ Por essa razão, o estudo dos compiladores pode ser realizado com o auxílio de 
 
 ## Fases da compilação
 
-O processo de compilação pode ser organizado em um conjunto de fases, cada uma responsável por uma parte específica da transformação do programa fonte. Uma organização tradicional compreende as fases de análise léxica, análise sintática, análise semântica, geração de código intermediário, otimização e geração de código para a máquina-alvo.
+O processo de compilação pode ser organizado em um conjunto de fases, cada uma responsável por uma parte específica da transformação do programa fonte. Uma organização tradicional compreende as fases de análise léxica, análise sintática, análise semântica, geração de código intermediário, otimização e geração de código para a máquina-alvo [@aho; @louden; @price].
 
 A **análise léxica** é responsável por percorrer o programa fonte e identificar as unidades básicas que o constituem, denominadas *tokens*. Nessa fase são reconhecidos, por exemplo, identificadores, palavras reservadas, operadores, delimitadores e constantes.
 
@@ -391,7 +391,7 @@ Essa organização permite separar os problemas relacionados ao reconhecimento e
 
 ## Ferramentas para construção do compilador
 
-A construção manual de todas as etapas de um compilador é uma tarefa extensa. Por isso, ferramentas especializadas podem ser utilizadas para automatizar partes do processo.
+A construção manual de todas as etapas de um compilador é uma tarefa extensa. Por isso, ferramentas especializadas podem ser utilizadas para automatizar partes do processo [@levine; @delamaro].
 
 Neste curso, o *flex* será utilizado para a construção do analisador léxico. A especificação fornecida ao *flex* descreve padrões que correspondem às unidades léxicas da linguagem. Esses padrões são normalmente expressos por meio de expressões regulares. A partir deles, a ferramenta gera código para reconhecer as sequências de caracteres correspondentes.
 

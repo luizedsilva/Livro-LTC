@@ -1,6 +1,6 @@
 Fazer:
 (X) 1. acrescentar o lema do bombeamento para linguagem regular
-2. Corrigir as introduções e conclusões finais dos capítulos
+(x) 2. Corrigir as introduções e conclusões finais dos capítulos
 3. incluir o sumário
 3. acrescentar exercícios
 4. acrescentar atividades

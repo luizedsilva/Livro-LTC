@@ -2159,7 +2159,7 @@ int main(void)
 
 ### Autômatos Finitos Não-Determinísticos
 
-Um outro formalismo utilizado na representação de linguagens regulares é o **Autômato Finito Não-Determinístico (AFN)**. Embora o AFN não aumente o poder de especificação dos Autômatos Finitos Determinísticos (AFDs), ele pode tornar mais simples e natural a definição de algumas máquinas.
+Um outro formalismo utilizado na representação de linguagens regulares é o **Autômato Finito Não-Determinístico (AFN)**. Embora o AFN não aumente o poder de especificação dos Autômatos Finitos Determinísticos (AFDs), ele pode tornar mais simples e natural a definição de algumas máquinas [@rabin].
 
 O **não determinismo** manifesta-se pela possibilidade de, a partir de um mesmo estado e para um mesmo símbolo da entrada, existirem **mais de uma transição possível**. Além disso, um AFN pode realizar **transições $\varepsilon$**, que permitem a mudança de estado sem consumir nenhum símbolo da cadeia de entrada.
 
@@ -2505,7 +2505,7 @@ A demonstração da construção de AFNs para a operação de fecho de Kleene es
 
 #### Construção de AFNs pelo método de Thompson
 
-O método de Thompson permite traduzir sistematicamente uma expressão regular em um autômato finito não determinístico (AFN). A ideia central é construir autômatos para expressões menores e combiná-los de acordo com as operações presentes na expressão regular.
+O método de Thompson permite traduzir sistematicamente uma expressão regular em um autômato finito não determinístico (AFN). A ideia central é construir autômatos para expressões menores e combiná-los de acordo com as operações presentes na expressão regular [@thompson].
 
 Nesta abordagem, as operações de união, concatenação e fecho de Kleene são implementadas por meio de transições $\varepsilon$ e, quando necessário, pela criação de novos estados. Uma transição $\varepsilon$ permite passar de um estado a outro sem consumir nenhum símbolo da palavra de entrada.
 
@@ -2566,7 +2566,7 @@ A demonstração da construção de AFNs para a operação de fecho de Kleene es
 Para todo Autômato Finito Não-Determinístico existe um Autômato Finito Determinístico correspondente.
 :::
 
-A demonstração pode ser realizada através da simulação da execução em paralelo da computação do AFN [@vieira; @lewis; @sipser].
+A demonstração pode ser realizada através da simulação da execução em paralelo da computação do AFN [@rabin; @vieira; @lewis; @sipser].
 
 Basicamente, ao invés de mudar para um único estado a cada transição, no AFN poderemos nos deslocar para um conjunto de estados possíveis, dada o não-determinismo de algumas transições.
 
@@ -2738,7 +2738,7 @@ Portanto, para afirmar que uma linguagem **não é** regular, não basta argumen
 
 ### Lema do Bombeamento para Linguagens Regulares {#sec-bombeamento-regular}
 
-O lema do bombeamento estabelece uma propriedade que **toda** linguagem regular possui: qualquer cadeia suficientemente longa da linguagem contém um trecho, próximo do início, que pode ser repetido (bombeado) qualquer número de vezes, ou mesmo removido, sem que a cadeia resultante deixe de pertencer à linguagem.
+O lema do bombeamento estabelece uma propriedade que **toda** linguagem regular possui: qualquer cadeia suficientemente longa da linguagem contém um trecho, próximo do início, que pode ser repetido (bombeado) qualquer número de vezes, ou mesmo removido, sem que a cadeia resultante deixe de pertencer à linguagem [@barhillel; @sipser; @hopcroft].
 
 ::: {#lem-bombeamento-regular name="Lema do bombeamento para linguagens regulares"}
 Se $A$ é uma linguagem regular, então existe um número inteiro $p\geq1$, chamado **comprimento de bombeamento**, tal que toda cadeia $s\in A$ com $|s|\geq p$ pode ser dividida em três partes,
@@ -3104,7 +3104,7 @@ Na próxima seção será apresentada a ferramenta `Flex`, amplamente utilizada 
 
 ## Lex/Flex - Geradores de Analisadores Léxicos
 
-A primeira fase do compilador deve ler o arquivo fonte e converter sequência de caracteres em *tokens*. A construção dessa rotina não é tão complicada de se implementar, no entanto, existem ferramentas que podem ser utilizadas para automatizar essa fase da tradução. Lex é uma ferramenta usada para geração de analisadores léxicos. Especifica-se padrões léxicos para lex usando expressões regulares. E para cada símbolo encontrado associa-se uma ação que pode ser, por exemplo, retornar a codificação numérica (*token*) do símbolo encontrado.
+A primeira fase do compilador deve ler o arquivo fonte e converter sequência de caracteres em *tokens*. A construção dessa rotina não é tão complicada de se implementar, no entanto, existem ferramentas que podem ser utilizadas para automatizar essa fase da tradução. Lex é uma ferramenta usada para geração de analisadores léxicos. Especifica-se padrões léxicos para lex usando expressões regulares. E para cada símbolo encontrado associa-se uma ação que pode ser, por exemplo, retornar a codificação numérica (*token*) do símbolo encontrado [@levine].
 
 A ferramenta lex funciona basicamente implementando os algoritmos de Conversão de Expressões Regulares em Automatos Finitos Não-Determisticos e esses para Autômatos Finitos Determinístico, conforme apresentado anteriormente. Essa tradução transforma as expressões regulares num código em linguagem C que implementa um autômato de estados finitos para reconhecimento dos símbolos léxicos. O próximo estado é determinado pela indexação numa tabela de estados gerada pelo computador usando o próximo caracter de entrada e o estado corrente.
 

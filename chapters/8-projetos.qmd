@@ -12,7 +12,7 @@ Ao longo do capítulo, exemplos de programas e suas respectivas traduções para
 
 ## Ambientes de execução
 
-A geração de código não encerra o processo de implementação de uma linguagem de programação. Para que um programa compilado possa ser executado corretamente, é necessário estabelecer como suas instruções e seus dados serão organizados na memória e como ocorrerão as chamadas de funções e procedimentos.
+A geração de código não encerra o processo de implementação de uma linguagem de programação. Para que um programa compilado possa ser executado corretamente, é necessário estabelecer como suas instruções e seus dados serão organizados na memória e como ocorrerão as chamadas de funções e procedimentos [@aho; @louden; @tomasz].
 
 Essas decisões envolvem um compromisso entre o compilador, o sistema operacional, a arquitetura da máquina de destino e, quando existente, o ambiente de execução da linguagem. O compilador precisa produzir código que respeite as convenções adotadas por esses componentes, de modo que as instruções geradas possam ser executadas corretamente.
 
@@ -270,7 +270,7 @@ A simulação seguinte ilustra o processo de acompanhamento das chamadas recursi
 
 ## Registro de ativação
 
-Quando uma função ou procedimento é chamado, o ambiente de execução precisa preservar as informações necessárias para que a rotina seja executada corretamente e, ao terminar, retorne ao ponto de chamada. O conjunto dessas informações constitui o registro de ativação, também denominado frame.
+Quando uma função ou procedimento é chamado, o ambiente de execução precisa preservar as informações necessárias para que a rotina seja executada corretamente e, ao terminar, retorne ao ponto de chamada. O conjunto dessas informações constitui o registro de ativação, também denominado *frame* [@aho].
 
 Cada ativação possui seu próprio registro. Assim, duas chamadas da mesma função podem compartilhar o código executável, mas manter parâmetros, variáveis locais e endereços de retorno diferentes.
 
