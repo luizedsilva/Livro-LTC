@@ -1554,6 +1554,8 @@ O JSimples v2 é a versão mais recente do ambiente de programação da linguage
 
 Acesso: <https://jsimples.joaoragazzo.dev/v2/>.
 
+![](/chapters/images/qrcode/jsimples-v2.png){width="3cm" fig-align="center" fig-alt="QR code para acesso ao simulador"}
+
 ### Conversor da linguagem Simples para MIPS
 
 O Conversor MIPS é um compilador que traduz programas da linguagem Simples para a linguagem de montagem (*assembly*) da arquitetura MIPS, uma máquina real, em vez de gerar código para a MVS (@fig-conversor-mips). Ele corresponde a uma implementação do projeto de geração de código para MIPS proposto na @sec-projeto-mips. O programa é escrito no editor e, ao acionar o botão "Traduzir", o painel de resultados mostra o código *assembly* gerado, o código de máquina correspondente, a lista de *tokens* reconhecidos pelo analisador léxico, a árvore sintática abstrata (AST) e a tabela de símbolos. O botão "Executar" roda o programa traduzido, com entrada e saída por um terminal integrado, e a barra inferior informa o número de instruções executadas, o tempo de execução e os avisos emitidos. Há programas de exemplo, como o maior de três números, o fatorial e a potenciação, além de opções para abrir, salvar e baixar o código e consultar o histórico de execuções.
@@ -1561,3 +1563,5 @@ O Conversor MIPS é um compilador que traduz programas da linguagem Simples para
 ![Conversor da linguagem Simples para *assembly* MIPS.](/chapters/images/printscreen/conversor-mips.png){#fig-conversor-mips width="90%"}
 
 Acesso: <https://conversor-codigo-para-maquina-real.vercel.app/>.
+
+![](/chapters/images/qrcode/conversor-mips.png){width="3cm" fig-align="center" fig-alt="QR code para acesso ao simulador"}

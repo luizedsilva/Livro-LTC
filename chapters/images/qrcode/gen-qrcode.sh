@@ -12,3 +12,5 @@ qrencode -o ativTree.png "${BASE_URL}/p5js/ativTree/"
 
 qrencode -o bombeamento.png "${BASE_URL}/p5js/bombeamento/"
 qrencode -o jsimples.png "https://luizedsilva.github.io/jsimples/"
+qrencode -o jsimples-v2.png "https://jsimples.joaoragazzo.dev/v2/"
+qrencode -o conversor-mips.png "https://conversor-codigo-para-maquina-real.vercel.app/"
