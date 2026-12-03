@@ -751,7 +751,7 @@ Essa construção é mais complexa do que a transformação de uma GLC para um a
 
 ### Linguagens que não são Livres de Contexto
 
-As gramáticas livres de contexto são bastante expressivas, mas não conseguem representar todas as linguagens formais. Portanto, assim como foi possível identificar linguagens que não são regulares, também é possível identificar linguagens que não são livres de contexto.
+As gramáticas livres de contexto são bastante expressivas, mas não conseguem representar todas as linguagens formais. Portanto, assim como foi possível identificar linguagens que não são regulares por meio do lema do bombeamento apresentado na @sec-bombeamento-regular, também é possível identificar linguagens que não são livres de contexto.
 
 Um exemplo clássico é
 

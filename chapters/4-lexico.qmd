@@ -2744,6 +2744,350 @@ No exemplo ilustrativo em sequência estão implementados esses algoritmos. Voc�
 ::: {.simulacao url="/p5js/er-af/" height="400" image="/printscreen/er-af.png" qrcode="/qrcode/er-af.png"}
 :::
 
+### Linguagens que não são Regulares {#sec-linguagens-nao-regulares}
+
+Ao longo deste capítulo vimos que autômatos finitos determinísticos, autômatos finitos não-determinísticos e expressões regulares são formalismos equivalentes: todos descrevem exatamente a classe das linguagens regulares. Vimos também que essa classe é fechada sob operações como união, interseção, concatenação, fecho de Kleene e complemento. Uma pergunta natural surge então: **toda linguagem é regular?**
+
+A resposta é não. A limitação das linguagens regulares decorre da principal característica dos autômatos finitos: eles possuem uma **memória finita**. Durante a computação, a única informação que um AFD guarda sobre o prefixo já lido é o seu estado corrente. Se o autômato possui $|Q|$ estados, ele é capaz de distinguir, no máximo, $|Q|$ situações diferentes, independentemente do tamanho da cadeia de entrada.
+
+Considere a linguagem
+
+$$
+B=\{0^n1^n\mid n\geq0\}.
+$$
+
+Para reconhecer $B$, uma máquina precisaria, ao terminar de ler os símbolos $0$, lembrar quantos deles foram lidos, para depois compará-los com a quantidade de símbolos $1$. Como $n$ não é limitado, a quantidade de situações a distinguir é infinita, e nenhum conjunto finito de estados parece ser suficiente.
+
+Entretanto, a intuição pode enganar. Considere, por exemplo, a linguagem
+
+$$
+C=\{w\in\{0,1\}^*\mid w\text{ possui a mesma quantidade de ocorrências de }01\text{ e de }10\}.
+$$
+
+À primeira vista, reconhecer $C$ também exigiria contar ocorrências de forma ilimitada. No entanto, $C$ é regular: em qualquer cadeia binária, as ocorrências de $01$ e de $10$ se alternam, de modo que suas quantidades diferem em no máximo uma unidade, e elas são iguais exatamente quando a cadeia é vazia ou começa e termina com o mesmo símbolo [@sipser]. Um AFD só precisa lembrar o primeiro e o último símbolo lidos.
+
+Portanto, para afirmar que uma linguagem **não é** regular, não basta argumentar que "parece ser necessário contar". É preciso uma demonstração. A ferramenta clássica para isso é o **lema do bombeamento para linguagens regulares**.
+
+### Lema do Bombeamento para Linguagens Regulares {#sec-bombeamento-regular}
+
+O lema do bombeamento estabelece uma propriedade que **toda** linguagem regular possui: qualquer cadeia suficientemente longa da linguagem contém um trecho, próximo do início, que pode ser repetido (bombeado) qualquer número de vezes, ou mesmo removido, sem que a cadeia resultante deixe de pertencer à linguagem.
+
+::: {#lem-bombeamento-regular name="Lema do bombeamento para linguagens regulares"}
+Se $A$ é uma linguagem regular, então existe um número inteiro $p\geq1$, chamado **comprimento de bombeamento**, tal que toda cadeia $s\in A$ com $|s|\geq p$ pode ser dividida em três partes,
+
+$$
+s=xyz,
+$$
+
+satisfazendo as seguintes condições:
+
+1.  para todo $i\geq0$, $xy^iz\in A$;
+2.  $|y|>0$;
+3.  $|xy|\leq p$.
+:::
+
+Lembre-se de que $y^i$ denota a concatenação de $i$ cópias de $y$ e que $y^0=\varepsilon$. Assim, para $i=0$, a cadeia $xy^0z=xz$ corresponde a $s$ com o trecho $y$ removido; para $i=2$, $xy^2z=xyyz$ corresponde a $s$ com o trecho $y$ duplicado, e assim por diante.
+
+Cada condição possui um papel específico:
+
+-   A **condição 1** é a propriedade de bombeamento propriamente dita: o trecho $y$ pode ser repetido ou removido sem que a cadeia saia da linguagem.
+-   A **condição 2** exige que $y$ não seja vazio. Sem ela, o lema seria trivial, pois bastaria tomar $y=\varepsilon$.
+-   A **condição 3** garante que $y$ esteja localizado entre os $p$ primeiros símbolos de $s$. Como veremos, essa restrição é muito útil nas demonstrações, pois reduz bastante as possibilidades para a posição de $y$.
+
+Observe a ordem dos quantificadores no enunciado: **existe** um $p$ tal que, **para toda** cadeia $s\in A$ com $|s|\geq p$, **existe** uma decomposição $s=xyz$ tal que, **para todo** $i\geq0$, $xy^iz\in A$. O lema não informa qual é o valor de $p$, nem qual é a decomposição; ele apenas garante que esses objetos existem.
+
+#### Ideia da demonstração
+
+Seja $M=(Q,\Sigma,\delta,q_0,F)$ um AFD que reconhece $A$. Tomamos como comprimento de bombeamento o número de estados de $M$, isto é, $p=|Q|$.
+
+Considere uma cadeia $s=s_1s_2\cdots s_n\in A$, com $n\geq p$. Ao processar $s$, o autômato passa pela sequência de estados
+
+$$
+r_1,r_2,\ldots,r_{n+1},
+$$
+
+em que $r_1=q_0$ e $r_{k+1}=\delta(r_k,s_k)$, para $1\leq k\leq n$. Como $s\in A$, o último estado é final, ou seja, $r_{n+1}\in F$.
+
+Essa sequência possui $n+1$ estados. Em particular, os seus $p+1$ primeiros elementos, $r_1,\ldots,r_{p+1}$, são escolhidos dentre apenas $p$ estados distintos. Pelo **princípio da casa dos pombos**, que afirma que, se $p+1$ objetos são distribuídos em $p$ caixas, pelo menos uma caixa recebe mais de um objeto, algum estado deve se repetir entre eles. Isto é, existem índices $j$ e $l$, com
+
+$$
+1\leq j<l\leq p+1,
+$$
+
+tais que $r_j=r_l$.
+
+Definimos então a decomposição de $s$ a partir dessa repetição:
+
+$$
+x=s_1\cdots s_{j-1},\qquad
+y=s_j\cdots s_{l-1},\qquad
+z=s_l\cdots s_n.
+$$
+
+A cadeia $x$ leva o autômato de $r_1$ até $r_j$; a cadeia $y$ leva o autômato de $r_j$ de volta ao mesmo estado $r_l=r_j$; e a cadeia $z$ leva o autômato de $r_l$ até o estado final $r_{n+1}$. Em termos da função de transição estendida,
+
+$$
+\hat{\delta}(q_0,x)=r_j,\qquad
+\hat{\delta}(r_j,y)=r_j,\qquad
+\hat{\delta}(r_j,z)=r_{n+1}\in F.
+$$
+
+A @fig-bombeamento-afd ilustra essa situação: a leitura de $y$ corresponde a um **laço** no caminho percorrido pelo autômato.
+
+![Caminho percorrido por um AFD ao processar $s=xyz$: a leitura de $y$ forma um laço em torno do estado repetido $r_j=r_l$.](/chapters/images/bombeamento-afd.png){#fig-bombeamento-afd fig-align="center" width="70%"}
+
+Como $y$ leva $r_j$ a ele mesmo, o laço pode ser percorrido qualquer número de vezes. Para todo $i\geq0$,
+
+$$
+\hat{\delta}(q_0,xy^iz)=
+\hat{\delta}(\hat{\delta}(\hat{\delta}(q_0,x),y^i),z)=
+\hat{\delta}(\hat{\delta}(r_j,y^i),z)=
+\hat{\delta}(r_j,z)=r_{n+1}\in F,
+$$
+
+e, portanto, $xy^iz\in A$, o que estabelece a condição 1. Como $j<l$, temos $|y|=l-j>0$, o que estabelece a condição 2. Finalmente, como $l\leq p+1$, temos $|xy|=l-1\leq p$, o que estabelece a condição 3.
+
+Se $A$ não possui cadeias de comprimento maior ou igual a $p$, o lema vale trivialmente, pois não há cadeia a ser considerada. É o que ocorre, por exemplo, com toda linguagem finita, desde que se escolha $p$ maior que o comprimento da maior cadeia da linguagem.
+
+#### Exemplo de uma linguagem regular que satisfaz o lema
+
+Considere a linguagem regular $A=L(01^*0)$, formada pelas cadeias que começam com $0$, seguido de qualquer quantidade de $1$s, e terminam com $0$. Um AFD completo que reconhece $A$ é $M=(\{q_0,q_1,q_2,q_3\},\{0,1\},\delta,q_0,\{q_2\})$, com a função de transição
+
+| $\delta$ | $0$   | $1$   |
+|:--------:|:-----:|:-----:|
+| $q_0$    | $q_1$ | $q_3$ |
+| $q_1$    | $q_2$ | $q_1$ |
+| $q_2$    | $q_3$ | $q_3$ |
+| $q_3$    | $q_3$ | $q_3$ |
+
+em que $q_3$ é um estado poço. Como $M$ possui $4$ estados, tomamos $p=4$. Seja $s=011110$, com $|s|=6\geq4$. A sequência de estados percorrida é
+
+$$
+q_0\xrightarrow{0}q_1\xrightarrow{1}q_1\xrightarrow{1}q_1\xrightarrow{1}q_1\xrightarrow{1}q_1\xrightarrow{0}q_2.
+$$
+
+O primeiro estado repetido é $q_1$, que aparece nas posições $r_2$ e $r_3$. Assim, $j=2$, $l=3$ e
+
+$$
+x=0,\qquad y=1,\qquad z=1110.
+$$
+
+De fato, $|y|=1>0$, $|xy|=2\leq4$ e, para todo $i\geq0$,
+
+$$
+xy^iz=0\,1^i\,1110=01^{i+3}0\in A.
+$$
+
+#### Utilizando o lema para provar que uma linguagem não é regular
+
+O lema do bombeamento é utilizado, na prática, para provar que uma linguagem **não é** regular. A demonstração é feita por contradição: supõe-se que a linguagem seja regular e mostra-se que ela não satisfaz a propriedade garantida pelo lema.
+
+Negar o enunciado do lema exige inverter todos os quantificadores. Uma linguagem $A$ **não** satisfaz o lema quando, **para todo** $p\geq1$, **existe** uma cadeia $s\in A$ com $|s|\geq p$ tal que, **para toda** decomposição $s=xyz$ com $|y|>0$ e $|xy|\leq p$, **existe** um $i\geq0$ tal que $xy^iz\notin A$.
+
+Uma forma útil de visualizar essa alternância de quantificadores é imaginar um **jogo entre dois participantes**: você, que deseja provar que $A$ não é regular, e um adversário, que afirma que $A$ é regular. Os quantificadores "existe" do lema correspondem às jogadas do adversário, e os quantificadores "para todo" correspondem às suas jogadas.
+
+| Passo | Quem joga  | Jogada                                                                                   |
+|:-----:|:-----------|:-----------------------------------------------------------------------------------------|
+| 1     | Adversário | Escolhe o comprimento de bombeamento $p$.                                                |
+| 2     | Você       | Escolhe uma cadeia $s\in A$ com $\lvert s\rvert\geq p$, que pode depender de $p$.        |
+| 3     | Adversário | Escolhe uma decomposição $s=xyz$ com $\lvert y\rvert>0$ e $\lvert xy\rvert\leq p$.       |
+| 4     | Você       | Escolhe um $i\geq0$. Você vence se $xy^iz\notin A$.                                      |
+
+Se você possui uma **estratégia vencedora**, isto é, se consegue vencer **qualquer que seja** o valor de $p$ e **qualquer que seja** a decomposição escolhida pelo adversário, então $A$ não satisfaz o lema e, portanto, não é regular.
+
+Em resumo, uma demonstração de não regularidade segue os passos:
+
+1.  Suponha, por contradição, que $A$ seja regular.
+2.  Seja $p$ o comprimento de bombeamento garantido pelo lema. O valor de $p$ é **arbitrário**: o argumento não pode depender de um valor particular.
+3.  Escolha uma cadeia $s\in A$, com $|s|\geq p$, expressa em função de $p$.
+4.  Considere **todas** as decomposições $s=xyz$ que satisfazem $|y|>0$ e $|xy|\leq p$.
+5.  Para cada uma delas, exiba um valor de $i$ tal que $xy^iz\notin A$.
+6.  Conclua que a hipótese é falsa e que $A$ não é regular.
+
+Alguns erros são frequentes na aplicação do lema:
+
+-   **Escolher um valor específico para $p$**, por exemplo $p=3$. O comprimento de bombeamento é escolhido pelo adversário e deve permanecer genérico.
+-   **Escolher a decomposição $xyz$.** É você quem escolhe $s$, mas não a decomposição. O argumento precisa funcionar para todas as decomposições permitidas.
+-   **Escolher uma cadeia $s$ com $|s|<p$**, ou que não pertença a $A$.
+-   **Esquecer o caso $i=0$.** Em algumas linguagens, bombear para cima não leva a contradição, mas remover $y$ leva.
+-   **Concluir que uma linguagem é regular porque satisfaz o lema.** Como discutiremos adiante, o lema é uma condição necessária, mas não suficiente.
+
+#### Exemplo: a linguagem $\{0^n1^n\mid n\geq0\}$
+
+Vamos demonstrar que
+
+$$
+B=\{0^n1^n\mid n\geq0\}
+$$
+
+não é regular.
+
+Suponha, por contradição, que $B$ seja regular e seja $p$ o comprimento de bombeamento dado pelo lema. Escolhemos a cadeia
+
+$$
+s=0^p1^p=\underbrace{00\cdots0}_{p}\underbrace{11\cdots1}_{p}.
+$$
+
+Claramente $s\in B$ e $|s|=2p\geq p$. Pelo lema, $s$ pode ser decomposta como $s=xyz$, com $|y|>0$ e $|xy|\leq p$.
+
+Como os $p$ primeiros símbolos de $s$ são todos iguais a $0$ e $|xy|\leq p$, as partes $x$ e $y$ são formadas apenas por símbolos $0$. Além disso, como $|y|>0$, temos
+
+$$
+y=0^k,\qquad\text{para algum }k\text{ com }1\leq k\leq p.
+$$
+
+Tomando $i=2$, obtemos
+
+$$
+xy^2z=0^{p+k}1^p.
+$$
+
+Como $k\geq1$, essa cadeia possui mais símbolos $0$ do que símbolos $1$ e, portanto, $xy^2z\notin B$. Isso contradiz a condição 1 do lema. Logo,
+
+$$
+\boxed{\{0^n1^n\mid n\geq0\}\text{ não é uma linguagem regular}.}
+$$
+
+Observe como a escolha de $s$ e a condição $|xy|\leq p$ simplificaram a demonstração: houve um único caso a considerar, pois $y$ só poderia conter símbolos $0$. Também $i=0$ levaria à contradição, pois $xz=0^{p-k}1^p\notin B$.
+
+#### Exemplo: cadeias com a mesma quantidade de 0s e 1s
+
+Considere a linguagem
+
+$$
+D=\{w\in\{0,1\}^*\mid w\text{ possui a mesma quantidade de símbolos }0\text{ e }1\}.
+$$
+
+A mesma cadeia $s=0^p1^p$ do exemplo anterior pertence a $D$ e o mesmo argumento se aplica: $y=0^k$, com $k\geq1$, e $xy^2z=0^{p+k}1^p$ possui mais símbolos $0$ do que $1$, de modo que $xy^2z\notin D$. Portanto, $D$ não é regular.
+
+Esse exemplo mostra a importância da escolha da cadeia. Se tivéssemos escolhido $s=(01)^p$, que também pertence a $D$, o adversário poderia escolher $x=\varepsilon$ e $y=01$. Nesse caso,
+
+$$
+xy^iz=(01)^i(01)^{p-1}=(01)^{p-1+i}\in D,
+$$
+
+para todo $i\geq0$, e não obteríamos a contradição. Isso **não** significa que $D$ seja regular; significa apenas que $(01)^p$ é uma escolha ruim para a demonstração.
+
+Uma demonstração alternativa utiliza as propriedades de fechamento. A linguagem $L(0^*1^*)$ é regular e
+
+$$
+D\cap L(0^*1^*)=\{0^n1^n\mid n\geq0\}=B.
+$$
+
+Se $D$ fosse regular, então $B$ também seria, pois a classe das linguagens regulares é fechada sob interseção. Como já provamos que $B$ não é regular, concluímos que $D$ também não é. Combinar o lema do bombeamento com as propriedades de fechamento é, frequentemente, a maneira mais simples de provar que uma linguagem não é regular.
+
+#### Exemplo: a linguagem $\{ww\mid w\in\{0,1\}^*\}$
+
+Seja
+
+$$
+E=\{ww\mid w\in\{0,1\}^*\}.
+$$
+
+Suponha que $E$ seja regular e seja $p$ o comprimento de bombeamento. Escolhemos
+
+$$
+s=0^p1\,0^p1,
+$$
+
+que pertence a $E$, com $w=0^p1$. Como $|xy|\leq p$, novamente $y=0^k$, com $1\leq k\leq p$, localizado no primeiro bloco de símbolos $0$. Bombeando com $i=2$, obtemos
+
+$$
+xy^2z=0^{p+k}1\,0^p1.
+$$
+
+Suponha que essa cadeia fosse da forma $uu$. Como ela possui exatamente dois símbolos $1$, cada metade $u$ teria exatamente um símbolo $1$; e, como a cadeia termina em $1$, $u$ também terminaria em $1$, ou seja, $u=0^m1$ para algum $m$. Assim, $uu=0^m1\,0^m1$, o que exigiria $p+k=m=p$, isto é, $k=0$, contrariando $k\geq1$. Logo, $xy^2z\notin E$, e $E$ não é regular.
+
+Novamente, a escolha de $s$ é decisiva: a cadeia $0^p0^p=0^{2p}\in E$ não serviria, pois o adversário poderia escolher $y=00$, e $0^{2p+2(i-1)}$ sempre teria comprimento par, pertencendo a $E$.
+
+#### Exemplo: comprimentos que são quadrados perfeitos
+
+Seja
+
+$$
+F=\{1^{n^2}\mid n\geq0\},
+$$
+
+a linguagem das cadeias de símbolos $1$ cujo comprimento é um quadrado perfeito: $\varepsilon$, $1$, $1111$, $1^9$, $1^{16}$, $\ldots$
+
+Suponha que $F$ seja regular e seja $p$ o comprimento de bombeamento. Escolhemos $s=1^{p^2}\in F$. Para qualquer decomposição válida, $y=1^k$, com $1\leq k\leq|xy|\leq p$. Bombeando com $i=2$,
+
+$$
+|xy^2z|=p^2+k.
+$$
+
+Como $1\leq k\leq p$,
+
+$$
+p^2<p^2+k\leq p^2+p<p^2+2p+1=(p+1)^2.
+$$
+
+Portanto, o comprimento de $xy^2z$ está estritamente entre dois quadrados perfeitos consecutivos, $p^2$ e $(p+1)^2$, e não pode ser ele próprio um quadrado perfeito. Logo, $xy^2z\notin F$, e $F$ não é regular.
+
+Esse exemplo evidencia outra limitação dos autômatos finitos: as linguagens regulares sobre um alfabeto de um único símbolo possuem comprimentos que, a partir de certo ponto, se repetem periodicamente. Sequências de comprimentos cujas diferenças crescem indefinidamente, como os quadrados perfeitos, não podem ser reconhecidas por um autômato finito.
+
+#### Exemplo: bombeando para baixo
+
+Seja
+
+$$
+G=\{0^i1^j\mid i>j\}.
+$$
+
+Suponha que $G$ seja regular e seja $p$ o comprimento de bombeamento. Escolhemos
+
+$$
+s=0^{p+1}1^p\in G.
+$$
+
+Como $|xy|\leq p$, temos $y=0^k$, com $1\leq k\leq p$. Desta vez, porém, bombear para cima não ajuda: $xy^2z=0^{p+1+k}1^p$ possui ainda mais símbolos $0$ e continua pertencendo a $G$. A contradição é obtida **bombeando para baixo**, com $i=0$:
+
+$$
+xy^0z=xz=0^{p+1-k}1^p.
+$$
+
+Como $k\geq1$, temos $p+1-k\leq p$, isto é, a quantidade de símbolos $0$ não é mais estritamente maior que a de símbolos $1$. Logo, $xz\notin G$, e $G$ não é regular.
+
+#### O lema é uma condição necessária, mas não suficiente
+
+O lema do bombeamento afirma que toda linguagem regular satisfaz a propriedade de bombeamento. A recíproca, porém, é falsa: existem linguagens que satisfazem a propriedade de bombeamento e, mesmo assim, não são regulares. Um exemplo é
+
+$$
+H=\{a^ib^jc^k\mid i,j,k\geq0\text{ e, se }i=1,\text{ então }j=k\}.
+$$
+
+Com $p=2$, toda cadeia de $H$ com comprimento pelo menos $2$ pode ser bombeada. Por exemplo, se a cadeia começa com exatamente um $a$, basta tomar $x=\varepsilon$ e $y=a$: removendo ou repetindo esse símbolo, a cadeia passa a ter $0$ ou pelo menos $2$ símbolos $a$, casos em que $H$ não impõe nenhuma restrição sobre $b$ e $c$. Os demais casos são tratados de forma semelhante. Ainda assim, $H$ não é regular, fato que pode ser demonstrado com outras técnicas, como as propriedades de fechamento ou o teorema de Myhill-Nerode [@sipser; @hopcroft].
+
+Portanto:
+
+-   se uma linguagem **não satisfaz** o lema, ela **não é regular**;
+-   se uma linguagem **satisfaz** o lema, **nada se pode concluir** apenas a partir disso.
+
+Para provar que uma linguagem **é** regular, o caminho adequado é exibir um AFD, um AFN ou uma expressão regular que a descreva, ou obtê-la a partir de outras linguagens regulares por meio de operações sob as quais a classe é fechada.
+
+#### Consequências para a análise léxica
+
+O lema do bombeamento ajuda a compreender a fronteira entre a análise léxica e a análise sintática de um compilador. Considere a linguagem dos parênteses balanceados sobre o alfabeto $\{(,)\}$, que contém cadeias como $()$, $(())$ e $()(())$. Escolhendo
+
+$$
+s=(^p\,)^p,
+$$
+
+o mesmo argumento usado para $\{0^n1^n\}$ mostra que $y$ é formado apenas por parênteses abertos e que $xy^2z$ possui mais parênteses abertos do que fechados. Logo, **a linguagem dos parênteses balanceados não é regular**.
+
+Isso significa que nenhuma expressão regular e, portanto, nenhuma especificação Lex/Flex formada apenas por expressões regulares é capaz de verificar se os parênteses de uma expressão aritmética, os pares `se`/`fimse` e `enquanto`/`fimenquanto` da linguagem Simples ou as chaves `{` e `}` de um programa estão corretamente aninhados. O mesmo ocorre com comentários aninhados, como `/* ... /* ... */ ... */`, permitidos em algumas linguagens: reconhecê-los exige contar o nível de aninhamento, o que vai além da capacidade de um autômato finito. Na prática, quando um analisador léxico precisa tratar comentários aninhados, utiliza-se um contador implementado no código C associado às ações do Lex/Flex, fora do formalismo das expressões regulares.
+
+Por esse motivo, o analisador léxico se limita a reconhecer os *tokens*, como identificadores, números, operadores e palavras reservadas, cujas estruturas são regulares. A verificação das estruturas aninhadas da linguagem fica a cargo do analisador sintático, baseado nas **gramáticas livres de contexto** e nos **autômatos com pilha**, que acrescentam aos autômatos finitos uma memória ilimitada na forma de uma pilha, conforme será apresentado no @sec-analise-sintatica. Mesmo esses formalismos possuem limitações, que serão caracterizadas por um lema do bombeamento análogo para linguagens livres de contexto.
+
+#### Simulador do lema do bombeamento
+
+O exemplo interativo a seguir permite experimentar o lema do bombeamento. Primeiro, escolha uma linguagem. Para as linguagens regulares do menu, o comprimento de bombeamento $p$ é o número de estados de um AFD que as reconhece, e o simulador mostra a sequência de estados percorrida pelo autômato, destacando o estado repetido que dá origem à decomposição $s=xyz$. Para as linguagens não regulares, $p$ é desconhecido e pode ser escolhido pelo "adversário".
+
+Em seguida, escolha uma cadeia $s$ da linguagem com $|s|\geq p$ e ajuste os comprimentos de $x$ e $y$, respeitando as condições $|y|>0$ e $|xy|\leq p$. Variando $i$, observe se a cadeia bombeada $xy^iz$ permanece na linguagem. A última parte do simulador analisa todas as decomposições possíveis de $s$ e indica, para cada uma, um valor de $i$ que leva a cadeia para fora da linguagem, quando existir. Experimente, por exemplo, comparar as cadeias $0^p1^p$ e $(01)^p$ na linguagem das cadeias com a mesma quantidade de $0$s e $1$s, ou a linguagem $\{0^i1^j\mid i>j\}$, em que é necessário bombear para baixo.
+
+::: {.simulacao url="/p5js/bombeamento/" height="600" image="/printscreen/bombeamento.png" qrcode="/qrcode/bombeamento.png"}
+:::
+
 ## Análise Léxica
 
 A análise léxica constitui a primeira etapa do processo de compilação e tem como principal responsabilidade transformar o programa-fonte, originalmente representado como uma sequência de caracteres, em uma sequência de unidades léxicas denominadas *tokens*. Para realizar essa tarefa, o analisador léxico percorre o texto do programa, normalmente da esquerda para a direita, identificando os diferentes elementos que possuem significado para as etapas posteriores da compilação. Dessa forma, a análise léxica estabelece a primeira forma de interpretação estruturada do programa-fonte.

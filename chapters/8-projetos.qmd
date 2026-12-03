@@ -2,7 +2,13 @@
 
 ![](/chapters/images/projetos.png){fig-align="center" width=70%}
 
-A seguir está uma versão desenvolvida para o livro Teoria de Linguagens e Compiladores, mantendo a organização conceitual dos slides e aprofundando as explicações sobre a relação entre compilador, memória, pilha de execução, árvore de ativação e registros de ativação. O texto também estabelece a ligação com o projeto de compilador para a MVS, especialmente com a implementação de funções, procedimentos e passagem de parâmetros.
+O capítulo apresenta os conceitos fundamentais envolvidos na implementação de rotinas em linguagens de programação e sua relação com a estrutura de um compilador e com o ambiente de execução de um programa. Inicialmente, são discutidos os aspectos que caracterizam um ambiente de execução (*runtime environment*), com ênfase na organização da memória durante a execução de um programa e na forma como são gerenciadas as informações necessárias à execução de procedimentos e funções.
+
+Nesse contexto, são estudadas as pilhas de execução, os registros de ativação (*activation records*) e as árvores de ativação, estruturas fundamentais para compreender como as chamadas de rotinas são realizadas, como as informações de cada chamada são armazenadas e como ocorre o retorno ao ponto de execução anterior. Também são analisadas as relações entre essas estruturas e os mecanismos utilizados para controlar o fluxo de execução de programas que envolvem chamadas aninhadas e recursividade.
+
+A partir desses conceitos, são apresentadas as extensões necessárias ao compilador desenvolvido ao longo do livro e à Máquina Virtual Simples (MVS), de modo a permitir a implementação de rotinas e a passagem de parâmetros. São discutidas as modificações nas etapas de análise e geração de código do compilador, bem como a inclusão de novas instruções e mecanismos na máquina virtual para gerenciar chamadas, registros de ativação, parâmetros e retornos de execução.
+
+Ao longo do capítulo, exemplos de programas e suas respectivas traduções para o código da MVS são utilizados para ilustrar o funcionamento dessas estruturas e mecanismos. Dessa forma, o capítulo estabelece uma conexão entre os conceitos de organização de linguagens de programação, a implementação de compiladores e os mecanismos de execução efetivamente utilizados por uma máquina virtual.
 
 ## Ambientes de execução
 

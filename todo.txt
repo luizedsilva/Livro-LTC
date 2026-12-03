@@ -1,6 +1,7 @@
 Fazer:
-1. acrescentar algoritmo para minimização de AFD
-2. mudar o exemplo da calculadora para o capítulo de análise semântica
-3. acrescentar exemplos de tradução de procedimento e função
-4. acrescentar exercícios
-5. acrescentar atividades
+1. acrescentar o lema do bombeamento para linguagem regular
+2. Corrigir as introduções e conclusões finais dos capítulos
+3. incluir o sumário
+3. acrescentar exercícios
+4. acrescentar atividades
+5. inserir bibliografias e referências

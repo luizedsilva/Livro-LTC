@@ -965,6 +965,12 @@ logico ativo
 
 o compilador registra os identificadores na tabela de símbolos com seus respectivos tipos e endereços sequenciais. Essa informação será utilizada posteriormente para acessar as variáveis e verificar a compatibilidade das atribuições.
 
+| # | Nome | End | Tipo |
+|---:|:---:|---:|:---:|
+| 0 | a | 0 | INT |
+| 1 | b | 1 | INT |
+| 2 | ativo | 2 | LOG |
+
 A chamada a `inseresimbolo` também permite detectar declarações duplicadas e impedir que o mesmo identificador seja cadastrado novamente.
 
 #### Sequência de comandos
@@ -994,6 +1000,10 @@ Essa organização modular permite implementar a tradução de cada comando sepa
 
 ### Tradução dos comandos
 
+Na MVS, as operações de leitura e escrita são implementadas diretamente como instruções da máquina, conforme discutido anteriormente. Entretanto, em um ambiente de execução real, as operações de entrada e saída (E/S) não são, em geral, executadas diretamente pelo processador. Elas são realizadas por meio de chamadas de sistema (*system calls*), que transferem o controle ao Sistema Operacional, responsável por gerenciar essas operações. Esse mecanismo permite, entre outras coisas, que, em sistemas multitarefa, o processo seja suspenso enquanto aguarda a conclusão de uma operação de E/S, liberando o processador para executar outros processos.
+
+Para simplificar o projeto da máquina virtual e concentrar a discussão nos mecanismos de execução de programas, adotamos a abstração de que as operações de entrada e saída estão implementadas diretamente como instruções da MVS. Assim, não é necessário tratar dos mecanismos de comunicação entre o programa e o Sistema Operacional.
+
 #### Leitura de dados
 
 A produção `leitura` reconhece um comando de entrada:
@@ -1009,7 +1019,7 @@ leitura
     ;
 ```
 
-Primeiro, o compilador procura o identificador na tabela de símbolos. Se ele não estiver declarado, a função `buscaSimbolo` informa o erro. Caso seja encontrado, o compilador emite duas instruções: `LEIA`, que realiza a leitura de um valor, e `ARZG`, que armazena esse valor no endereço da variável.
+Primeiro, o compilador procura o identificador na tabela de símbolos. Se ele não estiver declarado, a função `buscasimbolo` informa o erro. Caso seja encontrado, o compilador emite duas instruções: `LEIA`, que realiza a leitura de um valor, e `ARZG`, que armazena esse valor no endereço da variável.
 
 Portanto, o comando de origem:
 
@@ -1059,7 +1069,7 @@ produz um código semelhante a:
 
 As instruções `CRCT` carregam as constantes na pilha de execução da MVS, `SOMA` calcula o resultado e `ESCR` apresenta o valor calculado.
 
-A variável local `tip` recebe o tipo da expressão, mas não é utilizada nessa ação. Assim, embora o compilador recupere essa informação, essa produção não realiza uma verificação explícita do tipo para o comando de escrita.
+A variável local `t` recebe o tipo da expressão, mas não é utilizada nessa ação. Assim, embora o compilador recupere essa informação, essa produção não realiza uma verificação explícita do tipo para o comando de escrita.
 
 #### Atribuição de valores
 
@@ -1269,7 +1279,7 @@ O compilador espera um arquivo com extensão `.simples` e produz um arquivo com 
 
 As variáveis `yyin` e `yyout` são utilizadas para indicar, respectivamente, os arquivos lidos e escritos pelo compilador. Depois de abrir esses arquivos, a função chama `yyparse()`, que inicia o reconhecimento sintático. Durante essa análise, as ações semânticas verificam as declarações e expressões e escrevem as instruções geradas em `yyout`.
 
-Ao final, o programa imprime a mensagem `Programa Ok!`. Na implementação apresentada, essa mensagem é emitida após o retorno de `yyparse()`, sem verificar explicitamente seu código de retorno. Portanto, a mensagem, isoladamente, não constitui uma confirmação robusta de que toda a compilação ocorreu sem erros.
+Se o programa estiver correto, o compilador não imprime nada no terminal. Caso contrário, vai terminar na execução de uma das funções de tratamento de erro.
 
 ### Considerações sobre a implementação
 

@@ -1103,6 +1103,10 @@ Os rótulos, como `L1` e `L2`, são nomes simbólicos utilizados pelo compilador
 
 #### Instruções de entrada, saída e controle
 
+Na Máquina Virtual Simples (MVS), as operações de entrada e saída são implementadas diretamente como instruções da máquina. Essa é uma simplificação em relação ao funcionamento de ambientes de execução reais, nos quais essas operações são normalmente realizadas por meio de chamadas de sistema (*system calls*). Nesse caso, o programa solicita ao Sistema Operacional a realização da operação, cabendo a ele gerenciar o acesso aos dispositivos de entrada e saída e coordenar a execução dos processos. Em sistemas multitarefa, por exemplo, um processo pode ter sua execução suspensa enquanto aguarda a conclusão de uma operação de E/S, permitindo que o processador seja utilizado por outros processos.
+
+Para manter a arquitetura da MVS simples e facilitar o estudo dos mecanismos de execução de programas, adotamos a abstração de que as operações de leitura e escrita são instruções nativas da máquina virtual. Dessa forma, os detalhes relacionados à comunicação com o Sistema Operacional e ao gerenciamento das operações de E/S não fazem parte do escopo da implementação da MVS.
+
 | Instrução | Significado |
 |---|---|
 | `LEIA` | Lê um valor de entrada e o coloca no topo da pilha. |

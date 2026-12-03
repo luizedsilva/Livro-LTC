@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lema do Bombeamento para Linguagens Regulares</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.1/lib/p5.min.js"></script>
+</head>
+
+<body>
+  <main class="container">
+    <header>
+      <h1>Lema do Bombeamento para Linguagens Regulares</h1>
+      <p>
+        Escolha uma linguagem, uma cadeia <em>s</em> e uma decomposição
+        <em>s = xyz</em>; depois bombeie <em>y</em> e verifique se
+        <em>xy<sup>i</sup>z</em> continua na linguagem.
+      </p>
+    </header>
+
+    <section class="card">
+      <h2>1. Linguagem e comprimento de bombeamento</h2>
+      <div class="grid-4">
+        <div class="wide">
+          <label for="language">Linguagem</label>
+          <select id="language"></select>
+          <small id="languageInfo"></small>
+        </div>
+        <div>
+          <label for="pumpLength">Comprimento de bombeamento <em>p</em></label>
+          <input id="pumpLength" type="number" min="1" max="10" value="4">
+          <small id="pumpInfo"></small>
+        </div>
+        <div>
+          <label for="maxI">Testar <em>i</em> de 0 até</label>
+          <input id="maxI" type="number" min="1" max="8" value="4">
+          <small>Usado na análise de todas as decomposições.</small>
+        </div>
+      </div>
+      <div class="button-row">
+        <button id="randomP">Adversário escolhe <em>p</em></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Escolha da cadeia <em>s</em></h2>
+      <div class="grid-4">
+        <div class="wide">
+          <label for="inputWord">Cadeia <em>s</em> (com |<em>s</em>| ≥ <em>p</em>)</label>
+          <input id="inputWord" type="text" value="">
+        </div>
+      </div>
+      <div class="button-row">
+        <button id="suggest">Sugerir cadeia</button>
+        <button id="applyWord" class="primary">Usar esta cadeia</button>
+      </div>
+      <div id="wordStatus" class="status">—</div>
+    </section>
+
+    <section class="card">
+      <h2>3. Decomposição <em>s = xyz</em> e bombeamento</h2>
+      <div class="grid-4">
+        <div>
+          <label for="lenX">|<em>x</em>| = <span id="lenXVal">0</span></label>
+          <input id="lenX" type="range" min="0" max="3" value="0">
+        </div>
+        <div>
+          <label for="lenY">|<em>y</em>| = <span id="lenYVal">1</span></label>
+          <input id="lenY" type="range" min="1" max="4" value="1">
+        </div>
+        <div>
+          <label for="pumpI"><em>i</em> = <span id="pumpIVal">2</span></label>
+          <input id="pumpI" type="range" min="0" max="6" value="2">
+        </div>
+        <div class="button-col">
+          <button id="dfaSplit">Decomposição pelo autômato</button>
+          <button id="advSplit">Adversário escolhe a decomposição</button>
+        </div>
+      </div>
+      <small>Restrições do lema: |<em>y</em>| &gt; 0 e |<em>xy</em>| ≤ <em>p</em>.</small>
+
+      <div id="canvas-container" class="canvas-container"></div>
+      <div id="pumpStatus" class="status">—</div>
+    </section>
+
+    <section class="card">
+      <h2>4. Análise de todas as decomposições possíveis</h2>
+      <p class="muted">
+        Para provar que a linguagem <strong>não</strong> é regular, é preciso
+        mostrar que <strong>toda</strong> decomposição com |<em>y</em>| &gt; 0
+        e |<em>xy</em>| ≤ <em>p</em> pode ser “quebrada” por algum <em>i</em>.
+        Clique em uma linha para visualizá-la.
+      </p>
+      <div id="conclusion" class="status">—</div>
+      <div class="table-wrapper">
+        <table id="splitTable" class="split-table"></table>
+      </div>
+    </section>
+
+    <section class="card explanation">
+      <h2>O lema</h2>
+      <p>
+        Se <em>A</em> é regular, existe <em>p</em> tal que toda
+        <em>s</em> ∈ <em>A</em> com |<em>s</em>| ≥ <em>p</em> pode ser escrita
+        como <em>s = xyz</em> com:
+      </p>
+      <div class="formula">
+        (1) <em>xy<sup>i</sup>z</em> ∈ <em>A</em> para todo <em>i</em> ≥ 0;
+        &nbsp; (2) |<em>y</em>| &gt; 0; &nbsp; (3) |<em>xy</em>| ≤ <em>p</em>.
+      </div>
+      <p>
+        Nas linguagens regulares do menu, <em>p</em> é o número de estados do
+        AFD. A linha de estados <em>r</em><sub>1</sub>, …, <em>r</em><sub>n+1</sub>
+        mostra o caminho do autômato: entre os <em>p</em>+1 primeiros estados,
+        algum se repete (princípio da casa dos pombos). O trecho lido entre as
+        duas ocorrências é o <em>y</em>, que pode ser repetido à vontade.
+      </p>
+    </section>
+  </main>
+
+  <script src="sketch.js"></script>
+</body>
+</html>
