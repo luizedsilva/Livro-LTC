@@ -2,15 +2,11 @@
 
 ![](/chapters/images/lexico.png){fig-align="center" width="70%"}
 
-## Linguagens Regulares
+Este capítulo apresenta as **linguagens regulares** e sua aplicação na **análise léxica**, a primeira etapa do processo de compilação. Nessa etapa, o programa-fonte é examinado como uma sequência de caracteres, que é agrupada em unidades léxicas denominadas *tokens*. Identificadores, palavras reservadas, constantes, operadores e delimitadores, entre outros elementos, podem ser especificados por meio de padrões regulares e reconhecidos por autômatos finitos.
 
-Nesta seção são apresentados conceitos fundamentais relacionados às linguagens formais, às expressões regulares e aos autômatos finitos, estabelecendo as bases teóricas necessárias para compreender o processo de análise léxica de um compilador. Esses conceitos permitem formalizar a estrutura dos elementos que compõem uma linguagem de programação e compreender como sequências de caracteres podem ser reconhecidas e classificadas de acordo com determinadas regras.
+Inicialmente, são formalizados os conceitos de alfabeto, cadeia e linguagem, juntamente com as operações definidas sobre eles. Em seguida, são estudados os autômatos finitos determinísticos e não-determinísticos, suas propriedades de fechamento e a minimização de autômatos, bem como as expressões regulares e os algoritmos de conversão entre esses formalismos. O estudo da teoria se encerra com o lema do bombeamento, que caracteriza os limites das linguagens regulares. Por fim, esses conceitos são aplicados à análise léxica, com o uso da ferramenta Lex/Flex e o início da construção do compilador da linguagem Simples.
 
-Inicialmente, são introduzidos os principais conceitos relacionados às linguagens regulares e às expressões regulares, destacando sua capacidade de representar padrões léxicos presentes nos programas-fonte. Em seguida, são estudados os autômatos finitos, modelos computacionais utilizados para reconhecer linguagens regulares e que constituem uma importante fundamentação para a implementação de analisadores léxicos. A relação entre expressões regulares e autômatos também é explorada, permitindo compreender como especificações abstratas dos elementos léxicos podem ser transformadas em mecanismos efetivos de reconhecimento.
-
-O domínio desses fundamentos é particularmente importante para o projeto de compiladores, uma vez que a análise léxica constitui a primeira etapa do processo de compilação. Nessa etapa, o programa-fonte é examinado como uma sequência de caracteres, que é agrupada em unidades léxicas denominadas tokens. Identificadores, palavras reservadas, constantes, operadores e delimitadores, entre outros elementos, podem ser especificados por meio de padrões regulares e posteriormente reconhecidos por autômatos finitos.
-
-O objetivo desta seção, portanto, não é apresentar um tratamento exaustivo da teoria das linguagens formais e dos autômatos, mas destacar os conceitos e resultados que serão necessários ao longo do desenvolvimento do projeto de um compilador. O aprofundamento desses temas pode ser encontrado em obras específicas dedicadas à teoria da computação, às linguagens formais e aos autômatos. [@sipser; @vieira; @gersting; @lewis].
+O objetivo deste capítulo, portanto, não é apresentar um tratamento exaustivo da teoria das linguagens formais e dos autômatos, mas destacar os conceitos e resultados que serão necessários ao longo do desenvolvimento do projeto de um compilador. O aprofundamento desses temas pode ser encontrado em obras específicas dedicadas à teoria da computação, às linguagens formais e aos autômatos [@sipser; @vieira; @gersting; @lewis].
 
 ## Cadeias e Linguagens
 
@@ -887,34 +883,6 @@ w\in L_1\Longleftrightarrow w\in L_2.
 $$
 
 Essa definição é importante porque diferentes descrições podem representar exatamente a mesma linguagem. Uma determinada linguagem pode, por exemplo, ser descrita por uma lista de cadeias, uma propriedade, uma expressão regular, um autômato ou uma gramática. Embora as representações sejam diferentes, elas podem definir o mesmo conjunto de cadeias.
-
-### Síntese
-
-Os conceitos apresentados nesta seção formam a base para o estudo matemático de sequências de símbolos. Um **alfabeto** é um conjunto finito e não vazio de símbolos. Uma **cadeia** é uma sequência finita de símbolos de um alfabeto e seu comprimento é representado por $|w|$. A cadeia que não contém símbolos é denominada cadeia vazia e representada por $\varepsilon$.
-
-Sobre as cadeias podemos definir diversas operações e propriedades, como concatenação, reversão, potência, prefixos, sufixos e subcadeias. A partir de um alfabeto $\Sigma$, o conjunto $\Sigma^*$ representa todas as cadeias finitas que podem ser construídas com seus símbolos, incluindo a cadeia vazia, enquanto $\Sigma^+$ representa apenas as cadeias não vazias.
-
-Uma **linguagem** é um subconjunto de $\Sigma^*$:
-
-$$
-\boxed{L\subseteq\Sigma^*}.
-$$
-
-As linguagens podem ser finitas ou infinitas e podem ser descritas por propriedades, listas, expressões ou diferentes formalismos. Sobre elas podem ser definidas operações como união, interseção, complemento, concatenação e fechamento de Kleene.
-
-A relação entre alfabetos, cadeias e linguagens pode ser resumida pela seguinte sequência:
-
-$$
-\boxed{
-\Sigma
-\longrightarrow
-\Sigma^*
-\longrightarrow
-L\subseteq\Sigma^*
-}
-$$
-
-em que $\Sigma$ fornece os símbolos básicos, $\Sigma^*$ contém todas as cadeias que podem ser construídas a partir desses símbolos e $L$ seleciona um subconjunto dessas cadeias. Essa estrutura será utilizada como fundamento para as definições e construções apresentadas nas próximas partes do livro.
 
 ## Autômatos Finitos
 
@@ -3571,3 +3539,27 @@ A saída produzida como resultado do classificador de símbolos (analisador léx
  12|fimenquanto: reservada
  13|fimprograma: reservada
 ```
+
+## Considerações finais
+
+Neste capítulo, foram estabelecidos os conceitos básicos para o estudo matemático de sequências de símbolos. Um **alfabeto** $\Sigma$ é um conjunto finito e não vazio de símbolos; uma **cadeia** é uma sequência finita desses símbolos, cujo comprimento é representado por $|w|$; e uma **linguagem** é um subconjunto de $\Sigma^*$, o conjunto de todas as cadeias sobre $\Sigma$, incluindo a cadeia vazia $\varepsilon$. Essa relação pode ser resumida por
+
+$$
+\boxed{
+\Sigma
+\longrightarrow
+\Sigma^*
+\longrightarrow
+L\subseteq\Sigma^*
+}
+$$
+
+em que $\Sigma$ fornece os símbolos básicos, $\Sigma^*$ contém todas as cadeias que podem ser construídas a partir deles e $L$ seleciona um subconjunto dessas cadeias.
+
+A partir desses conceitos, foram apresentados três formalismos equivalentes para descrever as linguagens regulares: os **autômatos finitos determinísticos**, os **autômatos finitos não-determinísticos** e as **expressões regulares**. A conversão de expressões regulares em AFNs pelo método de Thompson, a conversão de AFNs em AFDs por meio do $\varepsilon$-fecho e a minimização de AFDs mostram que uma especificação abstrata pode ser transformada sistematicamente em um reconhecedor eficiente. As propriedades de fechamento sob união, interseção, complemento, concatenação e fecho de Kleene permitem, além disso, construir linguagens regulares a partir de outras.
+
+O lema do bombeamento evidenciou o limite desse poder de expressão: por possuírem memória finita, os autômatos finitos não reconhecem linguagens como $\{0^n1^n\mid n\geq0\}$ ou a linguagem dos parênteses balanceados.
+
+Na parte prática, esses conceitos fundamentaram a análise léxica. A ferramenta Lex/Flex aplica os algoritmos estudados para gerar, a partir de expressões regulares, um analisador que transforma o programa-fonte em uma sequência de *tokens*, como foi feito na primeira parte do projeto do compilador da linguagem Simples.
+
+As estruturas aninhadas das linguagens de programação, como expressões com parênteses e blocos de comandos, exigem um formalismo mais poderoso. No próximo capítulo, serão estudadas as gramáticas livres de contexto e os autômatos com pilha, que fundamentam a análise sintática.

@@ -2,6 +2,10 @@
 
 ![](/chapters/images/sintatico.png){fig-align="center" width=70%}
 
+No capítulo anterior, vimos que os autômatos finitos são adequados para reconhecer os *tokens* de um programa, mas que, por possuírem memória finita, não conseguem reconhecer estruturas aninhadas, como parênteses balanceados ou blocos de comandos. Este capítulo apresenta as **linguagens livres de contexto**, capazes de descrever essas estruturas, e sua aplicação na **análise sintática**, a etapa do compilador que verifica se a sequência de *tokens* está organizada de acordo com a gramática da linguagem.
+
+Inicialmente, são estudadas as gramáticas livres de contexto, as árvores de derivação, a ambiguidade, a Forma Normal de Chomsky, o algoritmo CYK e a eliminação da recursão à esquerda. Em seguida, são apresentados os autômatos com pilha, sua equivalência com as gramáticas livres de contexto e o lema do bombeamento para linguagens livres de contexto. Na sequência, discute-se o papel do analisador sintático e as técnicas de análise LL e LR, com destaque para a construção das tabelas de análise LR e para o uso da ferramenta Yacc/Bison. Por fim, é desenvolvida a segunda parte do projeto do compilador da linguagem Simples.
+
 ## Linguagens Livres de Contexto
 
 As linguagens regulares constituem uma classe importante de linguagens formais, mas existem linguagens que não podem ser descritas por meio de expressões regulares ou reconhecidas por autômatos finitos. Um exemplo clássico é a linguagem
@@ -3955,3 +3959,13 @@ O exemplo interativo a seguir, demonstra o processo de construção da árvore s
 
 ::: {.simulacao url="/p5js/syntaxTree/" height="400" image="/printscreen/syntaxTree.png" qrcode="/qrcode/syntaxTree.png"}
 :::
+
+## Considerações finais
+
+Neste capítulo, foram estudadas as linguagens livres de contexto, que ampliam o poder de expressão das linguagens regulares ao permitir a descrição de estruturas aninhadas. As **gramáticas livres de contexto** descrevem essas linguagens por meio de regras de produção, e as **árvores de derivação** representam a estrutura hierárquica de cada sentença. Vimos que gramáticas ambíguas atribuem mais de uma estrutura a uma mesma sentença, que a Forma Normal de Chomsky permite decidir a pertinência de uma sentença pelo algoritmo CYK e que a eliminação da recursão à esquerda prepara a gramática para a análise descendente.
+
+No modelo de reconhecimento, os **autômatos com pilha** acrescentam aos autômatos finitos uma memória ilimitada, organizada como uma pilha, e reconhecem exatamente as linguagens livres de contexto. Ainda assim, essa classe possui limites: o lema do bombeamento para linguagens livres de contexto mostra que linguagens como $\{a^ib^ic^i\mid i>0\}$ não podem ser geradas por uma gramática livre de contexto.
+
+Na parte prática, esses formalismos fundamentaram o analisador sintático. As técnicas de análise LL e LR mostram como a gramática da linguagem é transformada em um reconhecedor, e a ferramenta Yacc/Bison automatiza a construção de analisadores LR, inclusive com a resolução de conflitos por meio de precedência e associatividade. Na segunda parte do projeto, o analisador léxico foi integrado ao analisador sintático da linguagem Simples.
+
+Reconhecer a estrutura de um programa, porém, não é suficiente para executá-lo. No próximo capítulo, serão estudadas a máquina de Turing, modelo geral de computação que permite discutir os limites do que pode ser computado, e a Máquina Virtual Simples, que servirá de destino para o código gerado pelo compilador.

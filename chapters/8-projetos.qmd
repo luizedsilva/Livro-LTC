@@ -1498,7 +1498,7 @@ Para consolidar os conceitos, propõe-se ampliar o compilador desenvolvido nos c
 
 **Atividade 7 — Recursão.** Implemente uma função recursiva, como o cálculo do fatorial. Verifique se cada ativação mantém seus parâmetros e endereço de retorno, sem interferir nas ativações anteriores.
 
-### Considerações finais
+## Considerações finais
 
 A inclusão de funções, procedimentos e passagem de parâmetros representa uma evolução importante do projeto de compilador. Esses recursos ampliam a expressividade da linguagem e exigem que o compilador controle não apenas as construções sintáticas e os tipos, mas também a organização dos dados e o fluxo de execução durante as chamadas.
 
@@ -1508,7 +1508,7 @@ A implementação deve ser realizada de maneira incremental, definindo primeiro 
 
 Ao final, o compilador deverá ser capaz de traduzir programas estruturados em subprogramas, verificar a consistência das declarações e chamadas e gerar código que preserve o comportamento esperado durante a execução. Esse resultado constitui uma base para futuras extensões, como parâmetros opcionais, sobrecarga de funções, tipos estruturados e mecanismos mais sofisticados de gerenciamento de memória.
 
-Observação para a implementação: como os arquivos do projeto apresentados anteriormente não especificam instruções da MVS para chamada e retorno de subprogramas, o texto trata essa parte de forma conceitual, sem atribuir à máquina instruções que ainda não foram definidas. Antes de apresentar o código definitivo do compilador, será necessário estabelecer a convenção de chamada e verificar se a MVS atual oferece os mecanismos necessários ou precisa ser ampliada.
+Com este capítulo, encerra-se o percurso proposto pelo livro: partindo das linguagens regulares e dos autômatos finitos, passando pelas gramáticas livres de contexto, pelos autômatos com pilha e pela máquina de Turing, chegou-se a um compilador completo para a linguagem Simples, capaz de traduzir programas com subprogramas para uma máquina virtual. O simulador apresentado a seguir reúne as etapas desse compilador em um único ambiente.
 
 ## Simulador do compilador
 

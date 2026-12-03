@@ -2,9 +2,13 @@
 
 ![](/chapters/images/introducao.png){fig-align="center" width=70%}
 
+Este capítulo apresenta uma visão geral da Teoria da Computação e de suas três grandes áreas: a teoria da complexidade, a teoria da computabilidade e a teoria dos autômatos. O objetivo não é aprofundar cada uma delas, mas situar o leitor em relação às perguntas fundamentais que motivam o estudo das linguagens formais e dos compiladores: o que pode ser computado, a que custo e com quais modelos de máquina.
+
+Inicialmente, discute-se a relação entre essas áreas e o projeto de compiladores. Em seguida, são apresentados os objetivos da teoria da complexidade, o contexto histórico que deu origem à teoria da computabilidade, a partir dos trabalhos de Hilbert e Turing, e os principais modelos estudados pela teoria dos autômatos. Esses temas serão retomados e formalizados ao longo do livro, à medida que os autômatos finitos, os autômatos de pilha e as máquinas de Turing forem apresentados.
+
 ## Computabilidade, Complexidade e Autômatos
 
-A teoria da computação busca compreender os limites e as possibilidades dos processos computacionais. Depois de estudar linguagens formais, autômatos e técnicas de análise de linguagens, é natural avançar para questões mais amplas: quais problemas podem ser resolvidos por um computador?, quais problemas não podem ser resolvidos por nenhum algoritmo? e quais recursos são necessários para resolver um problema computável?. Essas questões conduzem aos conceitos de computabilidade e complexidade computacional.
+A teoria da computação busca compreender os limites e as possibilidades dos processos computacionais. Ela se organiza em torno de três questões fundamentais: quais problemas podem ser resolvidos por um computador? Quais problemas não podem ser resolvidos por nenhum algoritmo? E quais recursos são necessários para resolver um problema computável? Essas questões conduzem aos conceitos de computabilidade e complexidade computacional.
 
 Além de determinar se um problema pode ser resolvido, a teoria da complexidade procura determinar quais recursos computacionais são necessários para resolvê-lo. Serão introduzidas as medidas de tempo e espaço utilizadas para analisar algoritmos e as principais classes de complexidade, permitindo distinguir problemas computáveis que podem ser resolvidos de maneira eficiente daqueles para os quais não se conhecem soluções eficientes.
 
@@ -63,3 +67,11 @@ A Teoria dos Autômatos também estabelece uma importante hierarquia entre difer
 Além de suas aplicações práticas, a Teoria dos Autômatos fornece o **formalismo matemático** utilizado pelas teorias da Computabilidade e da Complexidade. A definição rigorosa de modelos computacionais permite estabelecer quais problemas podem ser resolvidos por algoritmos, quais estão além dos limites da computação e quanto tempo ou memória são necessários para resolver determinados problemas. Em outras palavras, antes de estudar a eficiência de um algoritmo ou os limites da computação, é necessário definir formalmente o que significa "computar", e essa definição é fornecida pelos modelos estudados na Teoria dos Autômatos.
 
 Ao longo deste livro, os diferentes modelos de autômatos serão apresentados de forma progressiva, iniciando pelos autômatos finitos, passando pelos autômatos de pilha e culminando nas máquinas de Turing. Esse percurso permitirá compreender não apenas como esses modelos funcionam, mas também como eles se relacionam com as linguagens formais, os compiladores e os fundamentos teóricos da Ciência da Computação. Dessa maneira, a Teoria dos Autômatos serve como elo entre os conceitos matemáticos abstratos e as aplicações práticas que sustentam o desenvolvimento de linguagens de programação, compiladores e diversos sistemas computacionais utilizados atualmente.
+
+## Considerações finais
+
+Neste capítulo, foram apresentadas as três áreas que compõem a Teoria da Computação. A teoria da complexidade investiga os recursos, como tempo e memória, necessários para resolver problemas; a teoria da computabilidade estabelece quais problemas podem ser resolvidos por algoritmos; e a teoria dos autômatos fornece os modelos formais que permitem definir, com precisão, o que significa computar.
+
+Vimos também que esses modelos formam uma hierarquia: autômatos finitos reconhecem as linguagens regulares, autômatos de pilha reconhecem as linguagens livres de contexto e máquinas de Turing representam o modelo mais geral de computação. Essa hierarquia acompanha diretamente a organização de um compilador, em que os autômatos finitos fundamentam a análise léxica e os autômatos de pilha fundamentam a análise sintática.
+
+No próximo capítulo, o foco passa da teoria para os compiladores: serão apresentados os conceitos de tradutor, compilador e interpretador, bem como as fases que compõem o processo de compilação.

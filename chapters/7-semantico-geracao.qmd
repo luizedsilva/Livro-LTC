@@ -1281,19 +1281,17 @@ As variáveis `yyin` e `yyout` são utilizadas para indicar, respectivamente, os
 
 Se o programa estiver correto, o compilador não imprime nada no terminal. Caso contrário, vai terminar na execução de uma das funções de tratamento de erro.
 
-### Considerações sobre a implementação
+## Considerações finais
 
-A implementação demonstra como a análise semântica e a geração de código podem ser realizadas de maneira integrada. A tabela de símbolos mantém as informações sobre os identificadores, a pilha auxiliar acompanha os tipos das expressões e as ações semânticas produzem diretamente as instruções da MVS.
+Neste capítulo, foram estudadas a análise semântica e a geração de código, etapas que estabelecem a ligação entre a estrutura sintática de um programa e seu comportamento durante a execução. A análise semântica verifica a consistência do programa, como a declaração dos identificadores e a compatibilidade dos tipos, enquanto a geração de código transforma as construções da linguagem em uma representação executável.
 
-Essa abordagem permite estudar a tradução de uma linguagem simples sem introduzir, inicialmente, todas as etapas de um compilador industrial. Ao mesmo tempo, evidencia algumas limitações que podem orientar extensões futuras do projeto.
+A **tradução dirigida por sintaxe** forneceu o mecanismo para integrar essas tarefas à análise sintática. Atributos sintetizados e herdados associam informações aos símbolos da gramática, as definições dirigidas por sintaxe especificam como esses atributos são calculados e os esquemas de tradução determinam o momento em que as ações semânticas são executadas. Esses conceitos foram aplicados, inicialmente, na construção de uma calculadora com Lex/Flex e Yacc/Bison e, em seguida, na geração de código para a Máquina Virtual Simples.
 
-Entre elas, destacam-se a ampliação das regras de compatibilidade de tipos, o tratamento de erros com recuperação da análise, a validação mais rigorosa das condições de execução e a introdução de uma representação intermediária para separar a análise sintática da geração de código.
+Na terceira parte do projeto, a análise semântica e a geração de código foram realizadas de maneira integrada: a tabela de símbolos mantém as informações sobre os identificadores, a pilha semântica acompanha os tipos das expressões e as ações semânticas emitem diretamente as instruções da MVS. Com isso, é possível acompanhar concretamente o percurso de um programa desde o reconhecimento de suas construções sintáticas até a geração das instruções que serão executadas.
 
-Também é importante observar que os arquivos apresentados não incluem a implementação do analisador léxico nem a definição completa da MVS. Por isso, os exemplos de tradução pressupõem que os tokens sejam fornecidos corretamente e que as instruções emitidas correspondam à semântica adotada pela máquina virtual.
+Essa abordagem permite estudar a tradução de uma linguagem simples sem introduzir todas as etapas de um compilador industrial, mas também evidencia limitações que podem orientar extensões do projeto, como a ampliação das regras de compatibilidade de tipos, o tratamento de erros com recuperação da análise, a validação mais rigorosa das condições de execução e a introdução de uma representação intermediária que separe a análise sintática da geração de código. No próximo capítulo, o compilador será estendido com funções, procedimentos e passagem de parâmetros. O código completo do compilador é apresentado na seção seguinte.
 
-Com esse projeto, o estudante pode acompanhar concretamente o percurso de um programa desde o reconhecimento de suas construções sintáticas até a geração das instruções que serão executadas. O compilador evidencia, assim, a função da análise semântica na verificação da consistência do programa e o papel das ações semânticas na tradução das construções da linguagem de origem para o código da máquina de destino.
-
-### Código Completo
+## Código completo do compilador
 
 **Arquivo `makefile`**
 

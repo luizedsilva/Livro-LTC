@@ -1409,54 +1409,6 @@ Essa correspondência permite utilizar técnicas algébricas para transformar ex
 
 É importante, entretanto, lembrar que os símbolos $\wedge$ e $\vee$ representam operações específicas e não devem ser confundidos diretamente com a multiplicação e a adição convencionais. Embora existam algumas semelhanças formais, as estruturas matemáticas possuem propriedades próprias.
 
-### Síntese
-
-A lógica booleana fornece uma linguagem matemática para representar informações que possuem dois valores possíveis. Seus valores básicos são
-
-$$
-\mathbb{B}=\{0,1\},
-$$
-
-em que $0$ representa falso e $1$ representa verdadeiro.
-
-As operações fundamentais são a negação, a conjunção e a disjunção:
-
-$$
-\neg,\qquad
-\wedge,\qquad
-\vee.
-$$
-
-A partir delas podem ser definidos outros operadores, como o ou-exclusivo, a implicação e a equivalência:
-
-$$
-\oplus,\qquad
-\rightarrow,\qquad
-\leftrightarrow.
-$$
-
-As operações podem ser combinadas para formar expressões booleanas, cujo comportamento pode ser analisado por meio de tabelas-verdade. Uma expressão pode ser uma tautologia, uma contradição ou uma contingência, dependendo de seu comportamento para as diferentes atribuições de valores às variáveis.
-
-As equivalências lógicas permitem transformar expressões sem modificar seus resultados. Entre as propriedades mais importantes estão as Leis de De Morgan, as leis distributivas, as leis de identidade, dominação, idempotência, complemento e dupla negação.
-
-A lógica booleana pode ser resumida como um sistema em que valores, operações e propriedades são combinados para produzir e manipular expressões formais:
-
-$$
-\boxed{
-\text{valores}
-\longrightarrow
-\text{operações}
-\longrightarrow
-\text{expressões}
-\longrightarrow
-\text{tabelas-verdade}
-\longrightarrow
-\text{equivalências}
-}
-$$
-
-Esses conceitos fornecem uma base matemática para o tratamento formal de condições, decisões e propriedades booleanas e serão utilizados como ferramentas fundamentais em diferentes áreas da Computação.
-
 ## Definições, Teoremas e Provas
 
 A Matemática é construída a partir de conceitos, propriedades e argumentos que permitem estabelecer relações entre esses conceitos. Para apresentar esses resultados de maneira precisa, utilizamos principalmente **definições**, **enunciados matemáticos** e **provas**. Esses elementos também são fundamentais no estudo de estruturas matemáticas utilizadas na Computação.
@@ -1995,41 +1947,14 @@ As provas estabelecem as conexões lógicas entre esses resultados.
 
 Essa organização permite construir conhecimentos mais complexos sem que seja necessário demonstrar novamente todos os resultados utilizados. Um teorema pode depender de vários lemas, que por sua vez dependem de definições e resultados ainda mais básicos.
 
-### Síntese
+## Considerações finais
 
-Definições, enunciados e provas constituem elementos fundamentais da construção matemática. As definições estabelecem o significado preciso dos conceitos; os enunciados apresentam propriedades que podem ser analisadas; e as provas fornecem argumentos formais que estabelecem a validade dessas propriedades.
+Neste capítulo, foram reunidos os conceitos matemáticos utilizados ao longo do livro. Os **conjuntos** constituem a base de praticamente todas as definições: alfabetos são conjuntos finitos de símbolos, linguagens são conjuntos de cadeias e os estados de um autômato formam um conjunto finito. As **sequências e uplas**, o **conjunto das partes** e o **produto cartesiano** permitem construir objetos compostos, como as quíntuplas que definem os autômatos e os domínios de suas funções de transição.
 
-Os resultados demonstrados podem desempenhar diferentes papéis. Um teorema apresenta um resultado matemático relevante, um lema normalmente auxilia na demonstração de outros resultados e um corolário é obtido diretamente de um resultado já demonstrado. Uma conjectura, por sua vez, é uma afirmação que ainda não possui uma demonstração estabelecida.
+As **funções**, os **predicados** e as **relações** descrevem associações entre elementos; em particular, a função de transição de um autômato é uma função definida sobre um produto cartesiano. Os **grafos**, direcionados ou não, oferecem uma representação estrutural e visual para autômatos, árvores de derivação e dependências entre os elementos de um programa.
 
-Entre os principais métodos de demonstração estão a prova direta, a prova por construção, a prova por contradição e a prova por indução matemática. Cada método explora uma estratégia diferente para estabelecer a validade de um enunciado.
+A **lógica booleana** fornece uma linguagem para representar informações com dois valores possíveis, $\mathbb{B}=\{0,1\}$, em que $0$ representa falso e $1$ representa verdadeiro. A partir das operações fundamentais de negação, conjunção e disjunção ($\neg$, $\wedge$, $\vee$) podem ser definidos outros operadores, como o ou-exclusivo, a implicação e a equivalência ($\oplus$, $\rightarrow$, $\leftrightarrow$). As tabelas-verdade permitem classificar uma expressão como tautologia, contradição ou contingência, e as equivalências lógicas, como as Leis de De Morgan, as leis distributivas e as leis de identidade, dominação, idempotência, complemento e dupla negação, permitem transformá-la sem modificar seu resultado.
 
-Podemos resumir as principais ideias da seção da seguinte maneira:
+Por fim, foram estudados os elementos da construção matemática. As **definições** estabelecem o significado preciso dos conceitos, os **enunciados** apresentam propriedades que podem ser analisadas e as **provas** fornecem argumentos formais que estabelecem sua validade. Um resultado demonstrado pode desempenhar o papel de teorema, lema ou corolário, enquanto uma conjectura é uma afirmação que ainda não possui demonstração. As principais estratégias de demonstração (prova direta, prova por construção, prova por contradição e prova por indução) serão empregadas repetidamente nos próximos capítulos, como nas provas de fechamento das linguagens regulares, na equivalência entre autômatos e no lema do bombeamento.
 
-$$
-\boxed{
-\begin{array}{c}
-\text{Definições}\
-\downarrow\
-\text{Enunciados}\
-\downarrow\
-\text{Provas}\
-\downarrow\
-\text{Resultados demonstrados}
-\end{array}}
-$$
-
-e, no caso das principais estratégias de demonstração,
-
-$$
-\boxed{
-\text{Direta}
-\qquad
-\text{Construção}
-\qquad
-\text{Contradição}
-\qquad
-\text{Indução}
-}
-$$
-
-O domínio dessas técnicas é essencial para o desenvolvimento de argumentos rigorosos. Ao longo do estudo de estruturas matemáticas e computacionais, as provas serão utilizadas para estabelecer propriedades de cadeias, linguagens, autômatos, gramáticas, grafos e algoritmos.
+No próximo capítulo, esses fundamentos serão aplicados ao estudo das cadeias, das linguagens e dos autômatos finitos, o primeiro formalismo da hierarquia de modelos computacionais e a base da análise léxica.

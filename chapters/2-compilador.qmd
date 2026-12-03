@@ -2,11 +2,15 @@
 
 ![](/chapters/images/compilador.png){fig-align="center" width=70%}
 
-## Introdução
+Este capítulo apresenta uma visão geral dos compiladores e do processo de compilação. Antes de estudar em detalhes os formalismos e as técnicas utilizadas em cada etapa, é importante compreender o papel de um compilador, como ele se diferencia de um interpretador e quais são as principais tarefas executadas durante a tradução de um programa.
+
+Inicialmente, discute-se a origem das linguagens de programação e dos programas tradutores, distinguindo compilação e interpretação. Em seguida, são apresentadas as fases da compilação (análise léxica, análise sintática, análise semântica, geração de código intermediário, otimização e geração de código objeto), juntamente com a tabela de símbolos e o tratamento de erros. Por fim, são introduzidas as ferramentas *flex* e *bison*, que serão utilizadas na construção do compilador desenvolvido ao longo do livro.
+
+## Linguagens de programação e tradutores
 
 Desde o surgimento dos computadores digitais, existe uma preocupação fundamental: como permitir que seres humanos expressem instruções de maneira conveniente e, ao mesmo tempo, como transformar essas instruções em uma forma que possa ser processada por uma máquina? Os computadores são capazes de executar operações em grande velocidade, mas precisam receber instruções em uma representação que possa ser interpretada pelos seus componentes de processamento. A necessidade de estabelecer uma ponte entre a forma de expressão utilizada pelas pessoas e a representação utilizada pelos computadores levou ao desenvolvimento das **linguagens de programação** e dos sistemas responsáveis por processá-las.
 
-Os primeiros programas eram escritos utilizando diretamente as instruções disponíveis no processador. Essas instruções são representadas por códigos binários ou, em uma forma mais legível, por **linguagens de montagem**, conhecidas como *assembly languages*. Em uma linguagem de montagem, as instruções são representadas por mnemônicos que correspondem, de maneira relativamente direta, às instruções da arquitetura do processador. Embora representem uma evolução em relação à programação diretamente em código de máquina, as linguagens de montagem ainda mantêm uma forte dependência da arquitetura do computador. \cite{aho,ziviani,price,louden,tomasz}
+Os primeiros programas eram escritos utilizando diretamente as instruções disponíveis no processador. Essas instruções são representadas por códigos binários ou, em uma forma mais legível, por **linguagens de montagem**, conhecidas como *assembly languages*. Em uma linguagem de montagem, as instruções são representadas por mnemônicos que correspondem, de maneira relativamente direta, às instruções da arquitetura do processador. Embora representem uma evolução em relação à programação diretamente em código de máquina, as linguagens de montagem ainda mantêm uma forte dependência da arquitetura do computador [@aho; @ziviani; @price; @louden; @tomasz].
 
 A necessidade de aumentar a produtividade dos programadores e reduzir a dependência em relação ao hardware levou ao desenvolvimento das **linguagens de programação de alto nível**. Na década de 1950 surgiram linguagens como FORTRAN e, posteriormente, ALGOL 60. Essas linguagens permitiram que algoritmos fossem descritos de maneira mais próxima da forma utilizada para expressar problemas matemáticos e procedimentos, reduzindo a quantidade de detalhes relacionados diretamente ao funcionamento do processador.
 
@@ -398,3 +402,13 @@ Para a construção do analisador sintático será utilizado o *bison*. Nele, o 
 O analisador gerado pelo *bison* utiliza uma estratégia de análise baseada em uma pilha e em uma tabela de decisões. Assim, a construção do analisador pode ser relacionada aos conceitos de gramáticas livres de contexto e autômatos com pilha.
 
 A combinação dessas duas ferramentas estabelece uma arquitetura na qual o *flex* é responsável pelo reconhecimento das unidades léxicas e o *bison* pela análise da organização dessas unidades segundo a gramática da linguagem. O resultado é uma cadeia de processamento na qual o analisador léxico fornece os *tokens* ao analisador sintático, que, por sua vez, coordena as ações necessárias para a construção e o processamento das estruturas do programa.
+
+## Considerações finais
+
+Neste capítulo, vimos que um compilador é um programa tradutor que transforma um programa-fonte em uma representação equivalente, adequada à execução, e que a compilação e a interpretação representam estratégias diferentes, e muitas vezes complementares, para executar programas escritos em linguagens de alto nível.
+
+O processo de compilação foi apresentado como uma sequência de fases. As fases de análise (léxica, sintática e semântica) reconhecem a estrutura e verificam o significado do programa, apoiadas pela tabela de símbolos e pelo tratamento de erros. As fases de síntese (geração de código intermediário, otimização e geração de código objeto) produzem a representação a ser executada. Essa divisão permite estudar e implementar cada etapa separadamente.
+
+Cada fase de análise está associada a um formalismo da teoria de linguagens: as expressões regulares e os autômatos finitos descrevem os *tokens*, enquanto as gramáticas livres de contexto e os autômatos com pilha descrevem a estrutura sintática. São esses formalismos que permitem que ferramentas como *flex* e *bison* gerem automaticamente os analisadores a partir de especificações.
+
+Para estudar esses formalismos com precisão, é necessário um vocabulário matemático comum. O próximo capítulo reúne os fundamentos matemáticos (conjuntos, funções, relações, grafos, lógica booleana e técnicas de demonstração) utilizados nas definições e demonstrações do restante do livro.

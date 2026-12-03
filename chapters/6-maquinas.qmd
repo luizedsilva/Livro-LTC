@@ -2,31 +2,13 @@
 
 ![](/chapters/images/maquinas.png){fig-align="center" width=70%}
 
-Até este ponto, foram apresentados os principais conceitos relacionados às linguagens formais, aos autômatos e aos mecanismos utilizados no reconhecimento e na análise de programas. Neste capítulo, o foco desloca-se do reconhecimento de linguagens para a **execução de computações**. Para isso, serão estudados diferentes modelos de máquina, estabelecendo uma relação entre os modelos teóricos da computação e os mecanismos utilizados na implementação de linguagens de programação.
+Até este ponto, foram apresentados os principais conceitos relacionados às linguagens formais, aos autômatos e aos mecanismos utilizados no reconhecimento e na análise de programas. Neste capítulo, o foco desloca-se do reconhecimento de linguagens para a **execução de computações**, estabelecendo uma relação entre os modelos teóricos da computação e os mecanismos utilizados na implementação de linguagens de programação.
 
-A ideia de uma máquina é fundamental para a Ciência da Computação. Uma máquina pode ser entendida, de maneira abstrata, como um dispositivo capaz de receber uma entrada, executar uma sequência de operações de acordo com regras bem definidas e produzir um resultado. Dependendo do modelo adotado, a máquina pode possuir diferentes formas de memória, mecanismos de controle e operações. Essa abstração permite estudar a computação independentemente dos detalhes de uma implementação específica.
+Inicialmente, será apresentada a **Máquina de Turing**, um dos modelos matemáticos mais importantes para o estudo da computabilidade. Constituída essencialmente por uma fita que funciona como memória, um cabeçote de leitura e escrita e um conjunto finito de estados, ela é, apesar de sua simplicidade, suficientemente poderosa para representar qualquer procedimento algorítmico. Seu estudo permite retomar conceitos como **estado, configuração instantânea, função de transição e computação**, agora em um modelo capaz de modificar sua própria memória, e investigar os limites do que pode ser computado por meio da **decidibilidade** e do **problema da parada**.
 
-Inicialmente, será apresentada a **Máquina de Turing**, um dos modelos matemáticos mais importantes para o estudo da computabilidade. A Máquina de Turing possui uma estrutura bastante simples, constituída essencialmente por uma fita que funciona como memória, um cabeçote de leitura e escrita e um conjunto finito de estados. Apesar de sua simplicidade, esse modelo é suficientemente poderoso para representar uma ampla classe de processos computacionais. Além de permitir a definição formal de computação, a Máquina de Turing fornece uma base para a compreensão dos limites do que pode ou não ser computado por um algoritmo.
+Embora seja extremamente útil como modelo teórico, a Máquina de Turing não corresponde diretamente ao ambiente no qual programas reais são executados. Por isso, na segunda parte do capítulo, será apresentada a **Máquina Virtual Simples (MVS)**, uma máquina abstrata projetada para executar o código produzido pelo compilador, com memória de programa, pilha de dados, registradores e um conjunto de instruções próprio. Essa abordagem separa **o que deve ser executado** de **como essa execução é realizada pelo hardware**: o compilador gera código para uma arquitetura virtual bem definida, e o ambiente de execução se encarrega de interpretar essas instruções. Serão estudados a organização da MVS, seu conjunto de instruções e a tradução das principais construções de uma linguagem de alto nível (expressões, atribuições, seleções, repetições e comandos de entrada e saída) para o seu código.
 
-A apresentação da Máquina de Turing também permitirá retomar conceitos importantes estudados anteriormente, como **estado, configuração, função de transição e computação**, agora sob a perspectiva de um modelo de máquina capaz de modificar sua memória durante a execução. A noção de **configuração instantânea** será particularmente importante, pois permite descrever passo a passo a evolução de uma computação.
-
-Embora a Máquina de Turing seja extremamente útil como modelo teórico, ela não corresponde diretamente ao ambiente no qual programas reais são executados. Para aproximar os conceitos estudados de uma implementação de compiladores, será introduzido, na sequência, um segundo modelo: uma **máquina virtual**.
-
-A máquina virtual será definida como uma máquina abstrata projetada para executar o código intermediário produzido pelo compilador. Em vez de executar diretamente as instruções da arquitetura física de um computador, o programa será executado sobre um conjunto de instruções, uma memória e mecanismos de controle definidos pelo próprio modelo virtual. Dessa forma, a máquina virtual estabelece uma camada intermediária entre o código gerado pelo compilador e o hardware responsável pela execução.
-
-Essa abordagem permite separar duas questões que, em uma máquina física, estão fortemente relacionadas: **o que deve ser executado** e **como essa execução é realizada pelo hardware**. O compilador pode, assim, gerar código para uma arquitetura virtual bem definida, enquanto o ambiente de execução se encarrega de interpretar ou executar essas instruções.
-
-Será apresentado também o **ambiente virtual de execução**, responsável por manter o estado da máquina durante a execução de um programa. Nesse ambiente serão definidos os elementos necessários para a execução do código intermediário, como memória, pilha de execução, registradores ou estruturas equivalentes, instruções e mecanismos de controle do fluxo de execução. A execução será descrita por meio de configurações da máquina, permitindo acompanhar a evolução do programa instrução por instrução.
-
-A escolha de uma máquina virtual como destino da geração de código estabelece uma ligação direta com os conteúdos de compilação apresentados nos capítulos anteriores. O compilador deixa de ter como objetivo imediato a geração de instruções para um processador específico e passa a produzir um **código intermediário**, definido em termos das operações da máquina virtual. Posteriormente, esse código pode ser interpretado pelo ambiente virtual ou traduzido para uma arquitetura física.
-
-Assim, o capítulo estabelece uma ponte entre três níveis de abstração. No primeiro nível está o **modelo teórico de computação**, representado pela Máquina de Turing; no segundo, a **máquina virtual**, que fornece um modelo abstrato de execução adequado à implementação de compiladores; e, no terceiro, o **hardware real**, responsável pela execução efetiva das instruções.
-
-Essa perspectiva é importante para compreender que um compilador não apenas traduz uma linguagem para outra. Ele também realiza uma transformação entre diferentes **modelos de execução**. Ao gerar código intermediário, o compilador transforma a representação do programa obtida nas fases anteriores em uma sequência de operações que pode ser executada por uma máquina abstrata. A partir dessa representação, torna-se possível estudar de maneira concreta a relação entre a análise do programa, a geração de código e sua execução.
-
-Ao longo do capítulo, os exemplos e simuladores serão utilizados para tornar esse processo observável. A execução poderá ser acompanhada por meio das configurações instantâneas da máquina, permitindo visualizar as alterações de estado e memória produzidas por cada instrução. Dessa maneira, conceitos que frequentemente são apresentados de forma abstrata — como estado, memória, pilha, instrução, chamada de procedimento e fluxo de execução — poderão ser explorados de maneira interativa.
-
-O objetivo, portanto, é construir gradualmente uma visão unificada da computação: partindo de um modelo matemático extremamente simples, a Máquina de Turing, e avançando até um modelo de máquina virtual suficientemente estruturado para servir como destino da geração de código de um compilador. Essa transição permitirá conectar os fundamentos teóricos da computação aos mecanismos práticos envolvidos na execução de programas.
+Assim, o capítulo estabelece uma ponte entre três níveis de abstração: o **modelo teórico de computação**, representado pela Máquina de Turing; a **máquina virtual**, que fornece um modelo de execução adequado à implementação de compiladores; e o **hardware real**, responsável pela execução efetiva das instruções. Ao longo do capítulo, simuladores permitem acompanhar, passo a passo, as configurações de ambas as máquinas, tornando observáveis as alterações de estado e de memória produzidas por cada transição ou instrução.
 
 ## A Máquina de Turing
 
@@ -850,7 +832,7 @@ Concluímos que o problema da parada é indecidível.
 
 Esse argumento é um exemplo de redução entre problemas: se um problema indecidível pudesse ser resolvido por meio de um decisor para outro problema, então a existência desse decisor também resolveria o problema indecidível. Como isso é impossível, o decisor suposto não pode existir.
 
-### Síntese dos resultados
+### Quadro-resumo da decidibilidade
 
 Os resultados apresentados mostram que a decidibilidade depende da natureza do problema analisado. Não basta identificar o formalismo utilizado; é necessário especificar a propriedade que se deseja verificar.
 
@@ -870,16 +852,6 @@ Os resultados apresentados mostram que a decidibilidade depende da natureza do p
 A comparação entre esses resultados evidencia duas conclusões. Primeiro, a existência de uma representação finita de uma linguagem não garante, por si só, que toda propriedade de interesse seja decidível. Segundo, a decidibilidade de um problema não implica a decidibilidade de todos os problemas relacionados.
 
 Para linguagens regulares, os procedimentos de conversão entre formalismos, as operações de fechamento e a análise de grafos finitos permitem resolver diversos problemas. Para linguagens livres de contexto, o problema de pertinência e o problema da vacuidade são decidíveis, mas a equivalência entre gramáticas livres de contexto é indecidível. Para máquinas de Turing, a indecidibilidade do problema de aceitação e do problema da parada demonstra limites fundamentais da computação.
-
-### Considerações finais
-
-A decidibilidade constitui um dos conceitos centrais da teoria da computação, pois permite distinguir os problemas para os quais existe um algoritmo geral que sempre termina daqueles para os quais tal algoritmo não pode existir.
-
-A construção de decisores, como os apresentados para linguagens regulares e livres de contexto, demonstra como procedimentos finitos podem resolver problemas de pertinência, vacuidade e equivalência em determinadas classes de linguagens. Em contrapartida, o argumento diagonal utilizado no problema de aceitação mostra que nem toda questão sobre o comportamento de uma máquina de Turing pode ser resolvida algoritmicamente.
-
-O problema da parada possui uma consequência especialmente relevante: não existe um método geral que determine corretamente, para qualquer programa e qualquer entrada, se sua execução terminará. Esse limite não impede a análise de programas específicos, mas estabelece que nenhuma solução geral pode cobrir todos os casos possíveis.
-
-Portanto, compreender a decidibilidade é essencial tanto para o desenvolvimento de algoritmos quanto para o estudo de linguagens formais, compiladores e ferramentas de análise de programas. Antes de procurar um algoritmo para um problema, é importante investigar se esse algoritmo pode existir. Essa investigação permite reconhecer os limites teóricos da computação e direcionar os esforços para métodos que sejam efetivamente possíveis.
 
 ## Da Máquina de Turing à máquina virtual
 
@@ -1465,13 +1437,15 @@ Modifique o programa inicial para experimentar operações aritméticas, entrada
 ::: {.simulacao url="/p5js/mvs/" height="600" image="/printscreen/mvs.png" qrcode="/qrcode/mvs.png"}
 :::
 
-### Considerações finais
+## Considerações finais
 
-A passagem de uma linguagem de alto nível para uma máquina virtual permite compreender como as construções de um programa são transformadas em operações elementares. Expressões são traduzidas em sequências que manipulam a pilha; atribuições combinam avaliação e armazenamento; seleções e repetições são implementadas por desvios; e comandos de entrada e saída utilizam instruções específicas.
+Neste capítulo, a máquina de Turing foi apresentada como o modelo mais geral de computação estudado no livro. Sua definição formal, a noção de configuração instantânea e os exemplos de computação mostraram como uma máquina com um número finito de estados e uma fita ilimitada pode executar procedimentos arbitrários, superando o poder dos autômatos finitos e dos autômatos com pilha.
 
-A MVS fornece um ambiente reduzido no qual esses mecanismos podem ser estudados sem a complexidade de uma arquitetura real. Ao mesmo tempo, a descrição de sua execução por meio de memória, registradores e instruções reforça uma ideia central da teoria da computação: um programa pode ser entendido como uma sequência de transformações de estado, cada uma determinada pelas regras de execução da máquina.
+A partir desse modelo, foi possível estudar a **decidibilidade**, que distingue os problemas para os quais existe um algoritmo geral que sempre termina daqueles para os quais tal algoritmo não pode existir. Para linguagens regulares e livres de contexto, foram construídos decisores para problemas de pertinência, vacuidade e equivalência, com a exceção importante da equivalência entre gramáticas livres de contexto, que é indecidível. O argumento diagonal mostrou que o problema de aceitação para máquinas de Turing é indecidível e, como consequência, também o problema da parada: não existe um método geral capaz de determinar, para qualquer programa e qualquer entrada, se sua execução terminará. Esse limite não impede a análise de programas específicos, mas estabelece que nenhuma ferramenta, inclusive um compilador, pode resolver todos os casos possíveis. Antes de procurar um algoritmo para um problema, portanto, é importante investigar se esse algoritmo pode existir.
 
-Dessa forma, o estudo da MVS complementa o estudo da máquina de Turing. Enquanto a máquina de Turing oferece uma base para compreender o que pode ser computado, a máquina virtual ajuda a compreender como um compilador representa e prepara um programa para execução.
+Na segunda parte do capítulo, a Máquina Virtual Simples (MVS) foi apresentada como um modelo de execução adequado à implementação de compiladores. Sua organização em memória de programa, pilha de dados e registradores torna explícitos os mecanismos de execução: expressões são traduzidas em sequências que manipulam a pilha; atribuições combinam avaliação e armazenamento; seleções e repetições são implementadas por desvios; e comandos de entrada e saída utilizam instruções específicas. A descrição de sua execução por meio de memória, registradores e instruções reforça uma ideia central da teoria da computação: um programa pode ser entendido como uma sequência de transformações de estado.
+
+O estudo da MVS complementa, assim, o estudo da máquina de Turing. Enquanto a máquina de Turing oferece uma base para compreender **o que** pode ser computado, a máquina virtual ajuda a compreender **como** um compilador representa e prepara um programa para execução. No próximo capítulo, a análise semântica e a geração de código estabelecerão a ligação entre a estrutura sintática dos programas e as instruções da MVS. O código do interpretador da MVS, em linguagem C, é apresentado na seção seguinte.
 
 ## Código do Interpretador para MVS
 
