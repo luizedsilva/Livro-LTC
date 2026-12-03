@@ -8,7 +8,7 @@ Este capítulo reúne esses conteúdos em uma visão de conjunto. Inicialmente, 
 
 O @sec-teoria apresentou as três grandes áreas da Teoria da Computação (complexidade, computabilidade e autômatos) e as perguntas que orientam o estudo: o que pode ser computado, a que custo e com quais modelos de máquina. O @sec-compiladores apresentou o compilador como um programa tradutor organizado em fases de análise e de síntese. O @sec-fundamentos reuniu o vocabulário matemático necessário: conjuntos, funções, relações, grafos, lógica booleana e técnicas de demonstração.
 
-A partir daí, cada capítulo associou uma classe de linguagens a uma etapa do compilador. O @sec-lexico estudou as linguagens regulares, os autômatos finitos e as expressões regulares e os aplicou à análise léxica com Lex/Flex. O @sec-analise-sintatica estudou as linguagens livres de contexto, as gramáticas e os autômatos com pilha e os aplicou à análise sintática com Yacc/Bison. O @sec-maquinas apresentou a máquina de Turing, os limites da computação e a Máquina Virtual Simples, destino do código gerado. O @sec-semantico tratou da análise semântica e da geração de código por meio da tradução dirigida por sintaxe. Finalmente, o @sec-projetos estendeu o compilador com funções, procedimentos e passagem de parâmetros, apoiado na pilha de execução e nos registros de ativação.
+A partir daí, cada capítulo associou uma classe de linguagens a uma etapa do compilador. O @sec-lexico estudou as linguagens regulares, os autômatos finitos e as expressões regulares e os aplicou à análise léxica com Lex/Flex. O @sec-analise-sintatica estudou as linguagens livres de contexto, as gramáticas e os autômatos com pilha e os aplicou à análise sintática com Yacc/Bison. O @sec-maquinas apresentou a máquina de Turing, os limites da computação e a Máquina Virtual Simples, destino do código gerado. O @sec-semantico tratou da análise semântica e da geração de código por meio da tradução dirigida por sintaxe. Finalmente, o @sec-projetos estendeu o compilador com funções, procedimentos e passagem de parâmetros, apoiado na pilha de execução e nos registros de ativação, e o @sec-extensoes propôs projetos que estendem esse compilador com árvore sintática, vetores, registros, funções com retorno e geração de código para MIPS.
 
 Em paralelo, o projeto do compilador da linguagem Simples foi construído de forma incremental, como resume a @tbl-projeto.
 
@@ -19,6 +19,7 @@ Em paralelo, o projeto do compilador da linguagem Simples foi construído de for
 | 3 | 7 | Análise semântica e geração de código para a MVS | Bison e C |
 | — | 6 | Interpretador da Máquina Virtual Simples | C |
 | — | 8 | Funções, procedimentos e parâmetros | Bison, C e MVS estendida |
+| Extensões | 9 | Árvore sintática, vetor, registro, função com retorno e código MIPS | Bison, C, Graphviz e MARS |
 
 : Etapas do projeto do compilador da linguagem Simples. {#tbl-projeto}
 

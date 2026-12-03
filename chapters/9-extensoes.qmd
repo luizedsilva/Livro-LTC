@@ -1,0 +1,1016 @@
+# Projetos de Extensão do Compilador {#sec-extensoes}
+
+Ao longo dos capítulos anteriores, foi construído um compilador completo para a linguagem Simples: o analisador léxico, no @sec-lexico; o analisador sintático, no @sec-analise-sintatica; a análise semântica e a geração de código para a Máquina Virtual Simples, no @sec-semantico; e o suporte a subprogramas, no @sec-projetos. Esse compilador é deliberadamente pequeno, o que o torna um ponto de partida adequado para experimentar novas construções de linguagem e novas técnicas de tradução.
+
+Este capítulo reúne cinco projetos de extensão desse compilador, propostos como trabalhos práticos em diferentes edições da disciplina de Teoria de Linguagens e Compiladores. Cada projeto acrescenta ao compilador uma característica encontrada em linguagens e compiladores reais: a construção de uma árvore sintática, os tipos vetor e registro, funções com retorno no estilo da linguagem C e a geração de código para uma arquitetura real, o MIPS. Os projetos podem ser desenvolvidos de forma independente e são apresentados com objetivo, descrição do problema, roteiro de implementação e exemplos da tradução esperada, que servem como casos de teste.
+
+## Organização dos projetos
+
+A @tbl-extensoes resume os projetos, os capítulos em que se baseiam e os principais conceitos envolvidos.
+
+| Projeto | Pré-requisitos | Conceitos envolvidos | Saída do compilador |
+|:--------|:--------------:|:---------------------|:--------------------|
+| Árvore sintática e geração de código | Caps. 5 e 7 | Árvore sintática, percurso recursivo, Graphviz | `.dot`, `.svg` e `.mvs` |
+| Vetor e verificação de tipos | Caps. 6 e 7 | Endereço base e deslocamento, tabela de símbolos, tipos | `.mvs` |
+| Registro e verificação de tipos | Caps. 6 e 7 | Tipos definidos pelo usuário, lista de campos, deslocamentos | `.mvs` |
+| Função com retorno | Cap. 8 | Registro de ativação, comando `retorne`, verificação de parâmetros | `.mvs` |
+| Geração de código para MIPS | Caps. 6 e 7 | Arquitetura RISC, simulação de pilha, cadeias literais | `.asm` |
+
+: Projetos de extensão do compilador da linguagem Simples. {#tbl-extensoes}
+
+Todos os projetos partem do compilador desenvolvido na terceira parte do projeto (@sec-semantico), formado pelos arquivos `lexico.l`, `sintatico.y` e `utils.c`, e compartilham os mesmos requisitos de construção:
+
+1.  O compilador deve ser gerado por um arquivo `Makefile` semelhante ao seguinte, acrescentando os arquivos específicos de cada projeto, quando houver:
+
+    ```makefile
+    simples: lexico.l sintatico.y utils.c
+    	flex -o lexico.c lexico.l
+    	bison -o sintatico.c sintatico.y -v -d
+    	gcc sintatico.c -o simples
+
+    limpa:
+    	rm -f lexico.c sintatico.c sintatico.h sintatico.output simples
+    ```
+
+2.  O executável deve se chamar `simples` e ser executado pela linha de comando
+
+    ```
+    ./simples nomeprograma[.simples]
+    ```
+
+    em que a extensão `.simples` do programa-fonte é opcional. Os arquivos gerados devem ter o mesmo nome do programa-fonte, com a extensão indicada em cada projeto.
+
+3.  Os exemplos de tradução apresentados em cada projeto devem ser utilizados como casos de teste. O código gerado para a MVS pode ser executado no simulador apresentado no @sec-maquinas.
+
+## Projeto: árvore sintática e geração de código
+
+### Objetivo
+
+Este projeto é dividido em duas etapas. Na primeira, o compilador da linguagem Simples deve construir a **árvore sintática** do programa-fonte. Na segunda, o código da MVS deve ser gerado a partir de um **percurso** nessa árvore, e não mais diretamente pelas ações semânticas executadas durante a análise sintática.
+
+### Descrição do problema
+
+A análise sintática verifica se a sequência de *tokens* produzida pelo analisador léxico segue as regras sintáticas da linguagem. Como resultado dessa etapa, pode-se construir uma estrutura de dados denominada **árvore sintática**, que é uma simplificação da árvore de derivação e representa a estrutura do programa. A árvore sintática permite que o mesmo programa seja percorrido várias vezes, para a realização de tarefas diferentes, como a verificação de tipos e a geração de código. Essa organização separa a análise sintática da síntese do código, conforme discutido no @sec-semantico.
+
+### Roteiro da primeira etapa
+
+1.  Modifique o compilador da terceira parte do projeto para que as ações semânticas construam a árvore sintática, em vez de gerar o código da MVS. A @fig-arvore-dobro apresenta a árvore esperada para o programa a seguir, que calcula o dobro de um número.
+
+    ```{.simples}
+    programa dobro
+       inteiro n
+    inicio
+       leia n
+       escreva 2 * n
+    fimprograma
+    ```
+
+    ![Árvore sintática do programa `dobro`.](/chapters/images/arvore-dobro.png){#fig-arvore-dobro fig-align="center" width="75%"}
+
+    Para o programa que calcula o fatorial, apresentado a seguir, a árvore esperada é a da @fig-arvore-fatorial.
+
+    ```{.simples}
+    programa fatorial
+      inteiro n fat
+    inicio
+      leia n
+      fat <- 1
+      enquanto n > 0 faca
+         fat <- fat * n
+         n <- n - 1
+      fimenquanto
+      escreva fat
+    fimprograma
+    ```
+
+    ![Árvore sintática do programa `fatorial`.](/chapters/images/arvore-fatorial.png){#fig-arvore-fatorial fig-align="center" width="100%"}
+
+    Observe que as declarações e as listas de comandos são representadas por nós encadeados (`lista variaveis` e `lista comandos`), e que cada comando e cada operador corresponde a um nó cujos filhos são seus operandos. Um comando de seleção, como `se nao (a < b) entao escreva a senao escreva b fimse`, é representado por um nó `selecao` com três filhos: a condição (no exemplo, um nó `negacao` cujo filho é `compara menor`), a lista de comandos do `entao` e a lista de comandos do `senao`.
+
+2.  Utilize uma árvore n-ária representada pelos ponteiros `filho` (primeiro filho) e `irmao` (próximo irmão), conforme as declarações a seguir.
+
+    ```c
+    typedef struct no *ptno;
+
+    struct no {
+        int tipo;
+        int valor;
+        ptno filho, irmao;
+    };
+
+    ptno criaNo(int tipo, int valor) {
+        ptno n = (ptno) malloc(sizeof(struct no));
+        n->valor = valor;
+        n->tipo = tipo;
+        n->filho = NULL;
+        n->irmao = NULL;
+        return n;
+    }
+
+    void adicionaFilho(ptno pai, ptno filho) {
+        if (filho) {
+            filho->irmao = pai->filho;
+            pai->filho = filho;
+        }
+    }
+    ```
+
+    Como `adicionaFilho` insere o novo filho no início da lista de filhos, os filhos de um nó devem ser adicionados da direita para a esquerda para que fiquem na ordem correta.
+
+3.  A saída dessa etapa deve ser uma descrição da árvore na linguagem DOT, utilizada pela ferramenta Graphviz. Para o programa `dobro`, a descrição gerada é semelhante à seguinte:
+
+    ```
+    digraph {
+      node [shape=record, height=.1];
+      n0x600086260 [label="programa | "];
+      n0x600085e20 [label="identificador | dobro"];
+      n0x600085f40 [label="declaracao de variaveis | "];
+      n0x600085e50 [label="tipo | inteiro"];
+      n0x600085ef0 [label="lista variaveis | "];
+      n0x600085ea0 [label="identificador | n"];
+      n0x600086210 [label="lista comandos | "];
+      n0x600085fe0 [label="leitura | "];
+      n0x600085f90 [label="identificador | n"];
+      n0x6000861c0 [label="lista comandos | "];
+      n0x600086170 [label="escrita | "];
+      n0x600086120 [label="multiplica | "];
+      n0x600086030 [label="numero | 2"];
+      n0x6000860d0 [label="variavel | n"];
+      n0x600086260 -> n0x600085e20;
+      n0x600086260 -> n0x600085f40;
+      n0x600085f40 -> n0x600085e50;
+      n0x600085f40 -> n0x600085ef0;
+      n0x600085ef0 -> n0x600085ea0;
+      n0x600086260 -> n0x600086210;
+      n0x600086210 -> n0x600085fe0;
+      n0x600085fe0 -> n0x600085f90;
+      n0x600086210 -> n0x6000861c0;
+      n0x6000861c0 -> n0x600086170;
+      n0x600086170 -> n0x600086120;
+      n0x600086120 -> n0x600086030;
+      n0x600086120 -> n0x6000860d0;
+    }
+    ```
+
+    Nesse exemplo, o nome de cada nó é formado a partir do endereço do ponteiro correspondente, obtido com `printf("\tn%p", raiz)`. A imagem da árvore pode ser gerada com o comando `dot -Tsvg dobro.dot -o dobro.svg`; o formato SVG pode ser aberto diretamente em um navegador.
+
+### Roteiro da segunda etapa
+
+1.  A partir da árvore construída na primeira etapa, gere o código da MVS correspondente ao programa-fonte. Para isso, implemente uma rotina recursiva `geracod`, que recebe um ponteiro para um nó da árvore e, de acordo com o tipo do nó, emite as instruções correspondentes e realiza as chamadas recursivas para seus filhos. O trecho a seguir apresenta o tratamento do nó raiz (`PRG`) e do nó de repetição (`REP`).
+
+    ```c
+    void geracod(ptno p) {
+        if (p == NULL) return;
+        ptno p1, p2, p3;
+        switch (p->tipo) {
+            case PRG:
+                p1 = p->filho;
+                p2 = p1->irmao;
+                p3 = p2->irmao;
+                printf("\tINPP\n");
+                NUM_VAR = 0;
+                geracod(p2);
+                geracod(p3);
+                printf("\tFIMP\n");
+                break;
+            /* (...) */
+            case REP:
+                p1 = p->filho;
+                p2 = p1->irmao;
+                printf("L%d\tNADA\n", ++ROTULO);
+                empilha(ROTULO);
+                geracod(p1);
+                printf("\tDSVF\tL%d\n", ++ROTULO);
+                empilha(ROTULO);
+                geracod(p2);
+                aux = desempilha();
+                printf("\tDSVS\tL%d\n", desempilha());
+                printf("L%d\tNADA\n", aux);
+                break;
+            /* (...) */
+        }
+    }
+    ```
+
+2.  O nó `PRG` possui três filhos: o nome do programa, que não requer tradução; a declaração de variáveis (`DVR`); e a lista de comandos do corpo principal (`LCM`). As chamadas recursivas para `DVR` e `LCM` ficam entre a geração das instruções `INPP` e `FIMP`.
+
+3.  O nó `REP` possui dois filhos: a expressão que controla a repetição e a lista de comandos repetidos. Os rótulos e os desvios `DSVF` e `DSVS` são gerados nas posições adequadas, como no esquema de tradução da repetição apresentado no @sec-semantico.
+
+4.  Como etapa adicional, percorra a árvore uma segunda vez para realizar as verificações de tipos, antes da geração de código.
+
+### Requisitos de entrega
+
+Além de `lexico.l`, `sintatico.y` e `utils.c`, o projeto deve incluir os arquivos `tree.h` e `tree.c`, com a estrutura e as operações da árvore. A partir do comando `./simples nomeprograma`, devem ser gerados os arquivos `nomeprograma.dot`, `nomeprograma.svg` e `nomeprograma.mvs`.
+
+## Projeto: vetor e verificação de tipos
+
+### Objetivo
+
+O objetivo deste projeto é estender o compilador da linguagem Simples para permitir a declaração e o uso de **vetores** e incluir ações semânticas para a **verificação de tipos** nas expressões.
+
+### Descrição do problema
+
+O vetor é uma estrutura de dados homogênea que corresponde a um conjunto de variáveis do mesmo tipo. Cada elemento do vetor é acessado individualmente pela expressão `nome[posição]`. Na criação do vetor, é reservada uma sequência de posições contíguas na memória, com o tamanho do vetor, conforme ilustra a @fig-vetor-memoria. O nome do vetor está associado ao endereço inicial, ou **endereço base**, do vetor na memória. A expressão `vetor[i]` acessa a variável cujo endereço é igual ao endereço base do vetor somado a um deslocamento de `i` posições.
+
+![Representação de um vetor na memória.](/chapters/images/vetor-memoria.png){#fig-vetor-memoria fig-align="center" width="60%"}
+
+### Roteiro
+
+1.  Altere as regras de declaração de variáveis, de leitura, de atribuição e de expressões para permitir o uso de vetores, conforme os exemplos a seguir.
+
+    -   Declaração de um vetor `A` com 10 posições inteiras, de um vetor lógico `B` com 5 posições e de outras variáveis:
+
+        ```{.simples}
+        inteiro A[10] i j
+        logico B[5]
+        inteiro x y
+        ```
+
+    -   Leitura de um valor para a posição `A[x+1]`:
+
+        ```{.simples}
+        leia A[x+1]
+        ```
+
+    -   Atribuição de um valor a uma posição do vetor:
+
+        ```{.simples}
+        A[i] <- 10
+        ```
+
+    -   Utilização de um elemento do vetor em uma expressão:
+
+        ```{.simples}
+        soma <- 10 * A[i+1]
+        ```
+
+2.  Para a tradução de vetores, a tabela de símbolos deve conter os campos `id` (nome do identificador), `end` (endereço da variável ou endereço base do vetor), `tip` (tipo: inteiro ou lógico), `cat` (categoria: variável ou vetor) e `tam` (número de posições ocupadas na memória). As declarações do item anterior devem produzir a @tbl-vetor-simbolos.
+
+    | \# | id | end | tip | cat | tam |
+    |:--:|:--:|:---:|:---:|:---:|:---:|
+    | 0 | `A` | 0 | INT | VET | 10 |
+    | 1 | `i` | 10 | INT | VAR | 1 |
+    | 2 | `j` | 11 | INT | VAR | 1 |
+    | 3 | `B` | 12 | LOG | VET | 5 |
+    | 4 | `x` | 17 | INT | VAR | 1 |
+    | 5 | `y` | 18 | INT | VAR | 1 |
+
+    : Tabela de símbolos para declarações com vetores. {#tbl-vetor-simbolos}
+
+3.  Acrescente à MVS as instruções `ARZV` (armazena no vetor) e `CRVV` (carrega valor do vetor), cujo funcionamento é descrito a seguir. Essas instruções não fazem parte do conjunto apresentado no @sec-maquinas e devem ser incluídas também no interpretador da MVS.
+
+    | Instrução | Significado | Microcódigo |
+    |:----------|:------------|:------------|
+    | `ARZV n` | Armazena no vetor | $M[n+M[s-1]]\leftarrow M[s]$ <br> $s\leftarrow s-2$ |
+    | `CRVV n` | Carrega valor do vetor | $M[s]\leftarrow M[n+M[s]]$ |
+
+    : Instruções da MVS para acesso a vetores. {#tbl-vetor-instrucoes}
+
+    Em ambas, `n` é o endereço base do vetor e o deslocamento é o valor calculado pela expressão de índice, que se encontra na pilha.
+
+4.  Utilize os seguintes padrões de tradução:
+
+    -   `leia nome[expressão]`: tradução da expressão, seguida de `LEIA` e `ARZV endereço-base`.
+    -   `nome[expressão-1] <- expressão-2`: tradução da expressão-1, tradução da expressão-2 e `ARZV endereço-base`.
+    -   `nome[expressão]` em uma expressão: tradução da expressão, seguida de `CRVV endereço-base`.
+
+5.  Inclua ações semânticas para a verificação de tipos durante a compilação. Por exemplo: na atribuição, o tipo da expressão deve ser compatível com o tipo da variável do lado esquerdo; a expressão de um comando de seleção ou de repetição deve ser do tipo lógico; e a expressão de índice de um vetor deve ser do tipo inteiro.
+
+### Exemplo de tradução
+
+O programa a seguir utiliza um vetor de quatro posições.
+
+```{.simples}
+programa testavetor
+   inteiro vetor[4]
+   inteiro i
+inicio
+   i <- 0
+   enquanto i < 4 faca
+      vetor[i] <- (i + 1) * 10
+      i <- i + 1
+   fimenquanto
+   i <- 4
+   enquanto nao (i < 1) faca
+      escreva vetor[4 - i]
+      i <- i - 1
+   fimenquanto
+fimprograma
+```
+
+Sua tradução para a MVS é:
+
+```{.mvs}
+	INPP
+	AMEM	5
+	CRCT	0
+	ARZG	4
+L1	NADA
+	CRVG	4
+	CRCT	4
+	CMME
+	DSVF	L2
+	CRVG	4
+	CRVG	4
+	CRCT	1
+	SOMA
+	CRCT	10
+	MULT
+	ARZV	0
+	CRVG	4
+	CRCT	1
+	SOMA
+	ARZG	4
+	DSVS	L1
+L2	NADA
+	CRCT	4
+	ARZG	4
+L3	NADA
+	CRVG	4
+	CRCT	1
+	CMME
+	NEGA
+	DSVF	L4
+	CRCT	4
+	CRVG	4
+	SUBT
+	CRVV	0
+	ESCR
+	CRVG	4
+	CRCT	1
+	SUBT
+	ARZG	4
+	DSVS	L3
+L4	NADA
+	DMEM	5
+	FIMP
+```
+
+### Requisitos de entrega
+
+O projeto é formado pelos arquivos `lexico.l`, `sintatico.y`, `utils.c` e `Makefile`, e deve gerar o arquivo `nomeprograma.mvs`. O interpretador da MVS deve ser estendido com as instruções `ARZV` e `CRVV`.
+
+## Projeto: registro e verificação de tipos
+
+### Objetivo
+
+O objetivo deste projeto é estender o compilador da linguagem Simples para permitir a definição e o uso de **registros** e incluir ações semânticas para a verificação de tipos nas expressões que contenham registros.
+
+### Descrição do problema
+
+O registro é uma estrutura de dados heterogênea, formada por um conjunto de variáveis, denominadas **campos**, que podem ter tipos diferentes. Cada campo é acessado individualmente pela expressão `nome-registro.nome-campo`, e os campos só podem ser acessados dessa forma. Um campo também pode ser um registro. Na criação de uma variável do tipo registro, é reservado espaço para cada campo, em posições contíguas a partir de um endereço base. O nome da variável está associado a esse endereço inicial, e cada campo corresponde a um **deslocamento** a partir dele.
+
+### Roteiro
+
+1.  Modifique as regras de declaração para permitir a definição de tipos registro com `def ... fimdef nome-do-tipo` e a declaração de variáveis desses tipos com `registro nome-do-tipo variáveis`. O programa a seguir define os tipos `c` e `d` e declara variáveis que os utilizam; os comentários à direita mostram a estrutura da variável `y` e a ocupação da memória.
+
+    ```
+    programa registro1
+    def                       //  Representacao      Memoria
+      inteiro a               //   y              +-------+
+      logico b                //  +---------+    0 |       | x
+    fimdef c                  //  | x       |      +-------+
+                              //  | +-----+ |    1 |       | a  | x  | y
+    def                       //  | |   a | |      +-------+    |    |
+      registro c x            //  | +-----+ |    2 |       | b  |    |
+      inteiro y               //  | |   b | |      +-------+         |
+    fimdef d                  //  | +-----+ |    3 |       | y       |
+                              //  | y       |      +-------+
+    inteiro x                 //  | +-----+ |    4 |       | z
+    registro d y              //  | |     | |      +-------+
+    logico z                  //  | +-----+ |    5 |       |
+                              //  +---------+       (...)
+    inicio
+    fimprograma
+    ```
+
+2.  Armazene as definições na tabela de símbolos para a posterior tradução das operações com registros. Uma estrutura sugerida é associar a cada tipo registro uma **lista encadeada de campos**, conforme a @fig-registro-lista-campos.
+
+    ![Lista encadeada de campos do tipo registro `c`.](/chapters/images/registro-lista-campos.png){#fig-registro-lista-campos fig-align="center" width="90%"}
+
+    Cada elemento da lista armazena: `nome`, o nome do campo; `tipo`, o tipo do campo (INT, LOG ou REG); `pos`, a posição da definição do tipo na tabela de símbolos, o que simplifica o uso de tipos registro em outras definições; `desl`, o deslocamento do campo a partir do endereço inicial do registro; `tam`, o número de posições de memória ocupadas pelo campo; e `prox`, o encadeamento para o próximo campo.
+
+    Para o programa do item anterior, a tabela de símbolos deve conter os seguintes valores:
+
+    ```
+            ID | END | TIP | TAM | POS | CAMPOS
+    ===============================================================
+       inteiro |  -1 | INT |   1 |   0 |
+        logico |  -1 | LOG |   1 |   1 |
+             c |  -1 | REG |   2 |   2 | (a,INT,0,0,1) => (b,LOG,1,1,1)
+             d |  -1 | REG |   3 |   3 | (x,REG,2,0,2) => (y,INT,0,2,1)
+             x |   0 | INT |   1 |   0 |
+             y |   1 | REG |   3 |   3 | (x,REG,2,0,2) => (y,INT,0,2,1)
+             z |   4 | LOG |   1 |   1 |
+    ```
+
+    Nessa representação, `(x,REG,2,0,2)` indica o campo de nome `x`, do tipo registro, cuja definição está na posição `2` da tabela de símbolos, com deslocamento `0` a partir do endereço inicial do registro e tamanho de `2` posições de memória. Observe que:
+
+    -   os tipos pré-definidos (`inteiro` e `logico`) são cadastrados previamente na tabela, o que generaliza o tratamento dos tipos;
+    -   os identificadores que representam tipos, pré-definidos ou definidos pelo usuário, não possuem endereço (`END = -1`); apenas as variáveis possuem endereço;
+    -   os campos não aparecem como variáveis na tabela de símbolos, mas apenas nas listas de campos dos tipos registro.
+
+3.  Modifique as regras em que podem aparecer expressões de acesso a registros e campos (leitura, escrita, atribuição e expressões em geral), traduzindo cada expressão de acesso para o endereço de memória correspondente. A atribuição entre duas variáveis do mesmo tipo registro deve copiar todos os seus campos.
+
+4.  Inclua ações semânticas para verificar a compatibilidade de tipos em expressões e atribuições que envolvam registros e campos.
+
+### Exemplo de tradução
+
+Para o programa a seguir, a tabela de símbolos e a tradução esperada são apresentadas na sequência.
+
+```{.simples}
+programa registro9
+     def
+         inteiro a
+         inteiro b
+     fimdef c
+     inteiro a
+     inteiro b
+     registro c x y
+ inicio
+     leia a
+     leia b
+     y.a <- a
+     y.b <- b
+     x <- y
+     enquanto x.a < x.b faca
+           escreva x.a
+           x.a <- x.a + 1
+     fimenquanto
+fimprograma
+```
+
+```
+        ID | END | TIP | TAM | POS | CAMPOS
+===============================================================
+   inteiro |  -1 | INT |   1 |   0 |
+    logico |  -1 | LOG |   1 |   1 |
+         c |  -1 | REG |   2 |   2 | (a,INT,0,0,1) => (b,INT,0,1,1)
+         a |   0 | INT |   1 |   0 |
+         b |   1 | INT |   1 |   0 |
+         x |   2 | REG |   2 |   2 | (a,INT,0,0,1) => (b,INT,0,1,1)
+         y |   4 | REG |   2 |   2 | (a,INT,0,0,1) => (b,INT,0,1,1)
+```
+
+```{.mvs}
+	INPP
+	AMEM	6
+	LEIA
+	ARZG	0
+	LEIA
+	ARZG	1
+	CRVG	0
+	ARZG	4
+	CRVG	1
+	ARZG	5
+	CRVG	5
+	CRVG	4
+	ARZG	2
+	ARZG	3
+L1	NADA
+	CRVG	2
+	CRVG	3
+	CMME
+	DSVF	L2
+	CRVG	2
+	ESCR
+	CRVG	2
+	CRCT	1
+	SOMA
+	ARZG	2
+	DSVS	L1
+L2	NADA
+	DMEM	6
+	FIMP
+```
+
+Observe que a atribuição `x <- y` é traduzida pelas instruções que carregam os dois campos de `y` (endereços `5` e `4`) e os armazenam nos campos correspondentes de `x` (endereços `2` e `3`).
+
+### Requisitos de entrega
+
+O projeto é formado pelos arquivos `lexico.l`, `sintatico.y`, `utils.c` e `Makefile`, e deve gerar o arquivo `nomeprograma.mvs`.
+
+## Projeto: função com retorno
+
+### Objetivo
+
+O objetivo deste projeto é modificar o compilador da linguagem Simples para permitir a compilação de funções no estilo da linguagem C, com múltiplos pontos de saída por meio do comando `retorne`.
+
+### Descrição do problema
+
+Uma função é um trecho de código que pode ser chamado em qualquer ponto do programa por meio de seu nome. Valores podem ser passados por parâmetros, e o resultado da função é devolvido na expressão em que ela foi chamada. As linguagens semelhantes a Pascal devolvem o resultado por meio de uma variável com o nome da função: a atribuição a essa variável, dentro da função, define o valor que será retornado quando a função terminar. Esse é o mecanismo utilizado nas funções `func ... fimfunc` da linguagem Simples, apresentadas no @sec-projetos.
+
+As linguagens semelhantes a C adotam um mecanismo diferente: o comando `return expressão` pode aparecer em qualquer ponto da função e encerra sua execução, devolvendo o valor da expressão. Dessa forma, uma função pode ter vários pontos de saída, como no exemplo a seguir.
+
+```c
+int f(int a, int b) {
+    if (a > b)
+        return a;
+    return b;
+}
+```
+
+Para distinguir as duas formas, neste projeto as funções no estilo C são declaradas com as palavras reservadas `fn` e `fimfn`.
+
+### Roteiro
+
+1.  Defina as regras para a declaração de funções, conforme o exemplo a seguir.
+
+    ```{.simples}
+    fn inteiro maior(inteiro A inteiro B)
+    inicio
+        se A > B
+            entao retorne A
+            senao retorne B
+        fimse
+    fimfn
+    ```
+
+2.  Defina a palavra reservada `retorne` no analisador léxico e o comando `retorne expressão` no analisador sintático. Esse comando só pode ser utilizado no corpo de uma função. Em C, essa restrição não é necessária, pois o corpo principal do programa também é uma função, denominada `main`.
+
+3.  Considere que as funções admitem apenas parâmetros passados por valor.
+
+4.  Considere que, na declaração e na chamada da função, o nome da função é seguido imediatamente do símbolo `(`, sem espaços. Essa convenção permite distinguir, já na análise léxica, a chamada de uma função do uso de uma variável em uma expressão.
+
+5.  O compilador deve verificar a compatibilidade do tipo da função e o número e os tipos dos argumentos em cada chamada.
+
+6.  Na tradução, cada comando `retorne` deve armazenar o valor da expressão na posição reservada para o resultado (`ARZL`), desalocar as variáveis locais (`DMEM`), se houver, e encerrar a função (`RTSP`), seguindo a convenção de chamada apresentada no @sec-projetos.
+
+### Exemplos de tradução
+
+**Exemplo 1.** Função com dois pontos de saída.
+
+```{.simples}
+programa teste1
+fn inteiro maior(inteiro a inteiro b)
+inicio
+   se a > b
+      entao retorne a
+      senao retorne b
+   fimse
+fimfn
+inicio
+    escreva maior(10 20)
+fimprograma
+```
+
+```{.mvs}
+	INPP
+	DSVS	L0
+L1	ENSP
+	CRVL	-4
+	CRVL	-3
+	CMMA
+	DSVF	L2
+	CRVL	-4
+	ARZL	-5
+	RTSP	2
+	DSVS	L3
+L2	NADA
+	CRVL	-3
+	ARZL	-5
+	RTSP	2
+L3	NADA
+L0	NADA
+	AMEM	1
+	CRCT	10
+	CRCT	20
+	SVCP
+	DSVS	L1
+	ESCR
+	FIMP
+```
+
+**Exemplo 2.** Função com variável local.
+
+```{.simples}
+programa teste2
+inteiro x y
+fn inteiro maior(inteiro a inteiro b)
+logico c
+inicio
+   c <- a > b
+   se c
+      entao retorne a
+      senao retorne b
+   fimse
+fimfn
+inicio
+   leia x
+   leia y
+   escreva maior(x y)
+fimprograma
+```
+
+```{.mvs}
+	INPP
+	AMEM	2
+	DSVS	L0
+L1	ENSP
+	AMEM	1
+	CRVL	-4
+	CRVL	-3
+	CMMA
+	ARZL	0
+	CRVL	0
+	DSVF	L2
+	CRVL	-4
+	ARZL	-5
+	DMEM	1
+	RTSP	2
+	DSVS	L3
+L2	NADA
+	CRVL	-3
+	ARZL	-5
+	DMEM	1
+	RTSP	2
+L3	NADA
+L0	NADA
+	LEIA
+	ARZG	0
+	LEIA
+	ARZG	1
+	AMEM	1
+	CRVG	0
+	CRVG	1
+	SVCP
+	DSVS	L1
+	ESCR
+	DMEM	2
+	FIMP
+```
+
+**Exemplo 3.** Chamadas aninhadas.
+
+```{.simples}
+programa teste3
+inteiro x
+fn inteiro quadrado(inteiro a)
+inicio
+   retorne a * a
+fimfn
+inicio
+   leia x
+   escreva quadrado(quadrado(x))
+fimprograma
+```
+
+```{.mvs}
+	INPP
+	AMEM	1
+	DSVS	L0
+L1	ENSP
+	CRVL	-3
+	CRVL	-3
+	MULT
+	ARZL	-4
+	RTSP	1
+L0	NADA
+	LEIA
+	ARZG	0
+	AMEM	1
+	AMEM	1
+	CRVG	0
+	SVCP
+	DSVS	L1
+	SVCP
+	DSVS	L1
+	ESCR
+	DMEM	1
+	FIMP
+```
+
+**Exemplo 4.** Função recursiva.
+
+```{.simples}
+programa teste4
+inteiro x
+fn inteiro fatorial(inteiro a)
+inicio
+   se a > 0
+      entao retorne a * fatorial(a - 1)
+      senao retorne 1
+   fimse
+fimfn
+inicio
+   leia x
+   escreva fatorial(x)
+fimprograma
+```
+
+```{.mvs}
+	INPP
+	AMEM	1
+	DSVS	L0
+L1	ENSP
+	CRVL	-3
+	CRCT	0
+	CMMA
+	DSVF	L2
+	CRVL	-3
+	AMEM	1
+	CRVL	-3
+	CRCT	1
+	SUBT
+	SVCP
+	DSVS	L1
+	MULT
+	ARZL	-4
+	RTSP	1
+	DSVS	L3
+L2	NADA
+	CRCT	1
+	ARZL	-4
+	RTSP	1
+L3	NADA
+L0	NADA
+	LEIA
+	ARZG	0
+	AMEM	1
+	CRVG	0
+	SVCP
+	DSVS	L1
+	ESCR
+	DMEM	1
+	FIMP
+```
+
+### Requisitos de entrega
+
+O projeto é formado pelos arquivos `lexico.l`, `sintatico.y`, `utils.c` e `Makefile`, e deve gerar o arquivo `nomeprograma.mvs`.
+
+## Projeto: geração de código para MIPS
+
+### Objetivo
+
+O objetivo deste projeto é modificar o compilador da linguagem Simples para gerar código para uma máquina real, com arquitetura MIPS, e permitir a escrita de cadeias literais.
+
+### Descrição do problema
+
+A arquitetura MIPS (*Microprocessor without Interlocked Pipeline Stages*) é uma arquitetura RISC (*Reduced Instruction Set Computer*), conhecida pelo projeto simples e eficiente e amplamente utilizada em sistemas embarcados e no ensino de arquitetura de computadores. Desenvolvida pela MIPS Computer Systems na década de 1980, ela procura maximizar o desempenho reduzindo a complexidade dos circuitos. Suas principais características são:
+
+-   **Conjunto de instruções simples:** as instruções têm tamanho fixo de 32 bits e pertencem a poucos formatos, como instruções de carga e armazenamento, aritméticas, lógicas e de controle de fluxo, o que simplifica sua decodificação.
+-   ***Pipeline*:** a execução das instruções é organizada em cinco estágios (busca, decodificação, execução, acesso à memória e escrita do resultado), permitindo que várias instruções sejam processadas simultaneamente.
+-   **Registradores:** a arquitetura possui 32 registradores de uso geral, de 32 bits, sobre os quais são realizadas as operações aritméticas e lógicas.
+-   **Modelo *load/store*:** apenas instruções específicas acessam a memória; as operações aritméticas são realizadas exclusivamente entre registradores.
+
+Os registradores mais utilizados neste projeto são `$zero` (sempre contém o valor 0), `$v0` e `$v1` (valores de retorno de funções e código dos serviços do sistema), `$a0` a `$a3` (argumentos de funções), `$t0` a `$t9` (temporários), `$s0` a `$s7` (valores preservados entre chamadas), `$sp` (topo da pilha), `$fp` (base do registro de ativação), `$gp` (área de dados globais) e `$ra` (endereço de retorno). Os registradores especiais `HI` e `LO` armazenam as partes alta e baixa dos resultados de multiplicações e divisões.
+
+As instruções MIPS utilizadas na tradução estão resumidas na @tbl-mips-instrucoes.
+
+| Instrução | Sintaxe | Efeito |
+|:----------|:--------|:-------|
+| `lw` | `lw rt, desl(rs)` | Carrega em `rt` a palavra armazenada no endereço `rs + desl` |
+| `sw` | `sw rt, desl(rs)` | Armazena `rt` na palavra do endereço `rs + desl` |
+| `li` | `li rd, imediato` | Carrega um valor constante em `rd` (pseudoinstrução) |
+| `la` | `la rd, rótulo` | Carrega o endereço de um rótulo em `rd` (pseudoinstrução) |
+| `addiu` | `addiu rd, rs, imediato` | `rd` recebe `rs + imediato`, sem detecção de *overflow* |
+| `add`, `sub` | `add rd, rs, rt` | `rd` recebe `rs + rt` (ou `rs - rt`), com detecção de *overflow* |
+| `mult`, `div` | `mult rs, rt` | Multiplica (ou divide) `rs` por `rt`; o resultado fica em `LO` (e o resto da divisão, em `HI`) |
+| `mflo` | `mflo rd` | Copia o conteúdo de `LO` para `rd` |
+| `slt` | `slt rd, rs, rt` | `rd` recebe 1 se `rs < rt` e 0 caso contrário |
+| `beq` | `beq rs, rt, rótulo` | Desvia para o rótulo se `rs = rt` |
+| `beqz`, `bnez` | `beqz rs, rótulo` | Desvia para o rótulo se `rs` for igual (ou diferente) de zero |
+| `j` | `j rótulo` | Desvia incondicionalmente para o rótulo |
+| `syscall` | `syscall` | Executa o serviço do sistema indicado em `$v0` |
+
+: Instruções MIPS utilizadas na tradução. {#tbl-mips-instrucoes}
+
+Os serviços do sistema utilizados são selecionados pelo valor de `$v0` antes da instrução `syscall`: `1` escreve o inteiro contido em `$a0`; `4` escreve a cadeia cujo endereço está em `$a0`; `5` lê um inteiro, que é devolvido em `$v0`; e `10` encerra o programa.
+
+### Roteiro
+
+1.  Para simplificar a tradução, em vez de alocar registradores para as variáveis e as expressões, simula-se em MIPS a máquina de pilha da MVS. O registrador `$a0` funciona como **acumulador**, `$t1` como registrador temporário e a pilha é manipulada por meio de `$sp`. As operações de empilhar e desempilhar são realizadas com as seguintes instruções:
+
+    | Operação | Instruções MIPS | Efeito |
+    |:---------|:----------------|:-------|
+    | Empilha | `sw $a0 0($sp)` <br> `addiu $sp $sp -4` | `pilha[topo] ← acc` <br> `topo ← topo + 1` (4 bytes) |
+    | Desempilha | `lw $t1 4($sp)` <br> `addiu $sp $sp 4` | `t1 ← pilha[topo]` <br> `topo ← topo - 1` (4 bytes) |
+
+    : Simulação da pilha da MVS em MIPS. {#tbl-mips-pilha}
+
+2.  Utilize as correspondências da @tbl-mips-mvs entre as instruções da MVS e as instruções MIPS. Nas operações binárias, o operando da esquerda está em `$t1`, o operando da direita está no acumulador `$a0`, e o resultado é deixado em `$a0`.
+
+    | MVS | MIPS | Efeito |
+    |:----|:-----|:-------|
+    | `CRVG x` | `lw $a0 x` | `acc ← x` |
+    | `CRCT 10` | `li $a0 10` | `acc ← 10` |
+    | `ARZG x` | `sw $a0, x` | `x ← acc` |
+    | `SOMA` | `add $a0, $t1, $a0` | `acc ← t1 + acc` |
+    | `SUBT` | `sub $a0, $t1, $a0` | `acc ← t1 - acc` |
+    | `MULT` | `mult $t1, $a0` <br> `mflo $a0` | `acc ← t1 * acc` |
+    | `DIVI` | `div $t1, $a0` <br> `mflo $a0` | `acc ← t1 / acc` |
+    | `CMMA` | `slt $a0, $a0, $t1` | `acc ← (acc < t1) ? 1 : 0` |
+    | `CMME` | `slt $a0, $t1, $a0` | `acc ← (t1 < acc) ? 1 : 0` |
+    | `CMIG` | `beq $a0, $t1, Lx` <br> `li $a0, 0` <br> `j Ly` <br> `Lx: li $a0, 1` <br> `Ly: nop` | `acc ← (acc = t1) ? 1 : 0` |
+    | `NEGA` | `beqz $a0, Lx` <br> `li $a0, 0` <br> `j Ly` <br> `Lx: li $a0, 1` <br> `Ly: nop` | `acc ← (acc = 0) ? 1 : 0` |
+    | `CONJ` | `beqz $a0, Lx` <br> `beqz $t1, Lx` <br> `li $a0, 1` <br> `j Ly` <br> `Lx: li $a0, 0` <br> `Ly: nop` | `acc ← (t1 e acc)` |
+    | `DISJ` | `bnez $a0, Lx` <br> `bnez $t1, Lx` <br> `li $a0, 0` <br> `j Ly` <br> `Lx: li $a0, 1` <br> `Ly: nop` | `acc ← (t1 ou acc)` |
+    | `DSVF L1` | `beqz $a0, L1` | desvia para `L1` se `acc = 0` |
+    | `DSVS L1` | `j L1` | desvia para `L1` |
+    | `ESCR` (inteiro) | `li $v0, 1` <br> `syscall` | escreve o inteiro contido em `acc` |
+    | `ESCR` (cadeia) | `la $a0, const` <br> `li $v0, 4` <br> `syscall` | escreve a cadeia armazenada no rótulo `const` |
+    | `LEIA` + `ARZG x` | `li $v0, 5` <br> `syscall` <br> `sw $v0, x` | lê um inteiro e o armazena em `x` |
+    | `FIMP` | `li $v0, 10` <br> `li $a0, 0` <br> `syscall` | encerra o programa |
+
+    : Correspondência entre instruções da MVS e instruções MIPS. {#tbl-mips-mvs}
+
+3.  Na tradução de uma operação binária, o primeiro operando é avaliado e empilhado; em seguida, o segundo operando é avaliado, o primeiro é desempilhado em `$t1` e a operação é realizada. O algoritmo geral é:
+
+    ```
+    geracod("e1 OP e2"):
+        geracod(e1)
+        print "sw $a0 0($sp)"
+        print "addiu $sp $sp -4"
+        geracod(e2)
+        print "lw $t1 4($sp)"
+        print "addiu $sp $sp 4"
+        tradução da operação OP: $a0 <- $t1 OP $a0
+    ```
+
+    Para a soma, por exemplo, as ações semânticas podem ser escritas da seguinte forma:
+
+    ```c
+    expressao
+        : expressao T_MAIS
+            {
+                /* empilha o resultado que está em $a0 */
+                printf("\tsw $a0 0($sp)\n");
+                printf("\taddiu $sp $sp -4\n");
+            }
+          expressao
+            {
+                /* desempilha o primeiro operando em $t1 */
+                printf("\tlw $t1 4($sp)\n");
+                printf("\taddiu $sp $sp 4\n");
+                /* soma */
+                printf("\tadd $a0, $t1, $a0\n");
+            }
+    ```
+
+4.  As variáveis do programa são declaradas na seção `.data` do código MIPS, com a diretiva `.word`, e as cadeias, com a diretiva `.asciiz`.
+
+5.  O compilador deve verificar a compatibilidade de tipos nos comandos de atribuição, seleção e repetição.
+
+6.  O compilador deve permitir a escrita de cadeias literais, como em `escreva "fatorial = "`. Cada cadeia é armazenada na seção `.data` com um rótulo próprio (`const0`, `const1`, ...).
+
+7.  Para testar o código gerado, utilize o simulador MARS, disponível em <https://dpetersanderson.github.io/download.html>, com o comando
+
+    ```
+    java -jar Mars4_5.jar fatorial.asm
+    ```
+
+### Exemplos de tradução
+
+Para o programa `dobro`,
+
+```{.simples}
+programa dobro
+   inteiro n
+inicio
+   leia n
+   escreva 2 * n
+fimprograma
+```
+
+a tradução para MIPS deve ser:
+
+```
+.text
+        .globl main
+main:   nop
+        li $v0, 5
+        syscall
+        sw $v0, n
+        li $a0 2
+        sw $a0 0($sp)
+        addiu $sp $sp -4
+        lw $a0 n
+        lw $t1 4($sp)
+        addiu $sp $sp 4
+        mult $t1, $a0
+        mflo $a0
+        li $v0, 1
+        syscall
+        la $a0 ent
+        li $v0, 4
+        syscall
+fim:    nop
+        li $v0, 10
+        li $a0, 0
+        syscall
+.data
+        n: .word 1
+        esp: .asciiz " "
+        ent: .asciiz "\n"
+```
+
+Para o programa `fatorial`, que utiliza cadeias literais,
+
+```{.simples}
+programa fatorial
+   inteiro n fat
+inicio
+   escreva "Digite o valor de n: "
+   leia n
+   fat <- 1
+   enquanto n > 0 faca
+      fat <- fat * n
+      n <- n - 1
+   fimenquanto
+   escreva "fatorial = "
+   escreva fat
+fimprograma
+```
+
+a tradução para MIPS deve ser:
+
+```
+.text
+        .globl main
+main:   nop
+        la $a0 const0
+        li $v0, 4
+        syscall
+        li $v0, 5
+        syscall
+        sw $v0, n
+        li $a0 1
+        sw $a0, fat
+L1:     nop
+        lw $a0 n
+        sw $a0 0($sp)
+        addiu $sp $sp -4
+        li $a0 0
+        lw $t1 4($sp)
+        addiu $sp $sp 4
+        slt $a0, $a0, $t1
+        beqz $a0, L2
+        lw $a0 fat
+        sw $a0 0($sp)
+        addiu $sp $sp -4
+        lw $a0 n
+        lw $t1 4($sp)
+        addiu $sp $sp 4
+        mult $t1, $a0
+        mflo $a0
+        sw $a0, fat
+        lw $a0 n
+        sw $a0 0($sp)
+        addiu $sp $sp -4
+        li $a0 1
+        lw $t1 4($sp)
+        addiu $sp $sp 4
+        sub $a0, $t1, $a0
+        sw $a0, n
+        j L1
+L2:     nop
+        la $a0 const1
+        li $v0, 4
+        syscall
+        lw $a0 fat
+        li $v0, 1
+        syscall
+        la $a0 ent
+        li $v0, 4
+        syscall
+fim:    nop
+        li $v0, 10
+        li $a0, 0
+        syscall
+.data
+        n: .word 1
+        fat: .word 1
+        esp: .asciiz " "
+        ent: .asciiz "\n"
+        const0: .asciiz "Digite o valor de n: "
+        const1: .asciiz "fatorial = "
+```
+
+### Requisitos de entrega
+
+O projeto é formado pelos arquivos `lexico.l`, `sintatico.y`, `utils.c` e `Makefile`. A partir do comando `./simples teste1`, o compilador deve ler o arquivo `teste1.simples` e gerar o código MIPS no arquivo `teste1.asm`.
+
+## Considerações finais
+
+Os projetos deste capítulo exercitam, em situações concretas, os principais conceitos estudados ao longo do livro. A construção da árvore sintática separa a análise da síntese e permite percorrer o programa várias vezes. Os vetores e os registros exigem que a tabela de símbolos represente tipos estruturados e que o compilador calcule endereços a partir de um endereço base e de deslocamentos. As funções com retorno no estilo C aprofundam o uso dos registros de ativação e da convenção de chamada. A geração de código para MIPS, por fim, mostra como o modelo de máquina de pilha da MVS pode ser mapeado para uma arquitetura real.
+
+Cada projeto pode ser desenvolvido de forma independente, mas eles também podem ser combinados: por exemplo, a geração de código para MIPS a partir da árvore sintática, ou a inclusão de vetores e registros como parâmetros de funções. Essas combinações aproximam o compilador da linguagem Simples dos compiladores de linguagens reais e constituem um bom ponto de partida para o estudo de temas mais avançados, como as representações intermediárias e a otimização de código [@aho; @louden].
+
+## Exercícios
+
+1.  Desenhe a árvore sintática, no formato utilizado no projeto da árvore sintática, para o programa que lê dois números e escreve o maior, utilizando o comando `se nao (a < b) entao escreva a senao escreva b fimse`.
+
+2.  Escreva o trecho da rotina `geracod` que traduz um nó de seleção (`se ... entao ... senao ... fimse`), seguindo o padrão utilizado para o nó de repetição.
+
+3.  Para a declaração `inteiro A[10] i j`, `logico B[5]` e `inteiro x y`, escreva a tradução de `A[i+1] <- A[i] * 2` para a MVS, utilizando as instruções `ARZV` e `CRVV`.
+
+4.  Um vetor declarado como `inteiro M[3][4]` pode ser armazenado linha por linha na memória. Escreva a expressão que calcula o endereço do elemento `M[i][j]` a partir do endereço base e proponha a tradução de uma atribuição a esse elemento.
+
+5.  Para os tipos registro `c` e `d` definidos no projeto de registros, calcule o endereço de memória do campo `y.x.b` e escreva a tradução de `escreva y.x.b`.
+
+6.  No exemplo 4 do projeto de função com retorno, mostre a evolução da pilha da MVS durante a execução de `fatorial(2)`, identificando o valor de retorno, os parâmetros e os endereços de retorno de cada ativação.
+
+7.  Traduza manualmente para MIPS o comando `se a > b entao escreva a senao escreva b fimse` e teste o código no simulador MARS.
+
+8.  Proponha um projeto de extensão que combine dois dos projetos deste capítulo. Descreva o objetivo, as modificações necessárias no compilador e um exemplo de tradução esperada.

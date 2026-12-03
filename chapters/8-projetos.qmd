@@ -1508,7 +1508,7 @@ A implementação deve ser realizada de maneira incremental, definindo primeiro 
 
 Ao final, o compilador deverá ser capaz de traduzir programas estruturados em subprogramas, verificar a consistência das declarações e chamadas e gerar código que preserve o comportamento esperado durante a execução. Esse resultado constitui uma base para futuras extensões, como parâmetros opcionais, sobrecarga de funções, tipos estruturados e mecanismos mais sofisticados de gerenciamento de memória.
 
-Com este capítulo, encerra-se o percurso proposto pelo livro: partindo das linguagens regulares e dos autômatos finitos, passando pelas gramáticas livres de contexto, pelos autômatos com pilha e pela máquina de Turing, chegou-se a um compilador completo para a linguagem Simples, capaz de traduzir programas com subprogramas para uma máquina virtual. O simulador apresentado ao final do capítulo reúne as etapas desse compilador em um único ambiente.
+Com este capítulo, completa-se o percurso principal proposto pelo livro: partindo das linguagens regulares e dos autômatos finitos, passando pelas gramáticas livres de contexto, pelos autômatos com pilha e pela máquina de Turing, chegou-se a um compilador completo para a linguagem Simples, capaz de traduzir programas com subprogramas para uma máquina virtual. O simulador apresentado ao final do capítulo reúne as etapas desse compilador em um único ambiente, e o capítulo seguinte propõe projetos para estendê-lo.
 
 ## Exercícios
 

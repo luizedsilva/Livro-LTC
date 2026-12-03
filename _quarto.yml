@@ -38,8 +38,9 @@ book:
     - chapters/6-maquinas.qmd
     - chapters/7-semantico-geracao.qmd
     - chapters/8-projetos.qmd
-    - chapters/9-sumario.qmd
-    - chapters/10-referencias.qmd
+    - chapters/9-extensoes.qmd
+    - chapters/10-sumario.qmd
+    - chapters/11-referencias.qmd
 
 bibliography: chapters/referencias.bib
 csl: abnt.csl
