@@ -1,4 +1,4 @@
-# Projetos de Compiladores {#sec-projetos}
+# O Ambiente de Execução e a Implementação de Subprogramas {#sec-projetos}
 
 ![](/chapters/images/projetos.png){fig-align="center" width=70%}
 
