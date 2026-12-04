@@ -1,35 +1,35 @@
-# A Máquina de Turing e as Máquinas Virtuais {#sec-maquinas}
+# A máquina de Turing e as máquinas virtuais {#sec-maquinas}
 
 ![](/chapters/images/maquinas.png){fig-align="center" width=70%}
 
 Até este ponto, foram apresentados os principais conceitos relacionados às linguagens formais, aos autômatos e aos mecanismos utilizados no reconhecimento e na análise de programas. Neste capítulo, o foco desloca-se do reconhecimento de linguagens para a **execução de computações**, estabelecendo uma relação entre os modelos teóricos da computação e os mecanismos utilizados na implementação de linguagens de programação.
 
-Inicialmente, será apresentada a **Máquina de Turing**, um dos modelos matemáticos mais importantes para o estudo da computabilidade. Constituída essencialmente por uma fita que funciona como memória, um cabeçote de leitura e escrita e um conjunto finito de estados, ela é, apesar de sua simplicidade, suficientemente poderosa para representar qualquer procedimento algorítmico. Seu estudo permite retomar conceitos como **estado, configuração instantânea, função de transição e computação**, agora em um modelo capaz de modificar sua própria memória, e investigar os limites do que pode ser computado por meio da **decidibilidade** e do **problema da parada**.
+Inicialmente, será apresentada a **máquina de Turing**, um dos modelos matemáticos mais importantes para o estudo da computabilidade. Constituída essencialmente por uma fita que funciona como memória, um cabeçote de leitura e escrita e um conjunto finito de estados, ela é, apesar de sua simplicidade, suficientemente poderosa para representar qualquer procedimento algorítmico. Seu estudo permite retomar conceitos como **estado, configuração instantânea, função de transição e computação**, agora em um modelo capaz de modificar sua própria memória, e investigar os limites do que pode ser computado por meio da **decidibilidade** e do **problema da parada**.
 
-Embora seja extremamente útil como modelo teórico, a Máquina de Turing não corresponde diretamente ao ambiente no qual programas reais são executados. Por isso, na segunda parte do capítulo, será apresentada a **Máquina Virtual Simples (MVS)**, uma máquina abstrata projetada para executar o código produzido pelo compilador, com memória de programa, pilha de dados, registradores e um conjunto de instruções próprio. Essa abordagem separa **o que deve ser executado** de **como essa execução é realizada pelo hardware**: o compilador gera código para uma arquitetura virtual bem definida, e o ambiente de execução se encarrega de interpretar essas instruções. Serão estudados a organização da MVS, seu conjunto de instruções e a tradução das principais construções de uma linguagem de alto nível (expressões, atribuições, seleções, repetições e comandos de entrada e saída) para o seu código.
+Embora seja extremamente útil como modelo teórico, a máquina de Turing não corresponde diretamente ao ambiente no qual programas reais são executados. Por isso, na segunda parte do capítulo, será apresentada a **Máquina Virtual Simples (MVS)**, uma máquina abstrata projetada para executar o código produzido pelo compilador, com memória de programa, pilha de dados, registradores e um conjunto de instruções próprio. Essa abordagem separa **o que deve ser executado** de **como essa execução é realizada pelo hardware**: o compilador gera código para uma arquitetura virtual bem definida, e o ambiente de execução se encarrega de interpretar essas instruções. Serão estudados a organização da MVS, seu conjunto de instruções e a tradução das principais construções de uma linguagem de alto nível (expressões, atribuições, seleções, repetições e comandos de entrada e saída) para o seu código.
 
-Assim, o capítulo estabelece uma ponte entre três níveis de abstração: o **modelo teórico de computação**, representado pela Máquina de Turing; a **máquina virtual**, que fornece um modelo de execução adequado à implementação de compiladores; e o **hardware real**, responsável pela execução efetiva das instruções. Ao longo do capítulo, simuladores permitem acompanhar, passo a passo, as configurações de ambas as máquinas, tornando observáveis as alterações de estado e de memória produzidas por cada transição ou instrução.
+Assim, o capítulo estabelece uma ponte entre três níveis de abstração: o **modelo teórico de computação**, representado pela máquina de Turing; a **máquina virtual**, que fornece um modelo de execução adequado à implementação de compiladores; e o **hardware real**, responsável pela execução efetiva das instruções. Ao longo do capítulo, simuladores permitem acompanhar, passo a passo, as configurações de ambas as máquinas, tornando observáveis as alterações de estado e de memória produzidas por cada transição ou instrução.
 
-## A Máquina de Turing
+## A máquina de Turing
 
 Nos capítulos anteriores foram apresentados diferentes modelos de computação. Os autômatos finitos constituem modelos adequados para o reconhecimento de linguagens regulares e para problemas nos quais a quantidade de memória disponível é limitada. Os autômatos com pilha ampliam essa capacidade ao incorporar uma memória potencialmente ilimitada organizada segundo o princípio de que o último elemento armazenado é o primeiro a ser recuperado. Apesar dessas extensões, existem problemas que não podem ser resolvidos por esses modelos. Torna-se necessário, portanto, considerar um modelo de computação mais geral, capaz de representar uma classe muito mais ampla de processos computacionais.
 
-A **Máquina de Turing** foi proposta por Alan Turing em 1936 como um modelo matemático para a realização de computações [@turing; @sipser]. Sua importância não está apenas em sua capacidade de reconhecer linguagens mais complexas, mas também no fato de fornecer uma definição formal para o conceito de computação. Embora seja constituída por elementos extremamente simples, a Máquina de Turing possui recursos suficientes para representar os procedimentos realizados por um computador de propósito geral.
+A **máquina de Turing** foi proposta por Alan Turing em 1936 como um modelo matemático para a realização de computações [@turing; @sipser]. Sua importância não está apenas em sua capacidade de reconhecer linguagens mais complexas, mas também no fato de fornecer uma definição formal para o conceito de computação. Embora seja constituída por elementos extremamente simples, a máquina de Turing possui recursos suficientes para representar os procedimentos realizados por um computador de propósito geral.
 
-Uma Máquina de Turing pode ser vista como uma extensão dos modelos de autômatos estudados anteriormente. Assim como um autômato finito, ela possui um conjunto finito de estados e um mecanismo de controle baseado em uma função de transição. A diferença fundamental está na forma como a memória é utilizada. Enquanto um autômato finito dispõe apenas de sua memória interna, e um autômato com pilha possui uma memória estruturada, a Máquina de Turing utiliza uma **fita potencialmente ilimitada** que pode ser utilizada tanto para leitura quanto para escrita. Essa característica permite que a máquina armazene informações durante a computação e posteriormente retorne a essas informações para utilizá-las em novas etapas do processamento.
+Uma máquina de Turing pode ser vista como uma extensão dos modelos de autômatos estudados anteriormente. Assim como um autômato finito, ela possui um conjunto finito de estados e um mecanismo de controle baseado em uma função de transição. A diferença fundamental está na forma como a memória é utilizada. Enquanto um autômato finito dispõe apenas de sua memória interna, e um autômato com pilha possui uma memória estruturada, a máquina de Turing utiliza uma **fita potencialmente ilimitada** que pode ser utilizada tanto para leitura quanto para escrita. Essa característica permite que a máquina armazene informações durante a computação e posteriormente retorne a essas informações para utilizá-las em novas etapas do processamento.
 
-A fita desempenha, portanto, o papel de memória da máquina. Inicialmente, a entrada é armazenada nas primeiras posições da fita, enquanto as demais posições contêm o símbolo branco, representado por $\sqcup$. Sobre a fita atua um **cabeçote de leitura e escrita**, que pode ler o símbolo da posição corrente, substituí-lo por outro símbolo e deslocar-se para a esquerda ou para a direita. A possibilidade de modificar a fita durante a execução é uma das características fundamentais que diferenciam a Máquina de Turing dos autômatos apresentados anteriormente.
+A fita desempenha, portanto, o papel de memória da máquina. Inicialmente, a entrada é armazenada nas primeiras posições da fita, enquanto as demais posições contêm o símbolo branco, representado por $\sqcup$. Sobre a fita atua um **cabeçote de leitura e escrita**, que pode ler o símbolo da posição corrente, substituí-lo por outro símbolo e deslocar-se para a esquerda ou para a direita. A possibilidade de modificar a fita durante a execução é uma das características fundamentais que diferenciam a máquina de Turing dos autômatos apresentados anteriormente.
 
-Durante uma computação, a máquina utiliza a fita não apenas para armazenar a entrada, mas também como memória de trabalho. Informações podem ser marcadas, substituídas ou acrescentadas à fita e posteriormente recuperadas pelo deslocamento do cabeçote até a posição correspondente. Dessa forma, uma Máquina de Turing pode executar algoritmos que exigem uma quantidade arbitrária de memória, limitada apenas pelo tamanho da região da fita efetivamente utilizada durante a computação.
+Durante uma computação, a máquina utiliza a fita não apenas para armazenar a entrada, mas também como memória de trabalho. Informações podem ser marcadas, substituídas ou acrescentadas à fita e posteriormente recuperadas pelo deslocamento do cabeçote até a posição correspondente. Dessa forma, uma máquina de Turing pode executar algoritmos que exigem uma quantidade arbitrária de memória, limitada apenas pelo tamanho da região da fita efetivamente utilizada durante a computação.
 
 A execução da máquina é determinada pelo estado atual e pelo símbolo que se encontra sob o cabeçote. A partir dessas informações, a função de transição determina três ações: o próximo estado da máquina, o símbolo que deve ser escrito na posição corrente e a direção na qual o cabeçote deve se mover. Uma computação pode prosseguir por um número arbitrário de passos até que a máquina entre em um estado de aceitação ou em um estado de rejeição. Caso nenhum desses estados seja alcançado, a computação pode continuar indefinidamente.
 
-Essa possibilidade de uma computação que nunca termina é uma característica importante da Máquina de Turing. Em particular, uma máquina pode reconhecer uma cadeia pertencente a uma determinada linguagem e também rejeitar uma cadeia que não pertence a ela, mas, dependendo do modelo de máquina e da linguagem considerada, pode existir uma entrada para a qual a máquina nunca chega a uma decisão. Essa distinção será fundamental posteriormente para o estudo da **decidibilidade**.
+Essa possibilidade de uma computação que nunca termina é uma característica importante da máquina de Turing. Em particular, uma máquina pode reconhecer uma cadeia pertencente a uma determinada linguagem e também rejeitar uma cadeia que não pertence a ela, mas, dependendo do modelo de máquina e da linguagem considerada, pode existir uma entrada para a qual a máquina nunca chega a uma decisão. Essa distinção será fundamental posteriormente para o estudo da **decidibilidade**.
 
 ### Definição formal
 
 ::: {#def-mt}
-Formalmente, uma Máquina de Turing $M$ pode ser definida como uma 7-upla
+Formalmente, uma máquina de Turing $M$ pode ser definida como uma 7-upla
 
 $$
 M=(Q,\Sigma,\Gamma,\delta,q_0,q_{\mathrm{aceita}},q_{\mathrm{rejeita}}),
@@ -78,7 +78,7 @@ $$
 
 determina a escrita de $b$ e a mudança para o estado $r$, mas o cabeçote permanece na mesma posição.
 
-### Funcionamento de uma Máquina de Turing
+### Funcionamento de uma máquina de Turing
 
 Considere uma entrada
 
@@ -88,7 +88,7 @@ $$
 
 Inicialmente, os símbolos $w_1,\ldots,w_n$ ocupam posições consecutivas da fita, e todas as demais posições contêm o símbolo branco. Neste livro, assim como no simulador apresentado adiante, a fita é considerada ilimitada nas duas direções: à direita da entrada e também à sua esquerda existem tantas células com o símbolo branco quantas forem necessárias. Esse modelo tem o mesmo poder computacional do modelo com fita limitada à esquerda. O cabeçote começa sobre o primeiro símbolo da entrada e a máquina encontra-se no estado inicial $q_0$. A partir dessa configuração, a execução ocorre pela aplicação sucessiva da função de transição.
 
-Diferentemente de um autômato finito, o cabeçote da Máquina de Turing pode deslocar-se tanto para a esquerda quanto para a direita. Além disso, os símbolos encontrados na fita podem ser modificados durante a execução. A máquina pode, portanto, percorrer repetidamente uma mesma região da fita, utilizando-a como memória de trabalho.
+Diferentemente de um autômato finito, o cabeçote da máquina de Turing pode deslocar-se tanto para a esquerda quanto para a direita. Além disso, os símbolos encontrados na fita podem ser modificados durante a execução. A máquina pode, portanto, percorrer repetidamente uma mesma região da fita, utilizando-a como memória de trabalho.
 
 A computação termina quando a máquina entra em $q_{\mathrm{aceita}}$ ou $q_{\mathrm{rejeita}}$. No primeiro caso, a entrada é aceita; no segundo, a entrada é rejeitada. Se nenhum desses estados for alcançado, a máquina continua sua execução indefinidamente. Essa propriedade distingue uma máquina que simplesmente **reconhece** uma linguagem de uma máquina que **decide** uma linguagem.
 
@@ -96,7 +96,7 @@ A computação termina quando a máquina entra em $q_{\mathrm{aceita}}$ ou $q_{\
 
 Para acompanhar uma computação, é necessário representar não apenas o estado atual da máquina, mas também o conteúdo relevante da fita e a posição do cabeçote. Para isso, utiliza-se o conceito de **configuração instantânea**.
 
-Uma configuração instantânea de uma Máquina de Turing pode ser representada por
+Uma configuração instantânea de uma máquina de Turing pode ser representada por
 
 $$
 \langle u,q,av\rangle,
@@ -109,7 +109,7 @@ em que:
 - $a$ é o símbolo que está sob o cabeçote;
 - $v$ representa o restante da fita à direita do cabeçote.
 
-Diferentemente da configuração $[q,w]$ dos autômatos finitos, escrita entre colchetes, a configuração da Máquina de Turing é escrita entre $\langle\;\rangle$ e registra também o conteúdo à esquerda do cabeçote. Quando $u=\varepsilon$, à esquerda do cabeçote existem apenas células com o símbolo branco.
+Diferentemente da configuração $[q,w]$ dos autômatos finitos, escrita entre colchetes, a configuração da máquina de Turing é escrita entre $\langle\;\rangle$ e registra também o conteúdo à esquerda do cabeçote. Quando $u=\varepsilon$, à esquerda do cabeçote existem apenas células com o símbolo branco.
 
 Assim, o símbolo que aparece imediatamente após o estado $q$ é aquele que está sendo lido pelo cabeçote. Por exemplo,
 
@@ -181,7 +181,7 @@ $$
 \langle u,p,bv\rangle.
 $$
 
-A configuração inicial de uma Máquina de Turing que recebe uma palavra $w$ como entrada é representada por
+A configuração inicial de uma máquina de Turing que recebe uma cadeia $w$ como entrada é representada por
 
 $$
 \langle \varepsilon,q_0,w\rangle,
@@ -199,15 +199,15 @@ em que $C_0$ é a configuração inicial e cada configuração subsequente é ob
 
 No simulador, essa sequência é apresentada passo a passo. A cada etapa, são exibidos o estado atual, o conteúdo da fita e a posição do cabeçote, permitindo acompanhar visualmente a configuração instantânea correspondente. A transição executada também é destacada no diagrama da máquina, relacionando a representação formal da computação com sua representação gráfica.
 
-### Exemplo de Máquina de Turing
+### Exemplo de máquina de Turing
 
-Para ilustrar o funcionamento de uma Máquina de Turing, considere a linguagem
+Para ilustrar o funcionamento de uma máquina de Turing, considere a linguagem
 
 $$
 L=\{w.w\mid w\in\{a,b\}^*\}.
 $$
 
-A linguagem contém as cadeias formadas por duas cópias idênticas de uma mesma palavra $w$, separadas pelo símbolo `.`. Por exemplo,
+A linguagem contém as cadeias formadas por duas cópias idênticas de uma mesma cadeia $w$, separadas pelo símbolo `.`. Por exemplo,
 
 $$
 ab.ab
@@ -221,15 +221,15 @@ $$
 
 não pertence.
 
-Uma Máquina de Turing pode reconhecer essa linguagem utilizando a fita como memória de trabalho. A estratégia consiste em comparar, da esquerda para a direita, os símbolos da primeira ocorrência de $w$ com os símbolos correspondentes da segunda ocorrência. Para controlar os símbolos que já foram comparados, a máquina pode substituí-los por símbolos auxiliares. Neste exemplo, utilizaremos o símbolo $x$ para marcar os símbolos já processados, sejam eles $a$ ou $b$: o símbolo marcado fica registrado no estado da máquina.
+Uma máquina de Turing pode reconhecer essa linguagem utilizando a fita como memória de trabalho. A estratégia consiste em comparar, da esquerda para a direita, os símbolos da primeira ocorrência de $w$ com os símbolos correspondentes da segunda ocorrência. Para controlar os símbolos que já foram comparados, a máquina pode substituí-los por símbolos auxiliares. Neste exemplo, utilizaremos o símbolo $x$ para marcar os símbolos já processados, sejam eles $a$ ou $b$: o símbolo marcado fica registrado no estado da máquina.
 
-Inicialmente, a palavra de entrada encontra-se na fita:
+Inicialmente, a cadeia de entrada encontra-se na fita:
 
 $$
 ab.ab
 $$
 
-A máquina procura o primeiro símbolo ainda não marcado antes do separador `.`. Ao encontrar um $a$, substitui-o por $x$ e entra em um estado que indica que deverá procurar um $a$ correspondente na segunda parte da palavra. De maneira análoga, quando encontra um $b$, substitui-o por $x$ e procura um $b$ correspondente.
+A máquina procura o primeiro símbolo ainda não marcado antes do separador `.`. Ao encontrar um $a$, substitui-o por $x$ e entra em um estado que indica que deverá procurar um $a$ correspondente na segunda parte da cadeia. De maneira análoga, quando encontra um $b$, substitui-o por $x$ e procura um $b$ correspondente.
 
 Depois de marcar o símbolo escolhido na primeira parte, a máquina percorre a fita até ultrapassar o separador `.` e procura o primeiro símbolo ainda não marcado na segunda parte. Se esse símbolo for o esperado, ele também é marcado. Caso contrário, a máquina entra no estado de rejeição. Após realizar a comparação, a máquina retorna ao início da primeira parte da fita e repete o procedimento.
 
@@ -263,7 +263,7 @@ As células marcadas com — indicam transições não definidas. Por convençã
 
 Os estados $q_a$ e $q_b$ "memorizam" o símbolo que foi marcado na primeira parte: a máquina percorre a fita para a direita até o separador e passa, respectivamente, para $q_{a2}$ ou $q_{b2}$. Nesses estados, ignora os símbolos já marcados com $x$ e examina o primeiro símbolo não marcado da segunda parte. Se ele for igual ao símbolo memorizado, é marcado com $x$ e a máquina passa para $q_{ret}$; caso contrário, a máquina rejeita a entrada. O estado $q_{ret}$ desloca o cabeçote para a esquerda até encontrar o branco que antecede a entrada e, então, devolve o controle a $q_0$, que ignora os símbolos já marcados e procura o próximo símbolo não marcado da primeira parte. Quando $q_0$ encontra o separador, todos os símbolos da primeira parte já foram marcados, e o estado $q_{check}$ verifica se também não restam símbolos não marcados na segunda parte.
 
-Um diagrama desta Máquina de Turing está representado na @fig-mt-wptow.
+Um diagrama desta máquina de Turing está representado na @fig-mt-wptow.
 
 ![Máquina de Turing para L=\{w.w\mid w\in\{a,b\}^*\}.](/chapters/images/mt-w.w.png){#fig-mt-wptow width="80%"}
 
@@ -289,7 +289,7 @@ $$
 \langle x,q_a,b.ab\rangle.
 $$
 
-A partir desse ponto, a máquina percorre a primeira parte da palavra até ultrapassar o separador `.`, passando para o estado $q_{a2}$. Ao encontrar o $a$ correspondente, marca-o com $x$ e passa para $q_{ret}$, deslocando o cabeçote para a esquerda:
+A partir desse ponto, a máquina percorre a primeira parte da cadeia até ultrapassar o separador `.`, passando para o estado $q_{a2}$. Ao encontrar o $a$ correspondente, marca-o com $x$ e passa para $q_{ret}$, deslocando o cabeçote para a esquerda:
 
 $$
 \langle x,q_a,b.ab\rangle
@@ -384,9 +384,9 @@ O símbolo $\vdash^*$ representa zero ou mais aplicações da relação de suces
 
 No simulador, esses passos podem ser acompanhados individualmente. A cada execução de uma transição, a configuração instantânea é atualizada, mostrando o estado corrente, o conteúdo da fita e a posição do cabeçote. Simultaneamente, a transição correspondente pode ser destacada no diagrama da máquina.
 
-Esse exemplo evidencia uma característica fundamental da Máquina de Turing: a fita funciona não apenas como meio de armazenamento da entrada, mas também como **memória de trabalho**. O símbolo auxiliar $x$ permite registrar quais posições já foram processadas, enquanto os estados da máquina permitem controlar qual símbolo deve ser procurado na segunda parte da entrada.
+Esse exemplo evidencia uma característica fundamental da máquina de Turing: a fita funciona não apenas como meio de armazenamento da entrada, mas também como **memória de trabalho**. O símbolo auxiliar $x$ permite registrar quais posições já foram processadas, enquanto os estados da máquina permitem controlar qual símbolo deve ser procurado na segunda parte da entrada.
 
-A mesma estratégia permite identificar palavras que não pertencem à linguagem. Por exemplo, para a entrada
+A mesma estratégia permite identificar cadeias que não pertencem à linguagem. Por exemplo, para a entrada
 
 $$
 ab.ba,
@@ -396,21 +396,21 @@ a máquina marca inicialmente o $a$ da primeira parte e procura um $a$ na segund
 
 ### Reconhecimento e decisão
 
-A possibilidade de uma Máquina de Turing permanecer executando indefinidamente leva a uma distinção importante. Uma linguagem é denominada **Turing-reconhecível** quando existe uma Máquina de Turing capaz de reconhecê-la. Isso significa que, para uma cadeia pertencente à linguagem, a máquina eventualmente entra no estado de aceitação. Para cadeias que não pertencem à linguagem, entretanto, a máquina pode rejeitar ou pode continuar executando indefinidamente.
+A possibilidade de uma máquina de Turing permanecer executando indefinidamente leva a uma distinção importante. Uma linguagem é denominada **Turing-reconhecível** quando existe uma máquina de Turing capaz de reconhecê-la. Isso significa que, para uma cadeia pertencente à linguagem, a máquina eventualmente entra no estado de aceitação. Para cadeias que não pertencem à linguagem, entretanto, a máquina pode rejeitar ou pode continuar executando indefinidamente.
 
-Uma linguagem é denominada **Turing-decidível** quando existe uma Máquina de Turing que sempre termina sua computação, aceitando ou rejeitando a entrada. Portanto, toda linguagem decidível é também Turing-reconhecível, mas uma linguagem Turing-reconhecível não precisa ser decidível.
+Uma linguagem é denominada **Turing-decidível** quando existe uma máquina de Turing que sempre termina sua computação, aceitando ou rejeitando a entrada. Portanto, toda linguagem decidível é também Turing-reconhecível, mas uma linguagem Turing-reconhecível não precisa ser decidível.
 
-Essa distinção será retomada na seção dedicada à **decidibilidade**, na qual será estudado o problema de determinar quais problemas podem ser resolvidos por um algoritmo que sempre termina. O problema da parada, em particular, mostrará que existem problemas para os quais não existe uma Máquina de Turing capaz de produzir uma decisão correta para todas as entradas e sempre terminar sua computação.
+Essa distinção será retomada na seção dedicada à **decidibilidade**, na qual será estudado o problema de determinar quais problemas podem ser resolvidos por um algoritmo que sempre termina. O problema da parada, em particular, mostrará que existem problemas para os quais não existe uma máquina de Turing capaz de produzir uma decisão correta para todas as entradas e sempre terminar sua computação.
 
-### Simulador de Máquina de Turing
+### Simulador de máquina de Turing
 
-O simulador apresentado a seguir permite visualizar, de forma interativa, o funcionamento de uma Máquina de Turing. Inicialmente, o usuário pode definir os principais elementos da máquina: o conjunto de estados, o alfabeto de entrada, o alfabeto da fita, o estado inicial, o estado de aceitação e o estado de rejeição.
+O simulador apresentado a seguir permite visualizar, de forma interativa, o funcionamento de uma máquina de Turing. Inicialmente, o usuário pode definir os principais elementos da máquina: o conjunto de estados, o alfabeto de entrada, o alfabeto da fita, o estado inicial, o estado de aceitação e o estado de rejeição.
 
 A partir dessas informações, o simulador permite construir a **tabela de transição**, que representa a função de transição da máquina. Para cada combinação de estado atual e símbolo lido na fita, a tabela especifica o estado para o qual a máquina deve transitar, o símbolo que deve ser escrito na posição corrente da fita e o movimento realizado pelo cabeçote. O cabeçote pode se deslocar uma posição para a **direita**, uma posição para a **esquerda** ou **permanecer na mesma posição**.
 
-Após o preenchimento da tabela de transição, o simulador gera automaticamente o **diagrama da Máquina de Turing**, permitindo visualizar graficamente seus estados e transições.
+Após o preenchimento da tabela de transição, o simulador gera automaticamente o **diagrama da máquina de Turing**, permitindo visualizar graficamente seus estados e transições.
 
-Por fim, o usuário pode fornecer uma palavra de entrada para realizar a simulação da computação. A execução pode ser acompanhada passo a passo, permitindo observar a transição realizada em cada etapa e a respectiva **configuração instantânea** da máquina. Dessa forma, o simulador relaciona a representação formal da máquina — por meio da tabela de transição — com sua representação gráfica e com o processo efetivo de computação sobre uma palavra de entrada.
+Por fim, o usuário pode fornecer uma cadeia de entrada para realizar a simulação da computação. A execução pode ser acompanhada passo a passo, permitindo observar a transição realizada em cada etapa e a respectiva **configuração instantânea** da máquina. Dessa forma, o simulador relaciona a representação formal da máquina — por meio da tabela de transição — com sua representação gráfica e com o processo efetivo de computação sobre uma cadeia de entrada.
 
 
 ::: {.simulacao url="/p5js/mt/" height="400" image="/printscreen/mt.png" qrcode="/qrcode/mt.png"}
@@ -495,7 +495,7 @@ Esse resultado mostra que verificar a aceitação de uma cadeia por um AFD é um
 
 ##### Problema de aceitação para AFNs
 
-Um autômato finito não determinístico pode possuir várias transições possíveis para um mesmo símbolo e estado, além de transições vazias, que não consomem símbolos da entrada. Assim, a aceitação ocorre quando existe pelo menos um caminho de execução que termina em um estado de aceitação após consumir toda a cadeia.
+Um autômato finito não determinístico pode possuir várias transições possíveis para um mesmo símbolo e estado, além de transições vazias, que não consomem símbolos da entrada. Assim, a aceitação ocorre quando existe pelo menos um caminho de execução que termina em um estado final após consumir toda a cadeia.
 
 Considere a linguagem
 
@@ -548,7 +548,7 @@ Além de verificar se um autômato aceita uma cadeia específica, podemos pergun
 Seja
 
 $$
-V_{\mathrm{AFD}}=\{\langle A\rangle\mid A\text{ é um AFD e }L(A)=\varnothing\}.
+V_{\mathrm{AFD}}=\{\langle A\rangle\mid A\text{ é um AFD e }L(A)=\emptyset\}.
 $$
 
 A linguagem $L(A)$ é vazia quando não existe nenhuma cadeia aceita pelo autômato.
@@ -561,12 +561,12 @@ A linguagem $V_{\mathrm{AFD}}$ é decidível.
 
 1. Marca o estado inicial de $A$.
 2. Repete o seguinte procedimento até que nenhum novo estado seja marcado: para cada estado já marcado, marca todos os estados alcançados por suas transições.
-3. Verifica se algum estado de aceitação foi marcado.
-4. Se nenhum estado de aceitação foi alcançado, aceita, indicando que $L(A)=\varnothing$. Caso contrário, rejeita.
+3. Verifica se algum estado final foi marcado.
+4. Se nenhum estado final foi alcançado, aceita, indicando que $L(A)=\emptyset$. Caso contrário, rejeita.
 
 A busca termina porque um AFD possui um número finito de estados. A cada iteração, ou nenhum estado novo é marcado, ou pelo menos um estado adicional passa a ser marcado. Como a quantidade de estados é finita, o procedimento necessariamente termina.
 
-Se nenhum estado de aceitação for alcançável a partir do estado inicial, nenhuma cadeia poderá conduzir o autômato a um estado de aceitação. Logo, sua linguagem é vazia. Se algum estado de aceitação for alcançável, existe uma sequência de símbolos que conduz a esse estado, e a linguagem não é vazia.
+Se nenhum estado final for alcançável a partir do estado inicial, nenhuma cadeia poderá conduzir o autômato a um estado final. Logo, sua linguagem é vazia. Se algum estado final for alcançável, existe uma sequência de símbolos que conduz a esse estado, e a linguagem não é vazia.
 
 Portanto, $M_4$ decide $V_{\mathrm{AFD}}$.
 
@@ -604,10 +604,10 @@ A expressão $\overline{L(A)}$ representa o complemento da linguagem de $A$, con
 O procedimento de decisão é o seguinte:
 
 1. Constrói $C$ utilizando as operações de complemento, interseção e união de linguagens regulares.
-2. Executa $M_4$ sobre $\langle C\rangle$, verificando se $L(C)=\varnothing$.
+2. Executa $M_4$ sobre $\langle C\rangle$, verificando se $L(C)=\emptyset$.
 3. Se $M_4$ aceitar, aceita a entrada original, pois não existe cadeia que diferencie os autômatos. Caso contrário, rejeita.
 
-Se $L(C)=\varnothing$, não existe cadeia aceita por apenas um dos autômatos, de modo que $L(A)=L(B)$. Se $L(C)\neq\varnothing$, existe pelo menos uma cadeia que é aceita por um autômato e rejeitada pelo outro.
+Se $L(C)=\emptyset$, não existe cadeia aceita por apenas um dos autômatos, de modo que $L(A)=L(B)$. Se $L(C)\neq\emptyset$, existe pelo menos uma cadeia que é aceita por um autômato e rejeitada pelo outro.
 
 Como as operações de construção de $C$ são efetivas e $M_4$ é um decisor, o procedimento sempre termina. Portanto, $EQ_{\mathrm{AFD}}$ é decidível.
 
@@ -659,7 +659,7 @@ A demonstração é baseada na existência de um limite finito para a busca. A c
 O problema da vacuidade para uma gramática livre de contexto consiste em verificar se ela não gera nenhuma cadeia terminal. Definimos
 
 $$
-V_{\mathrm{GLC}}=\{\langle G\rangle\mid G\text{ é uma GLC e }L(G)=\varnothing\}.
+V_{\mathrm{GLC}}=\{\langle G\rangle\mid G\text{ é uma GLC e }L(G)=\emptyset\}.
 $$
 
 ::: {#thm-glc-vazio}
@@ -868,7 +868,7 @@ A comparação entre esses resultados evidencia duas conclusões. Primeiro, a ex
 
 Para linguagens regulares, os procedimentos de conversão entre formalismos, as operações de fechamento e a análise de grafos finitos permitem resolver diversos problemas. Para linguagens livres de contexto, o problema de pertinência e o problema da vacuidade são decidíveis, mas a equivalência entre gramáticas livres de contexto é indecidível. Para máquinas de Turing, a indecidibilidade do problema de aceitação e do problema da parada demonstra limites fundamentais da computação.
 
-## Da Máquina de Turing à máquina virtual
+## Da máquina de Turing à máquina virtual
 
 A máquina de Turing é um modelo formal utilizado para estudar o que pode ser computado por meio de um procedimento algorítmico. Sua importância está na possibilidade de descrever, de maneira abstrata, os passos de uma computação, sem depender de uma arquitetura específica de computador ou de uma linguagem de programação.
 
@@ -913,9 +913,9 @@ As duas regiões podem ser entendidas como vetores cujas posições são identif
 
 Além dessas regiões de memória, a MVS possui três registradores de controle: $i$, $s$ e $d$.
 
-![Ambiente de execução da máquina virtual simples (MVS)](/chapters/images/ambiente-mvs.png){#fig-ambiente-mvs width="60%"}
+![Ambiente de execução da Máquina Virtual Simples (MVS)](/chapters/images/ambiente-mvs.png){#fig-ambiente-mvs width="60%"}
 
-A @fig-ambiente-mvs compara a organização da memória em um ambiente de execução de uma arquitetura real com a organização adotada pela máquina virtual MVS.
+A @fig-ambiente-mvs compara a organização da memória em um ambiente de execução de uma arquitetura real com a organização adotada pela MVS.
 
 No ambiente de execução real, a memória é organizada em diferentes regiões: a área de código, a área global/estática, a pilha de execução (stack) e a área de alocação dinâmica (heap). Entre a pilha e a área de heap, pode existir um espaço livre compartilhado, permitindo que ambas cresçam em direções opostas, conforme as necessidades da execução.
 
@@ -1197,9 +1197,9 @@ Essa estratégia permite traduzir atribuições com expressões de complexidade 
 O comando de seleção permite escolher entre diferentes sequências de instruções, conforme o resultado de uma condição. Considere a estrutura:
 
 ```text
-se E então
+se E entao
     C1
-senão
+senao
     C2
 fimse
 ```
@@ -1443,7 +1443,7 @@ Exemplo de programa que soma dois valores:
 
 O programa coloca os valores 10 e 20 na pilha, soma os operandos, apresenta o resultado no terminal e encerra a execução.
 
-Execute o programa passo a passo e observe as alterações na pilha e nos registradores de controle. O registrador `i` indica a próxima instrução a ser executada. Observe que, no simulador, o registrador `s` é exibido como a próxima posição livre da pilha, isto é, uma posição acima do topo; na convenção adotada no texto e no interpretador apresentado ao final do capítulo, `s` indica o próprio topo da pilha.
+Execute o programa passo a passo e observe as alterações na pilha e nos registradores de controle. O registrador `i` indica a próxima instrução a ser executada. Observe que, no simulador, o registrador `s` é exibido como a próxima posição livre da pilha, isto é, uma posição acima do topo; na convenção adotada no texto e no interpretador apresentado na @sec-codigo-mvs, `s` indica o próprio topo da pilha.
 
 No exemplo, `CRCT` insere valores na pilha, `SOMA` substitui os dois operandos pelo resultado 30 e `ESCR` apresenta esse resultado no terminal.
 
@@ -1452,73 +1452,7 @@ Modifique o programa inicial para experimentar operações aritméticas, entrada
 ::: {.simulacao url="/p5js/mvs/" height="600" image="/printscreen/mvs.png" qrcode="/qrcode/mvs.png"}
 :::
 
-## Considerações finais
-
-Neste capítulo, a máquina de Turing foi apresentada como o modelo mais geral de computação estudado no livro. Sua definição formal, a noção de configuração instantânea e os exemplos de computação mostraram como uma máquina com um número finito de estados e uma fita ilimitada pode executar procedimentos arbitrários, superando o poder dos autômatos finitos e dos autômatos com pilha.
-
-A partir desse modelo, foi possível estudar a **decidibilidade**, que distingue os problemas para os quais existe um algoritmo geral que sempre termina daqueles para os quais tal algoritmo não pode existir. Para linguagens regulares e livres de contexto, foram construídos decisores para problemas de pertinência, vacuidade e equivalência, com a exceção importante da equivalência entre gramáticas livres de contexto, que é indecidível. O argumento diagonal mostrou que o problema de aceitação para máquinas de Turing é indecidível e, como consequência, também o problema da parada: não existe um método geral capaz de determinar, para qualquer programa e qualquer entrada, se sua execução terminará. Esse limite não impede a análise de programas específicos, mas estabelece que nenhuma ferramenta, inclusive um compilador, pode resolver todos os casos possíveis. Antes de procurar um algoritmo para um problema, portanto, é importante investigar se esse algoritmo pode existir.
-
-Na segunda parte do capítulo, a Máquina Virtual Simples (MVS) foi apresentada como um modelo de execução adequado à implementação de compiladores. Sua organização em memória de programa, pilha de dados e registradores torna explícitos os mecanismos de execução: expressões são traduzidas em sequências que manipulam a pilha; atribuições combinam avaliação e armazenamento; seleções e repetições são implementadas por desvios; e comandos de entrada e saída utilizam instruções específicas. A descrição de sua execução por meio de memória, registradores e instruções reforça uma ideia central da teoria da computação: um programa pode ser entendido como uma sequência de transformações de estado.
-
-O estudo da MVS complementa, assim, o estudo da máquina de Turing. Enquanto a máquina de Turing oferece uma base para compreender **o que** pode ser computado, a máquina virtual ajuda a compreender **como** um compilador representa e prepara um programa para execução. No próximo capítulo, a análise semântica e a geração de código estabelecerão a ligação entre a estrutura sintática dos programas e as instruções da MVS. O código do interpretador da MVS, em linguagem C, é apresentado ao final do capítulo, após os exercícios.
-
-## Exercícios
-
-1.  Construa máquinas de Turing para as tarefas a seguir e teste-as no simulador de máquina de Turing.
-
-    a.  Decidir a linguagem $\{a^nb^nc^n\mid n\geq0\}$.
-    b.  Decidir a linguagem dos palíndromos sobre $\{a,b\}$.
-    c.  Calcular o sucessor de um número escrito em binário, deixando o resultado na fita.
-
-2.  Para a máquina de Turing que reconhece $\{w.w\mid w\in\{a,b\}^*\}$, apresentada como exemplo neste capítulo, escreva a sequência de configurações instantâneas para a entrada $ab.ab$ e para a entrada $ab.ba$.
-
-3.  Explique a diferença entre uma máquina de Turing que **reconhece** uma linguagem e uma que **decide** uma linguagem. Dê um exemplo de linguagem que é Turing-reconhecível, mas não é decidível.
-
-4.  Mostre que a classe das linguagens decidíveis é fechada sob complemento. Por que o mesmo argumento não pode ser aplicado às linguagens Turing-reconhecíveis?
-
-5.  Descreva um algoritmo que, dado um AFD $A$, decida se a linguagem $L(A)$ é infinita. (Sugestão: analise os ciclos do diagrama de estados que são alcançáveis a partir do estado inicial e que alcançam algum estado final.)
-
-6.  Explique como a construção da diferença simétrica $(L(A)\cap\overline{L(B)})\cup(\overline{L(A)}\cap L(B))$, combinada com o teste de vacuidade, permite decidir se dois AFDs $A$ e $B$ são equivalentes.
-
-7.  Um colega afirma ter escrito um programa que detecta, para qualquer programa em C e qualquer entrada, se a execução entrará em um laço infinito. Explique por que essa afirmação não pode ser verdadeira e o que as ferramentas reais de análise de programas fazem diante dessa limitação.
-
-8.  Traduza a expressão `(a + b) * (c - 2)` para instruções da MVS, supondo que as variáveis `a`, `b` e `c` ocupem os endereços `0`, `1` e `2`, respectivamente. Mostre o conteúdo da pilha após cada instrução, considerando $a=3$, $b=4$ e $c=5$.
-
-9.  Simule manualmente a execução do programa da MVS a seguir, mostrando o conteúdo da pilha e dos registradores ao final de cada iteração do laço. Que valor é escrito? Que função esse programa calcula? Confira sua resposta no simulador da MVS.
-
-    ```{.mvs}
-    	INPP
-    	AMEM	2
-    	CRCT	5
-    	ARZG	0
-    	CRCT	1
-    	ARZG	1
-    L1	NADA
-    	CRVG	0
-    	CRCT	0
-    	CMMA
-    	DSVF	L2
-    	CRVG	1
-    	CRVG	0
-    	MULT
-    	ARZG	1
-    	CRVG	0
-    	CRCT	1
-    	SUBT
-    	ARZG	0
-    	DSVS	L1
-    L2	NADA
-    	CRVG	1
-    	ESCR
-    	DMEM	2
-    	FIMP
-    ```
-
-10. Escreva um programa na linguagem Simples que leia um número inteiro $n$ e escreva a soma $1+2+\cdots+n$. Traduza-o manualmente para a MVS, seguindo os padrões de tradução apresentados neste capítulo, e execute o código no simulador da MVS.
-
-11. Compare a máquina de Turing e a MVS quanto à organização da memória, ao mecanismo de controle e à finalidade de cada modelo.
-
-## Código do Interpretador para MVS
+## Código do interpretador para MVS {#sec-codigo-mvs}
 
 **Arquivo `mvs.c`**
 
@@ -1960,3 +1894,69 @@ void executa_programa(int debug)
     }
 }
 ```
+
+## Considerações finais
+
+Neste capítulo, a máquina de Turing foi apresentada como o modelo mais geral de computação estudado no livro. Sua definição formal, a noção de configuração instantânea e os exemplos de computação mostraram como uma máquina com um número finito de estados e uma fita ilimitada pode executar procedimentos arbitrários, superando o poder dos autômatos finitos e dos autômatos com pilha.
+
+A partir desse modelo, foi possível estudar a **decidibilidade**, que distingue os problemas para os quais existe um algoritmo geral que sempre termina daqueles para os quais tal algoritmo não pode existir. Para linguagens regulares e livres de contexto, foram construídos decisores para problemas de pertinência, vacuidade e equivalência, com a exceção importante da equivalência entre gramáticas livres de contexto, que é indecidível. O argumento diagonal mostrou que o problema de aceitação para máquinas de Turing é indecidível e, como consequência, também o problema da parada: não existe um método geral capaz de determinar, para qualquer programa e qualquer entrada, se sua execução terminará. Esse limite não impede a análise de programas específicos, mas estabelece que nenhuma ferramenta, inclusive um compilador, pode resolver todos os casos possíveis. Antes de procurar um algoritmo para um problema, portanto, é importante investigar se esse algoritmo pode existir.
+
+Na segunda parte do capítulo, a Máquina Virtual Simples (MVS) foi apresentada como um modelo de execução adequado à implementação de compiladores. Sua organização em memória de programa, pilha de dados e registradores torna explícitos os mecanismos de execução: expressões são traduzidas em sequências que manipulam a pilha; atribuições combinam avaliação e armazenamento; seleções e repetições são implementadas por desvios; e comandos de entrada e saída utilizam instruções específicas. A descrição de sua execução por meio de memória, registradores e instruções reforça uma ideia central da teoria da computação: um programa pode ser entendido como uma sequência de transformações de estado.
+
+O estudo da MVS complementa, assim, o estudo da máquina de Turing. Enquanto a máquina de Turing oferece uma base para compreender **o que** pode ser computado, a máquina virtual ajuda a compreender **como** um compilador representa e prepara um programa para execução. No próximo capítulo, a análise semântica e a geração de código estabelecerão a ligação entre a estrutura sintática dos programas e as instruções da MVS. O código do interpretador da MVS, em linguagem C, está na @sec-codigo-mvs.
+
+## Exercícios
+
+1.  Construa máquinas de Turing para as tarefas a seguir e teste-as no simulador de máquina de Turing.
+
+    a.  Decidir a linguagem $\{a^nb^nc^n\mid n\geq0\}$.
+    b.  Decidir a linguagem dos palíndromos sobre $\{a,b\}$.
+    c.  Calcular o sucessor de um número escrito em binário, deixando o resultado na fita.
+
+2.  Para a máquina de Turing que reconhece $\{w.w\mid w\in\{a,b\}^*\}$, apresentada como exemplo neste capítulo, escreva a sequência de configurações instantâneas para a entrada $ab.ab$ e para a entrada $ab.ba$.
+
+3.  Explique a diferença entre uma máquina de Turing que **reconhece** uma linguagem e uma que **decide** uma linguagem. Dê um exemplo de linguagem que é Turing-reconhecível, mas não é decidível.
+
+4.  Mostre que a classe das linguagens decidíveis é fechada sob complemento. Por que o mesmo argumento não pode ser aplicado às linguagens Turing-reconhecíveis?
+
+5.  Descreva um algoritmo que, dado um AFD $A$, decida se a linguagem $L(A)$ é infinita. (Sugestão: analise os ciclos do diagrama de estados que são alcançáveis a partir do estado inicial e que alcançam algum estado final.)
+
+6.  Explique como a construção da diferença simétrica $(L(A)\cap\overline{L(B)})\cup(\overline{L(A)}\cap L(B))$, combinada com o teste de vacuidade, permite decidir se dois AFDs $A$ e $B$ são equivalentes.
+
+7.  Um colega afirma ter escrito um programa que detecta, para qualquer programa em C e qualquer entrada, se a execução entrará em um laço infinito. Explique por que essa afirmação não pode ser verdadeira e o que as ferramentas reais de análise de programas fazem diante dessa limitação.
+
+8.  Traduza a expressão `(a + b) * (c - 2)` para instruções da MVS, supondo que as variáveis `a`, `b` e `c` ocupem os endereços `0`, `1` e `2`, respectivamente. Mostre o conteúdo da pilha após cada instrução, considerando $a=3$, $b=4$ e $c=5$.
+
+9.  Simule manualmente a execução do programa da MVS a seguir, mostrando o conteúdo da pilha e dos registradores ao final de cada iteração do laço. Que valor é escrito? Que função esse programa calcula? Confira sua resposta no simulador da MVS.
+
+    ```{.mvs}
+    	INPP
+    	AMEM	2
+    	CRCT	5
+    	ARZG	0
+    	CRCT	1
+    	ARZG	1
+    L1	NADA
+    	CRVG	0
+    	CRCT	0
+    	CMMA
+    	DSVF	L2
+    	CRVG	1
+    	CRVG	0
+    	MULT
+    	ARZG	1
+    	CRVG	0
+    	CRCT	1
+    	SUBT
+    	ARZG	0
+    	DSVS	L1
+    L2	NADA
+    	CRVG	1
+    	ESCR
+    	DMEM	2
+    	FIMP
+    ```
+
+10. Escreva um programa na linguagem Simples que leia um número inteiro $n$ e escreva a soma $1+2+\cdots+n$. Traduza-o manualmente para a MVS, seguindo os padrões de tradução apresentados neste capítulo, e execute o código no simulador da MVS.
+
+11. Compare a máquina de Turing e a MVS quanto à organização da memória, ao mecanismo de controle e à finalidade de cada modelo.

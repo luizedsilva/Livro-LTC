@@ -1,4 +1,4 @@
-# Sumário {#sec-sumario}
+# Síntese {#sec-sumario}
 
 Ao longo deste livro, a teoria das linguagens formais e a construção de compiladores foram apresentadas lado a lado. Cada formalismo estudado (expressões regulares, autômatos finitos, gramáticas livres de contexto, autômatos com pilha e máquinas de Turing) foi acompanhado de sua aplicação em uma etapa do processo de compilação, até a obtenção de um compilador completo para a linguagem Simples.
 

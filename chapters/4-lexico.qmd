@@ -1,14 +1,14 @@
-# As Linguagens Regulares e a Análise Léxica {#sec-lexico}
+# As linguagens regulares e a análise léxica {#sec-lexico}
 
 ![](/chapters/images/lexico.png){fig-align="center" width="70%"}
 
 Este capítulo apresenta as **linguagens regulares** e sua aplicação na **análise léxica**, a primeira etapa do processo de compilação. Nessa etapa, o programa-fonte é examinado como uma sequência de caracteres, que é agrupada em unidades léxicas denominadas *tokens*. Identificadores, palavras reservadas, constantes, operadores e delimitadores, entre outros elementos, podem ser especificados por meio de padrões regulares e reconhecidos por autômatos finitos.
 
-Inicialmente, são formalizados os conceitos de alfabeto, cadeia e linguagem, juntamente com as operações definidas sobre eles. Em seguida, são estudados os autômatos finitos determinísticos e não-determinísticos, suas propriedades de fechamento e a minimização de autômatos, bem como as expressões regulares e os algoritmos de conversão entre esses formalismos. O estudo da teoria se encerra com o lema do bombeamento, que caracteriza os limites das linguagens regulares. Por fim, esses conceitos são aplicados à análise léxica, com o uso da ferramenta Lex/Flex e o início da construção do compilador da linguagem Simples.
+Inicialmente, são formalizados os conceitos de alfabeto, cadeia e linguagem, juntamente com as operações definidas sobre eles. Em seguida, são estudados os autômatos finitos determinísticos e não determinísticos, suas propriedades de fechamento e a minimização de autômatos, bem como as expressões regulares e os algoritmos de conversão entre esses formalismos. O estudo da teoria se encerra com o lema do bombeamento, que caracteriza os limites das linguagens regulares. Por fim, esses conceitos são aplicados à análise léxica, com o uso da ferramenta Lex/Flex e o início da construção do compilador da linguagem Simples.
 
 O objetivo deste capítulo, portanto, não é apresentar um tratamento exaustivo da teoria das linguagens formais e dos autômatos, mas destacar os conceitos e resultados que serão necessários ao longo do desenvolvimento do projeto de um compilador. O aprofundamento desses temas pode ser encontrado em obras específicas dedicadas à teoria da computação, às linguagens formais e aos autômatos [@sipser; @vieira; @gersting; @lewis].
 
-## Cadeias e Linguagens
+## Cadeias e linguagens
 
 Cadeias de caracteres são estruturas fundamentais da Ciência da Computação. Textos, identificadores, números representados como sequências de dígitos, programas e arquivos podem ser vistos como sequências finitas de símbolos. Para entender essas estruturas, é necessário estabelecer inicialmente um conjunto de símbolos que podem ser utilizados na construção das cadeias.
 
@@ -478,7 +478,7 @@ $$
 Consequentemente,
 
 $$
-\Sigma^+=\Sigma^*-\{\varepsilon\}.
+\Sigma^+=\Sigma^*\setminus\{\varepsilon\}.
 $$
 
 Essa distinção será importante porque algumas definições permitem a cadeia vazia, enquanto outras consideram somente cadeias não vazias.
@@ -609,7 +609,7 @@ e possui infinitas cadeias.
 Uma linguagem também pode ser vazia. A **linguagem vazia**, representada por
 
 $$
-\varnothing,
+\emptyset,
 $$
 
 é a linguagem que não contém nenhuma cadeia.
@@ -617,7 +617,7 @@ $$
 É importante distinguir a linguagem vazia da linguagem que contém apenas a cadeia vazia:
 
 $$
-\varnothing
+\emptyset
 \neq
 \{\varepsilon\}.
 $$
@@ -645,7 +645,7 @@ $$
 A **diferença** entre duas linguagens é dada por
 
 $$
-L_1-L_2=
+L_1\setminus L_2=
 \{w\mid w\in L_1\text{ e }w\notin L_2\}.
 $$
 
@@ -654,7 +654,7 @@ O **complemento** de uma linguagem $L$ em relação a $\Sigma^*$ é
 $$
 \overline{L}
 =
-\Sigma^*-L.
+\Sigma^*\setminus L.
 $$
 
 O complemento depende do alfabeto considerado. Por isso, ao escrever $\overline{L}$, é necessário saber qual é o universo de cadeias em relação ao qual o complemento está sendo definido.
@@ -722,11 +722,11 @@ $$
 Por outro lado,
 
 $$
-L\varnothing
+L\emptyset
 =
-\varnothing L
+\emptyset L
 =
-\varnothing.
+\emptyset.
 $$
 
 ### Potência de uma linguagem
@@ -783,7 +783,7 @@ $$
 
 Isso mostra que $\Sigma^*$ pode ser interpretado como o conjunto de todas as concatenações finitas de símbolos do alfabeto.
 
-### Fechamento de Kleene
+### Fecho de Kleene
 
 A operação
 
@@ -792,7 +792,7 @@ L^*=
 \bigcup_{n\geq0}L^n
 $$
 
-é denominada **fechamento de Kleene**, ou **estrela de Kleene**, de uma linguagem $L$.
+é denominada **fecho de Kleene**, também chamado de **fechamento** ou **estrela de Kleene**, de uma linguagem $L$.
 
 De maneira semelhante, define-se o **fechamento positivo** por
 
@@ -823,7 +823,7 @@ $$
 
 que corresponde exatamente ao conjunto de todas as cadeias finitas construídas a partir dos símbolos de $\Sigma$.
 
-O fechamento de Kleene é uma operação fundamental para descrever conjuntos potencialmente infinitos de cadeias de maneira compacta.
+O fecho de Kleene é uma operação fundamental para descrever conjuntos potencialmente infinitos de cadeias de maneira compacta.
 
 ### Representação de linguagens
 
@@ -884,13 +884,13 @@ $$
 
 Essa definição é importante porque diferentes descrições podem representar exatamente a mesma linguagem. Uma determinada linguagem pode, por exemplo, ser descrita por uma lista de cadeias, uma propriedade, uma expressão regular, um autômato ou uma gramática. Embora as representações sejam diferentes, elas podem definir o mesmo conjunto de cadeias.
 
-## Autômatos Finitos
+## Autômatos finitos
 
 Os **autômatos finitos** são modelos matemáticos utilizados para representar e estudar sistemas cujo comportamento pode ser descrito por um número finito de situações ou **estados**. Esses modelos constituem uma das estruturas fundamentais da Teoria de Linguagens Formais e possuem diversas aplicações na Computação, particularmente na construção de **analisadores léxicos** de compiladores.
 
-Um autômato finito pode ser entendido como uma máquina abstrata que lê uma palavra, símbolo por símbolo, e, de acordo com o símbolo lido e com o seu estado atual, muda para outro estado. Ao final da leitura da palavra, o autômato determina se ela deve ser **aceita** ou **rejeitada**.
+Um autômato finito pode ser entendido como uma máquina abstrata que lê uma cadeia, símbolo por símbolo, e, de acordo com o símbolo lido e com o seu estado atual, muda para outro estado. Ao final da leitura da cadeia, o autômato determina se ela deve ser **aceita** ou **rejeitada**.
 
-A máquina é denominada *finita* porque possui uma quantidade finita de estados. Cada estado pode representar uma determinada situação da computação. As mudanças entre os estados são realizadas por meio de **transições**, que são determinadas pelos símbolos da palavra que está sendo processada.
+A máquina é denominada *finita* porque possui uma quantidade finita de estados. Cada estado pode representar uma determinada situação da computação. As mudanças entre os estados são realizadas por meio de **transições**, que são determinadas pelos símbolos da cadeia que está sendo processada.
 
 Uma representação gráfica de um autômato finito é apresentada na @fig-afd1. Nessa representação, os **estados** são representados por círculos e as **transições** por setas orientadas entre os estados. O rótulo associado a uma seta indica o símbolo que deve ser lido para que aquela transição seja realizada.
 
@@ -898,7 +898,7 @@ O estado inicial é indicado por uma seta que não possui estado de origem. Os e
 
 ![Autômato de Estados Finitos Determinístico.](/chapters/images/afd1.png){#fig-afd1 fig-align="center" width="30%"}
 
-O autômato da @fig-afd1 possui dois estados, $q_0$ e $q_1$, sendo $q_0$ o estado inicial e $q_1$ um estado final. As setas indicam como o autômato deve mudar de estado à medida que os símbolos da palavra são lidos.
+O autômato da @fig-afd1 possui dois estados, $q_0$ e $q_1$, sendo $q_0$ o estado inicial e $q_1$ um estado final. As setas indicam como o autômato deve mudar de estado à medida que os símbolos da cadeia são lidos.
 
 Por exemplo, quando o autômato está no estado $q_0$ e lê o símbolo $0$, permanece em $q_0$. Quando está em $q_0$ e lê o símbolo $1$, realiza uma transição para $q_1$. A partir de $q_1$, as transições dependem dos símbolos definidos no autômato.
 
@@ -915,7 +915,7 @@ $$
 em que:
 
 -   $q$ representa o **estado atual** do autômato;
--   $w$ representa a parte da palavra que ainda não foi processada.
+-   $w$ representa a parte da cadeia que ainda não foi processada.
 
 Por exemplo,
 
@@ -923,7 +923,7 @@ $$
 [q_0,001]
 $$
 
-indica que o autômato está no estado $q_0$ e que ainda precisa processar a palavra $001$.
+indica que o autômato está no estado $q_0$ e que ainda precisa processar a cadeia $001$.
 
 À medida que os símbolos são lidos, a configuração é modificada. Para representar essa transformação, utiliza-se a relação
 
@@ -939,13 +939,13 @@ $$
 [q_0,aw]\vdash[q_1,w].
 $$
 
-A expressão indica que o autômato estava no estado $q_0$, tinha como próximo símbolo a ser lido o símbolo $a$ e, após processá-lo, passou para o estado $q_1$. A parte $w$ permanece como a porção da palavra que ainda não foi processada.
+A expressão indica que o autômato estava no estado $q_0$, tinha como próximo símbolo a ser lido o símbolo $a$ e, após processá-lo, passou para o estado $q_1$. A parte $w$ permanece como a porção da cadeia que ainda não foi processada.
 
-Portanto, cada passo da computação consome exatamente um símbolo da palavra e produz uma nova configuração.
+Portanto, cada passo da computação consome exatamente um símbolo da cadeia e produz uma nova configuração.
 
-#### Computação de uma palavra
+#### Computação de uma cadeia
 
-Considere novamente o autômato apresentado na @fig-afd1 e a palavra
+Considere novamente o autômato apresentado na @fig-afd1 e a cadeia
 
 $$
 w=001.
@@ -963,13 +963,13 @@ $$
 [q_1,\varepsilon].
 $$
 
-No primeiro passo, o autômato está em $q_0$ e lê o primeiro símbolo, que é $0$. De acordo com a transição correspondente, permanece em $q_0$. A palavra restante passa a ser $01$.
+No primeiro passo, o autômato está em $q_0$ e lê o primeiro símbolo, que é $0$. De acordo com a transição correspondente, permanece em $q_0$. A cadeia restante passa a ser $01$.
 
-No segundo passo, o autômato lê novamente o símbolo $0$ e permanece em $q_0$. A palavra restante passa a ser $1$.
+No segundo passo, o autômato lê novamente o símbolo $0$ e permanece em $q_0$. A cadeia restante passa a ser $1$.
 
-Finalmente, o autômato lê o símbolo $1$ e realiza a transição para o estado $q_1$. Nesse momento, todos os símbolos da palavra foram processados.
+Finalmente, o autômato lê o símbolo $1$ e realiza a transição para o estado $q_1$. Nesse momento, todos os símbolos da cadeia foram processados.
 
-Os símbolos $\lambda$ ou $\varepsilon$ são utilizados para representar a **palavra vazia**. Neste livro, será utilizada preferencialmente a notação $\varepsilon$, embora $\lambda$ também seja encontrada na literatura.
+Os símbolos $\lambda$ ou $\varepsilon$ são utilizados para representar a **cadeia vazia**. Neste livro, será utilizada preferencialmente a notação $\varepsilon$, embora $\lambda$ também seja encontrada na literatura.
 
 Assim,
 
@@ -991,15 +991,15 @@ $$
 
 indica que o autômato está no estado $q_1$ e não existem mais símbolos para serem processados.
 
-#### Aceitação de uma palavra
+#### Aceitação de uma cadeia
 
-Uma palavra é **aceita** por um autômato finito quando a computação começa no estado inicial, todos os símbolos da palavra são processados e o autômato termina em um estado final.
+Uma cadeia é **aceita** por um autômato finito quando a computação começa no estado inicial, todos os símbolos da cadeia são processados e o autômato termina em um estado final.
 
-No exemplo anterior, como $q_0$ é o estado inicial e $q_1$ é um estado final, a palavra $001$ é aceita pelo autômato.
+No exemplo anterior, como $q_0$ é o estado inicial e $q_1$ é um estado final, a cadeia $001$ é aceita pelo autômato.
 
-Por outro lado, se após o processamento do último símbolo o autômato terminar em um estado que não seja final, a palavra será rejeitada.
+Por outro lado, se após o processamento do último símbolo o autômato terminar em um estado que não seja final, a cadeia será rejeitada.
 
-É importante observar que o fato de o autômato passar por um estado final durante a computação não é suficiente para aceitar uma palavra. O autômato deve **terminar a leitura de toda a palavra em um estado final**.
+É importante observar que o fato de o autômato passar por um estado final durante a computação não é suficiente para aceitar uma cadeia. O autômato deve **terminar a leitura de toda a cadeia em um estado final**.
 
 #### Computação completa
 
@@ -1019,7 +1019,7 @@ $$
 [q,w]\vdash^*[q,w].
 $$
 
-No caso de uma palavra ser processada completamente, temos uma computação da forma
+No caso de uma cadeia ser processada completamente, temos uma computação da forma
 
 $$
 [q_0,w]\vdash^*[f,\varepsilon],
@@ -1029,7 +1029,7 @@ em que $q_0$ é o estado inicial e $f$ é um estado final.
 
 #### Linguagem reconhecida por um autômato
 
-Um autômato finito não reconhece apenas uma palavra. Ao ser utilizado sobre todas as palavras possíveis do alfabeto $\Sigma$, ele determina um conjunto de palavras que são aceitas. Esse conjunto é denominado **linguagem reconhecida** ou **linguagem aceita** pelo autômato.
+Um autômato finito não reconhece apenas uma cadeia. Ao ser utilizado sobre todas as cadeias possíveis do alfabeto $\Sigma$, ele determina um conjunto de cadeias que são aceitas. Esse conjunto é denominado **linguagem reconhecida** ou **linguagem aceita** pelo autômato.
 
 Seja $M$ um autômato finito definido sobre o alfabeto $\Sigma$. A linguagem reconhecida por $M$ é denotada por $L(M)$ e pode ser definida formalmente por
 
@@ -1045,11 +1045,11 @@ $$
 Nessa definição:
 
 -   $L(M)$ é a linguagem reconhecida pelo autômato $M$;
--   $w$ é uma palavra pertencente ao alfabeto $\Sigma^*$;
+-   $w$ é uma cadeia pertencente ao alfabeto $\Sigma^*$;
 -   $q_0$ é o estado inicial do autômato;
 -   $F$ é o conjunto de estados finais;
 -   $f$ é um estado final, isto é, $f\in F$;
--   $\varepsilon$ representa a palavra vazia;
+-   $\varepsilon$ representa a cadeia vazia;
 -   $\vdash^*$ representa zero ou mais passos da computação.
 
 A expressão
@@ -1058,15 +1058,15 @@ $$
 [q_0,w]\vdash^*[f,\varepsilon]
 $$
 
-significa, portanto, que o autômato começa no estado inicial $q_0$, processa completamente a palavra $w$ e termina em algum estado final $f$.
+significa, portanto, que o autômato começa no estado inicial $q_0$, processa completamente a cadeia $w$ e termina em algum estado final $f$.
 
-### Autômatos Finitos Determinísticos
+### Autômatos finitos determinísticos
 
-Os **Autômatos Finitos Determinísticos (AFDs)** constituem um dos modelos mais simples de máquinas abstratas utilizadas para reconhecer linguagens formais. Um AFD processa uma palavra símbolo por símbolo, mantendo, a cada instante, um único estado corrente. Para cada combinação de estado e símbolo de entrada existe **exatamente uma transição possível**.
+Os **Autômatos Finitos Determinísticos (AFDs)** constituem um dos modelos mais simples de máquinas abstratas utilizadas para reconhecer linguagens formais. Um AFD processa uma cadeia símbolo por símbolo, mantendo, a cada instante, um único estado corrente. Para cada combinação de estado e símbolo de entrada existe **exatamente uma transição possível**.
 
-A palavra *determinístico* está relacionada justamente a essa característica. Dado o estado atual do autômato e o próximo símbolo da palavra, o próximo estado é determinado de maneira única. Portanto, não existe escolha entre diferentes caminhos possíveis durante a computação.
+A cadeia *determinístico* está relacionada justamente a essa característica. Dado o estado atual do autômato e o próximo símbolo da cadeia, o próximo estado é determinado de maneira única. Portanto, não existe escolha entre diferentes caminhos possíveis durante a computação.
 
-Essa propriedade torna os AFDs particularmente adequados para implementação em programas de computador. O processamento de uma palavra pode ser realizado simplesmente consultando uma tabela que associa cada par formado por um estado e um símbolo de entrada ao próximo estado.
+Essa propriedade torna os AFDs particularmente adequados para implementação em programas de computador. O processamento de uma cadeia pode ser realizado simplesmente consultando uma tabela que associa cada par formado por um estado e um símbolo de entrada ao próximo estado.
 
 #### Definição formal
 
@@ -1096,7 +1096,7 @@ $$
 Q=\{q_0,q_1,q_2\}.
 $$
 
-O conjunto $\Sigma$ corresponde ao alfabeto utilizado como entrada. Se o autômato reconhece palavras constituídas pelos símbolos $0$ e $1$, podemos ter
+O conjunto $\Sigma$ corresponde ao alfabeto utilizado como entrada. Se o autômato reconhece cadeias constituídas pelos símbolos $0$ e $1$, podemos ter
 
 $$
 \Sigma=\{0,1\}.
@@ -1116,7 +1116,7 @@ $$
 
 Essa é justamente a característica que diferencia o AFD de modelos não determinísticos: **cada par (estado, símbolo) possui uma única transição definida**.
 
-O estado $q_0$ representa o estado em que a computação começa. Finalmente, o conjunto $F$ contém os estados que representam uma computação de aceitação. Uma palavra será aceita quando, depois de todos os seus símbolos serem processados, o autômato estiver em algum estado pertencente a $F$.
+O estado $q_0$ representa o estado em que a computação começa. Finalmente, o conjunto $F$ contém os estados que representam uma computação de aceitação. Uma cadeia será aceita quando, depois de todos os seus símbolos serem processados, o autômato estiver em algum estado pertencente a $F$.
 
 #### Exemplo de um AFD
 
@@ -1208,7 +1208,7 @@ $$
 
 #### Função de transição estendida
 
-A função $\delta$ permite determinar apenas o próximo estado do autômato após a leitura de **um único símbolo**. Entretanto, durante a computação de uma palavra, precisamos determinar o estado alcançado após a leitura de toda a palavra.
+A função $\delta$ permite determinar apenas o próximo estado do autômato após a leitura de **um único símbolo**. Entretanto, durante a computação de uma cadeia, precisamos determinar o estado alcançado após a leitura de toda a cadeia.
 
 Para isso, definimos a **função de transição estendida**, normalmente representada por $\hat{\delta}$.
 
@@ -1220,15 +1220,15 @@ Seja um AFD $M = (Q,\Sigma,\delta,q_0,F)$. A função de transição estendida p
 -   $\hat{\delta}(q,ay) = \hat{\delta}(\delta(q,a),y)$, para todo $q \in Q$, $a \in \Sigma$ e $y \in \Sigma^*$
 :::
 
-A primeira regra estabelece o caso base da definição. Se a palavra a ser processada é vazia, o autômato permanece no estado em que se encontra:
+A primeira regra estabelece o caso base da definição. Se a cadeia a ser processada é vazia, o autômato permanece no estado em que se encontra:
 
 $$
 \hat{\delta}(q,\varepsilon)=q.
 $$
 
-A segunda regra determina como processar uma palavra não vazia. Se a palavra é formada por um primeiro símbolo $a$ seguido da palavra $y$, primeiro aplicamos $\delta$ para processar $a$ e obter o novo estado. Em seguida, aplicamos recursivamente $\hat{\delta}$ para processar os símbolos restantes.
+A segunda regra determina como processar uma cadeia não vazia. Se a cadeia é formada por um primeiro símbolo $a$ seguido da cadeia $y$, primeiro aplicamos $\delta$ para processar $a$ e obter o novo estado. Em seguida, aplicamos recursivamente $\hat{\delta}$ para processar os símbolos restantes.
 
-Em outras palavras, enquanto $\delta$ processa **um símbolo**, $\hat{\delta}$ permite processar **uma palavra inteira**.
+Em outras palavras, enquanto $\delta$ processa **um símbolo**, $\hat{\delta}$ permite processar **uma cadeia inteira**.
 
 Essa distinção pode ser resumida por:
 
@@ -1246,7 +1246,7 @@ Observe que o domínio da primeira função utiliza $\Sigma$, enquanto o domíni
 
 #### Exemplo de computação utilizando $\hat{\delta}$
 
-Considere novamente o autômato $A_1$ e a palavra
+Considere novamente o autômato $A_1$ e a cadeia
 
 $$
 w=001.
@@ -1273,7 +1273,7 @@ $$
 \boxed{\hat{\delta}(q_0,001)=q_1}.
 $$
 
-Como $q_1\in F$, concluímos que a palavra $001$ é aceita pelo autômato $A_1$.
+Como $q_1\in F$, concluímos que a cadeia $001$ é aceita pelo autômato $A_1$.
 
 Esse resultado também pode ser expresso utilizando a relação entre configurações instantâneas:
 
@@ -1299,7 +1299,7 @@ $$
 M=(Q,\Sigma,\delta,q_0,F).
 $$
 
-A palavra $w\in\Sigma^*$ é aceita por $M$ se, e somente se,
+A cadeia $w\in\Sigma^*$ é aceita por $M$ se, e somente se,
 
 $$
 \hat{\delta}(q_0,w)\in F.
@@ -1335,7 +1335,7 @@ $$
 001\in L(A_1).
 $$
 
-Por outro lado, para a palavra $000$ temos
+Por outro lado, para a cadeia $000$ temos
 
 $$
 \hat{\delta}(q_0,000)=q_0.
@@ -1355,7 +1355,7 @@ $$
 
 #### Implementação da computação
 
-A definição matemática de um AFD possui uma correspondência direta com sua implementação computacional. Para simular o autômato, basta manter uma variável contendo o **estado atual** e, para cada símbolo da palavra de entrada, consultar a função de transição.
+A definição matemática de um AFD possui uma correspondência direta com sua implementação computacional. Para simular o autômato, basta manter uma variável contendo o **estado atual** e, para cada símbolo da cadeia de entrada, consultar a função de transição.
 
 A tabela apresentada na @tbl-transicao pode ser implementada diretamente como uma matriz. As linhas representam os estados e as colunas representam os símbolos do alfabeto.
 
@@ -1414,7 +1414,7 @@ int main()
 }
 ```
 
-Para a palavra $w=001$, o algoritmo executa três iterações:
+Para a cadeia $w=001$, o algoritmo executa três iterações:
 
 | Passo | Estado atual | Símbolo | Próximo estado |
 |:-----:|:------------:|:-------:|:--------------:|
@@ -1428,11 +1428,11 @@ $$
 q_1\in F,
 $$
 
-a palavra é aceita.
+a cadeia é aceita.
 
-Essa implementação evidencia uma das principais vantagens dos AFDs: **o reconhecimento de uma palavra pode ser realizado de maneira extremamente simples, processando cada símbolo uma única vez**.
+Essa implementação evidencia uma das principais vantagens dos AFDs: **o reconhecimento de uma cadeia pode ser realizado de maneira extremamente simples, processando cada símbolo uma única vez**.
 
-Se a palavra possui comprimento $n$, o algoritmo realiza exatamente $n$ consultas à função de transição. Assim, considerando que a consulta à tabela de transição seja realizada em tempo constante, o reconhecimento de uma palavra possui complexidade temporal
+Se a cadeia possui comprimento $n$, o algoritmo realiza exatamente $n$ consultas à função de transição. Assim, considerando que a consulta à tabela de transição seja realizada em tempo constante, o reconhecimento de uma cadeia possui complexidade temporal
 
 $$
 O(n),
@@ -1462,15 +1462,15 @@ $$
 
 também é regular.
 
-##### Ideia da demonstração
+**Ideia da demonstração**
 
-Como $A_1$ e $A_2$ são regulares, existem autômatos finitos determinísticos que reconhecem essas linguagens. A ideia é construir um novo autômato que simule os dois autômatos simultaneamente, processando a mesma palavra.
+Como $A_1$ e $A_2$ são regulares, existem autômatos finitos determinísticos que reconhecem essas linguagens. A ideia é construir um novo autômato que simule os dois autômatos simultaneamente, processando a mesma cadeia.
 
-A cada símbolo lido, o novo autômato atualiza o estado correspondente de cada um dos autômatos originais. Assim, ele mantém a informação sobre o estado em que cada máquina estaria após processar o prefixo da palavra que já foi lido.
+A cada símbolo lido, o novo autômato atualiza o estado correspondente de cada um dos autômatos originais. Assim, ele mantém a informação sobre o estado em que cada máquina estaria após processar o prefixo da cadeia que já foi lido.
 
-Para reconhecer a união, basta definir que o novo autômato aceita uma palavra quando **pelo menos um dos autômatos originais aceita essa palavra**.
+Para reconhecer a união, basta definir que o novo autômato aceita uma cadeia quando **pelo menos um dos autômatos originais aceita essa cadeia**.
 
-##### Prova por construção
+**Prova por construção**
 
 Sejam
 
@@ -1496,7 +1496,7 @@ tal que $L(M) = A_1 \cup A_2$.
 
 A construção é definida da seguinte forma.
 
-##### Conjunto de estados
+**Conjunto de estados**
 
 O conjunto de estados de $M$ é o produto cartesiano dos conjuntos de estados dos autômatos originais:
 
@@ -1506,17 +1506,17 @@ $$
 
 Portanto, cada estado de $M$ é um par $(r_1, r_2)$, em que $r_1 \in Q_1$ e $r_2 \in Q_2$.
 
-A primeira componente representa o estado atual de $M_1$, enquanto a segunda representa o estado atual de $M_2$. Dessa maneira, cada estado do novo autômato registra simultaneamente as configurações dos dois autômatos durante o processamento da palavra.
+A primeira componente representa o estado atual de $M_1$, enquanto a segunda representa o estado atual de $M_2$. Dessa maneira, cada estado do novo autômato registra simultaneamente as configurações dos dois autômatos durante o processamento da cadeia.
 
 Se $M_1$ possui $m$ estados e $M_2$ possui $n$ estados, então $M$ possui $mn$ estados, embora nem todos precisem ser alcançáveis a partir do estado inicial.
 
-##### Alfabeto de entrada
+**Alfabeto de entrada**
 
 O alfabeto de entrada de $M$ é o mesmo dos autômatos originais, isto é, $\Sigma$.
 
 Essa hipótese simplifica a construção. Caso os autômatos tenham alfabetos diferentes, podemos considerar o alfabeto comum $\Sigma = \Sigma_1 \cup \Sigma_2$ e completar as funções de transição para os símbolos ausentes, utilizando estados não finais de erro, quando necessário.
 
-##### Função de transição
+**Função de transição**
 
 A função de transição de $M$ é definida por
 
@@ -1530,7 +1530,7 @@ para todo $(r_1,r_2) \in Q$ e todo $a \in \Sigma$.
 
 Isso significa que, ao ler um símbolo $a$, o novo autômato executa simultaneamente as transições que seriam realizadas por $M_1$ e $M_2$. A primeira componente do par é atualizada de acordo com $\delta_1$, e a segunda, de acordo com $\delta_2$.
 
-##### Estado inicial
+**Estado inicial**
 
 O estado inicial de $M$ é o par formado pelos estados iniciais dos autômatos originais:
 
@@ -1540,7 +1540,7 @@ $$
 
 Assim, antes da leitura de qualquer símbolo, cada componente do novo estado corresponde ao estado inicial de seu respectivo autômato.
 
-##### Conjunto de estados finais
+**Conjunto de estados finais**
 
 Para reconhecer a união, definimos o conjunto de estados finais como
 
@@ -1550,7 +1550,7 @@ F =
 \mid r_1 \in F_1 \text{ ou } r_2 \in F_2\}.
 $$
 
-A palavra *ou* nessa definição representa a disjunção lógica inclusiva: basta que pelo menos uma das componentes do par seja um estado final do respectivo autômato original.
+A cadeia *ou* nessa definição representa a disjunção lógica inclusiva: basta que pelo menos uma das componentes do par seja um estado final do respectivo autômato original.
 
 Equivalentemente, podemos escrever
 
@@ -1560,9 +1560,9 @@ $$
 
 Portanto, um estado do autômato produto é final quando a primeira componente pertence a $F_1$, quando a segunda componente pertence a $F_2$, ou quando ambas pertencem aos respectivos conjuntos de estados finais.
 
-##### Verificação da construção
+**Verificação da construção**
 
-Considere uma palavra $w \in \Sigma^*$. Como a função de transição de $M$ atualiza simultaneamente as duas componentes, após a leitura de $w$, o estado alcançado é
+Considere uma cadeia $w \in \Sigma^*$. Como a função de transição de $M$ atualiza simultaneamente as duas componentes, após a leitura de $w$, o estado alcançado é
 
 $$
 \hat{\delta}(q_0,w)
@@ -1570,7 +1570,7 @@ $$
 \bigl(\hat{\delta_1}(q_1,w),\hat{\delta_2}(q_2,w)\bigr),
 $$
 
-em que $\hat{\delta}$, $\hat{\delta_1}$ e $\hat{\delta_2}$ são as extensões das respectivas funções de transição para palavras.
+em que $\hat{\delta}$, $\hat{\delta_1}$ e $\hat{\delta_2}$ são as extensões das respectivas funções de transição para cadeias.
 
 Pela definição de $F$, o autômato $M$ aceita $w$ se, e somente se, pelo menos uma das componentes do par ordenado do estado alcançado é final. Logo,
 
@@ -1594,7 +1594,7 @@ $$
 \boxed{L(M) = A_1 \cup A_2}
 $$
 
-##### Observação: união e interseção
+**Observação: união e interseção**
 
 É importante distinguir a condição de aceitação usada na união daquela utilizada na interseção.
 
@@ -1616,38 +1616,38 @@ Portanto, a mesma construção de estados e de transições pode ser utilizada p
 
 Para compreender a construção apresentada na prova do fechamento sob a união, considere duas linguagens regulares sobre o alfabeto $\Sigma=\{a,b\}$:
 
-- $A_1$: conjunto das palavras que terminam com o símbolo $a$;
-- $A_2$: conjunto das palavras que terminam com o símbolo $b$.
+- $A_1$: conjunto das cadeias que terminam com o símbolo $a$;
+- $A_2$: conjunto das cadeias que terminam com o símbolo $b$.
 
 Nosso objetivo é construir um autômato finito determinístico que reconheça a linguagem $A=A_1\cup A_2$.
 
-##### Primeiro autômato: palavras que terminam em `a`
+**Primeiro autômato: cadeias que terminam em `a`**
 
-O primeiro autômato, denominado $M_1$, reconhece as palavras que terminam com o símbolo $a$. Para isso, utiliza dois estados:
+O primeiro autômato, denominado $M_1$, reconhece as cadeias que terminam com o símbolo $a$. Para isso, utiliza dois estados:
 
-- $q_0$: estado inicial e não final, que representa uma palavra vazia ou um prefixo cuja última letra é $b$;
-- $q_1$: estado final, que representa uma palavra cuja última letra é $a$.
+- $q_0$: estado inicial e não final, que representa uma cadeia vazia ou um prefixo cuja última letra é $b$;
+- $q_1$: estado final, que representa uma cadeia cuja última letra é $a$.
 
-A função de transição é definida de modo que a leitura de $a$ conduza ao estado $q_1$, enquanto a leitura de $b$ conduza ao estado $q_0$. Consequentemente, após a leitura completa de uma palavra, o autômato estará em $q_1$ se, e somente se, a palavra terminar em $a$.
+A função de transição é definida de modo que a leitura de $a$ conduza ao estado $q_1$, enquanto a leitura de $b$ conduza ao estado $q_0$. Consequentemente, após a leitura completa de uma cadeia, o autômato estará em $q_1$ se, e somente se, a cadeia terminar em $a$.
 
 A @fig-afd1-a contém a representação desse autômato.
 
 ![Autômato $A_1$](/chapters/images/afd1-a.png){#fig-afd1-a width="30%"}
 
-##### Segundo autômato: palavras que terminam em `b`
+**Segundo autômato: cadeias que terminam em `b`**
 
-O segundo autômato, denominado $M_2$, reconhece as palavras que terminam com o símbolo $b$. Sua estrutura é semelhante à do primeiro autômato:
+O segundo autômato, denominado $M_2$, reconhece as cadeias que terminam com o símbolo $b$. Sua estrutura é semelhante à do primeiro autômato:
 
-- $p_0$: estado inicial e não final, que representa uma palavra vazia ou um prefixo cuja última letra é $a$;
-- $p_1$: estado final, que representa uma palavra cuja última letra é $b$.
+- $p_0$: estado inicial e não final, que representa uma cadeia vazia ou um prefixo cuja última letra é $a$;
+- $p_1$: estado final, que representa uma cadeia cuja última letra é $b$.
 
-Ao ler $a$, o autômato passa para $p_0$; ao ler $b$, passa para $p_1$. Portanto, uma palavra é aceita por $M_2$ se, e somente se, terminar em $b$.
+Ao ler $a$, o autômato passa para $p_0$; ao ler $b$, passa para $p_1$. Portanto, uma cadeia é aceita por $M_2$ se, e somente se, terminar em $b$.
 
 A @fig-afd2-b apresenta a representação gráfica desse autômato.
 
 ![Autômato $A_2$](/chapters/images/afd2-b.png){#fig-afd2-b width="30%"}
 
-##### Construção do autômato produto
+**Construção do autômato produto**
 
 Para reconhecer a união das duas linguagens, construímos um terceiro autômato $M$ que simula $M_1$ e $M_2$ simultaneamente.
 
@@ -1668,11 +1668,11 @@ Q=\{
 \}.
 $$
 
-Cada estado representa a situação dos dois autômatos originais após a leitura do mesmo prefixo da palavra.
+Cada estado representa a situação dos dois autômatos originais após a leitura do mesmo prefixo da cadeia.
 
-Por exemplo, o estado $(q_1,p_0)$ indica que $M_1$ está em seu estado final, enquanto $M_2$ está em seu estado não final. Isso significa que a palavra processada termina em $a$, sendo aceita por $M_1$.
+Por exemplo, o estado $(q_1,p_0)$ indica que $M_1$ está em seu estado final, enquanto $M_2$ está em seu estado não final. Isso significa que a cadeia processada termina em $a$, sendo aceita por $M_1$.
 
-Já o estado $(q_0,p_1)$ indica que a palavra termina em $b$, sendo aceita por $M_2$.
+Já o estado $(q_0,p_1)$ indica que a cadeia termina em $b$, sendo aceita por $M_2$.
 
 O estado inicial do autômato produto é:
 
@@ -1709,7 +1709,7 @@ A tabela a seguir apresenta todas as transições do autômato produto.
 | $(q_0,p_1)$ | $(q_1,p_0)$ | $(q_0,p_1)$ |
 | $(q_1,p_1)$ | $(q_1,p_0)$ | $(q_0,p_1)$ |
 
-##### Definição dos estados finais
+**Definição dos estados finais**
 
 Como queremos reconhecer a união $A_1\cup A_2$, um estado do autômato produto será final quando pelo menos uma de suas componentes for final.
 
@@ -1729,17 +1729,17 @@ F=\{
 \}.
 $$
 
-O estado $(q_1,p_1)$ pertence à definição formal do conjunto de estados finais, pois ambas as componentes são finais. Entretanto, esse estado é inalcançável: uma palavra sobre $\{a,b\}$ não pode terminar simultaneamente em $a$ e em $b$.
+O estado $(q_1,p_1)$ pertence à definição formal do conjunto de estados finais, pois ambas as componentes são finais. Entretanto, esse estado é inalcançável: uma cadeia sobre $\{a,b\}$ não pode terminar simultaneamente em $a$ e em $b$.
 
 A @fig-afd-uniao contém a representação gráfica do autômato produto, incluindo os quatro estados definidos pela construção cartesiana.
 
 ![Autômato união de $A_1$ e $A_2$](/chapters/images/afd-uniao.png){#fig-afd-uniao width="50%"}
 
-##### Simulação do reconhecimento
+**Simulação do reconhecimento**
 
-Para verificar o funcionamento do autômato produto, considere algumas palavras de entrada.
+Para verificar o funcionamento do autômato produto, considere algumas cadeias de entrada.
 
-| Palavra | Estado final alcançado | Resultado |
+| Cadeia | Estado final alcançado | Resultado |
 |:--|:--|:--|
 | $\varepsilon$ | $(q_0,p_0)$ | Rejeitada |
 | $a$ | $(q_1,p_0)$ | Aceita |
@@ -1749,7 +1749,7 @@ Para verificar o funcionamento do autômato produto, considere algumas palavras 
 | $aab$ | $(q_0,p_1)$ | Aceita |
 | $bba$ | $(q_1,p_0)$ | Aceita |
 
-A palavra vazia $\varepsilon$ é rejeitada porque não termina em $a$ nem em $b$. Todas as palavras não vazias são aceitas, pois necessariamente terminam em um desses dois símbolos.
+A cadeia vazia $\varepsilon$ é rejeitada porque não termina em $a$ nem em $b$. Todas as cadeias não vazias são aceitas, pois necessariamente terminam em um desses dois símbolos.
 
 Consequentemente, a linguagem reconhecida pelo autômato produto é:
 
@@ -1776,7 +1776,7 @@ $$
 \overline{A} = \Sigma^* \setminus A.
 $$
 
-Essa linguagem contém todas as palavras sobre o alfabeto $\Sigma$ que **não são reconhecidas por $M$**.
+Essa linguagem contém todas as cadeias sobre o alfabeto $\Sigma$ que **não são reconhecidas por $M$**.
 
 Para construir um autômato que reconheça $\overline{A}$, basta trocar os estados finais pelos estados não finais do autômato original. Assim, obtemos o autômato
 
@@ -1786,7 +1786,7 @@ $$
 
 Observe que o conjunto de estados, o alfabeto, a função de transição e o estado inicial permanecem inalterados. Apenas o conjunto de estados finais é substituído por seu complemento em $Q$.
 
-Como $M$ é determinístico e sua função de transição está definida para todos os pares de estado e símbolo, toda palavra de $\Sigma^*$ termina em exatamente um estado. Portanto, se $M$ aceita uma palavra, $M'$ a rejeita; se $M$ rejeita uma palavra, $M'$ a aceita.
+Como $M$ é determinístico e sua função de transição está definida para todos os pares de estado e símbolo, toda cadeia de $\Sigma^*$ termina em exatamente um estado. Portanto, se $M$ aceita uma cadeia, $M'$ a rejeita; se $M$ rejeita uma cadeia, $M'$ a aceita.
 
 Consequentemente,
 
@@ -1803,19 +1803,19 @@ Como $M'$ é um autômato finito determinístico, concluímos que $\overline{A}$
 
 A minimização de um autômato finito determinístico (AFD) consiste em construir um autômato equivalente que reconheça a mesma linguagem, mas que possua o menor número possível de estados. Esse processo é importante porque permite obter representações mais compactas dos autômatos, reduzindo a quantidade de estados e, consequentemente, os recursos necessários para sua implementação e execução.
 
-A ideia fundamental da minimização é identificar estados que, embora tenham identificadores diferentes, apresentam o mesmo comportamento em relação ao reconhecimento de palavras. Dois estados são considerados equivalentes quando não existe nenhuma palavra que permita distingui-los, isto é, quando, a partir de ambos, o processamento de qualquer palavra resulta simultaneamente em aceitação ou rejeição.
+A ideia fundamental da minimização é identificar estados que, embora tenham identificadores diferentes, apresentam o mesmo comportamento em relação ao reconhecimento de cadeias. Dois estados são considerados equivalentes quando não existe nenhuma cadeia que permita distingui-los, isto é, quando, a partir de ambos, o processamento de qualquer cadeia resulta simultaneamente em aceitação ou rejeição.
 
-**Definição: Equivalência de estados**
-
-Seja $M = (Q, \Sigma, \delta, q_0, F)$ um AFD. Dois estados $p,q \in Q$ são equivalentes, denotado por $p \equiv q$, se, e somente se, para toda palavra $w \in \Sigma^*$, vale:
+::: {#def-equivalencia-estados}
+Seja $M = (Q, \Sigma, \delta, q_0, F)$ um AFD. Dois estados $p,q \in Q$ são **equivalentes**, denotado por $p \equiv q$, se, e somente se, para toda cadeia $w \in \Sigma^*$, vale:
 
 $$
 \hat{\delta}(p,w) \in F \iff \hat{\delta}(q,w) \in F
 $$
+:::
 
-Em outras palavras, os estados $p$ e $q$ são equivalentes quando qualquer palavra processada a partir desses estados leva ambos a estados finais ou ambos a estados não finais.
+Em outras palavras, os estados $p$ e $q$ são equivalentes quando qualquer cadeia processada a partir desses estados leva ambos a estados finais ou ambos a estados não finais.
 
-Por outro lado, dois estados são distinguíveis quando existe pelo menos uma palavra que, processada a partir deles, leva um dos estados a uma situação de aceitação e o outro a uma situação de rejeição.
+Por outro lado, dois estados são distinguíveis quando existe pelo menos uma cadeia que, processada a partir deles, leva um dos estados a uma situação de aceitação e o outro a uma situação de rejeição.
 
 **Algoritmo de minimização pelo método da tabela de pares**
 
@@ -1829,7 +1829,7 @@ O procedimento pode ser dividido nas seguintes etapas:
 
 Inicialmente, todos os pares de estados são considerados não marcados. Em seguida, são marcados os pares formados por um estado final e um estado não final.
 
-Essa primeira marcação decorre diretamente da definição de equivalência: se um estado pertence ao conjunto de estados finais e o outro não pertence, eles são distinguíveis pela palavra vazia $\varepsilon$.
+Essa primeira marcação decorre diretamente da definição de equivalência: se um estado pertence ao conjunto de estados finais e o outro não pertence, eles são distinguíveis pela cadeia vazia $\varepsilon$.
 
 Formalmente, marca-se o par $\{p,q\}$ quando:
 
@@ -1850,7 +1850,7 @@ $$
 q' = \delta(q,a)
 $$
 
-Se o par $\{p',q'\}$ já estiver marcado, significa que existe uma palavra capaz de distinguir $p'$ de $q'$. Consequentemente, os estados $p$ e $q$ também são distinguíveis, pois basta acrescentar o símbolo $a$ ao início dessa palavra.
+Se o par $\{p',q'\}$ já estiver marcado, significa que existe uma cadeia capaz de distinguir $p'$ de $q'$. Consequentemente, os estados $p$ e $q$ também são distinguíveis, pois basta acrescentar o símbolo $a$ ao início dessa cadeia.
 
 Assim, o par $\{p,q\}$ também deve ser marcado.
 
@@ -1909,7 +1909,7 @@ $$
 F_{\min} = \{[p] \mid p \in F\}
 $$
 
-Como estados equivalentes possuem o mesmo comportamento para qualquer palavra, a definição da função de transição independe do representante escolhido para a classe.
+Como estados equivalentes possuem o mesmo comportamento para qualquer cadeia, a definição da função de transição independe do representante escolhido para a classe.
 
 **Exemplo de implementação em linguagem C**
 
@@ -2048,7 +2048,7 @@ O AFD minimizado possui, portanto, três estados, correspondentes às três clas
 
 É importante destacar que o programa apresentado realiza a identificação dos estados equivalentes, mas não implementa a construção da matriz de transições do autômato minimizado. Essa construção pode ser realizada posteriormente, utilizando as classes de equivalência como novos estados.
 
-**código completo**
+**Código completo**
 
 ```{.c}
 #include <stdio.h>
@@ -2165,9 +2165,9 @@ int main(void)
 ```
 
 
-### Autômatos Finitos Não-Determinísticos
+### Autômatos finitos não determinísticos
 
-Um outro formalismo utilizado na representação de linguagens regulares é o **Autômato Finito Não-Determinístico (AFN)**. Embora o AFN não aumente o poder de especificação dos Autômatos Finitos Determinísticos (AFDs), ele pode tornar mais simples e natural a definição de algumas máquinas [@rabin].
+Um outro formalismo utilizado na representação de linguagens regulares é o **Autômato Finito Não Determinístico (AFN)**. Embora o AFN não aumente o poder de especificação dos Autômatos Finitos Determinísticos (AFDs), ele pode tornar mais simples e natural a definição de algumas máquinas [@rabin].
 
 O **não determinismo** manifesta-se pela possibilidade de, a partir de um mesmo estado e para um mesmo símbolo da entrada, existirem **mais de uma transição possível**. Além disso, um AFN pode realizar **transições $\varepsilon$**, que permitem a mudança de estado sem consumir nenhum símbolo da cadeia de entrada.
 
@@ -2187,7 +2187,7 @@ Um AFN é uma 5-upla $(Q,\Sigma,\delta,q_0,F)$, onde:
 -   $F \subseteq Q$ é o conjunto de estados finais.
 :::
 
-![Autômato Finito Não-Determinístico](/chapters/images/afn1.png){#fig-afn1 fig-align="center" width="40%"}
+![Autômato Finito Não Determinístico](/chapters/images/afn1.png){#fig-afn1 fig-align="center" width="40%"}
 
 #### Computação em um AFN
 
@@ -2203,9 +2203,9 @@ Considere o AFN apresentado anteriormente, cuja tabela de transição é:
 
 | Estado | $a$ | $b$ | $\varepsilon$ |
 |:------:|:----------------:|:----------:|:-------------:|
-| $q_0$ | $\varnothing$ | $\{q_1\}$ | $\{q_2\}$ |
-| $q_1$ | $\{q_1,q_2\}$ | $\{q_2\}$ | $\varnothing$ |
-| $q_2$ | $\{q_0\}$ | $\varnothing$ | $\varnothing$ |
+| $q_0$ | $\emptyset$ | $\{q_1\}$ | $\{q_2\}$ |
+| $q_1$ | $\{q_1,q_2\}$ | $\{q_2\}$ | $\emptyset$ |
+| $q_2$ | $\{q_0\}$ | $\emptyset$ | $\emptyset$ |
 
 O estado $q_0$ é o estado inicial e também é um estado final.
 
@@ -2257,7 +2257,7 @@ $$
 e
 
 $$
-\delta(q_2,b)=\varnothing.
+\delta(q_2,b)=\emptyset.
 $$
 
 Logo, após consumir o primeiro símbolo $b$, o conjunto de estados
@@ -2353,13 +2353,13 @@ transições que realmente existem. Por exemplo, não há no autômato uma
 transição de $q_0$ com o símbolo $a$. Por isso, na tabela aparece:
 
 $$
-\delta(q_0,a)=\varnothing.
+\delta(q_0,a)=\emptyset.
 $$
 
 De maneira semelhante,
 
 $$
-\delta(q_2,b)=\varnothing.
+\delta(q_2,b)=\emptyset.
 $$
 
 Isso significa que não existe uma transição possível para aquele par
@@ -2384,13 +2384,13 @@ $(q,x)$ possui um resultado. Quando não existe uma transição, o resultado
 é simplesmente o conjunto vazio:
 
 $$
-\delta(q,x)=\varnothing.
+\delta(q,x)=\emptyset.
 $$
 
 Por exemplo,
 
 $$
-\delta(q_0,a)=\varnothing
+\delta(q_0,a)=\emptyset
 $$
 
 não significa que a função deixou de estar definida. Significa que, a
@@ -2401,13 +2401,13 @@ Assim, é possível adotar duas formas de interpretação:
 - **representação gráfica:** apenas as transições existentes são
   representadas, podendo-se dizer que a relação de transição é parcial;
 - **definição formal:** a função $\delta$ é total e retorna
-  $\varnothing$ para os pares para os quais não existe uma transição.
+  $\emptyset$ para os pares para os quais não existe uma transição.
 
 Essa segunda definição é particularmente conveniente porque permite tratar
 uniformemente todos os pares estado/símbolo e será utilizada na construção
 de algoritmos para AFNs e na conversão de AFNs em AFDs.
 
-### Expressões Regulares
+### Expressões regulares
 
 Um outro formalismo que pode ser utilizado para definição de linguagens são as Expressões Regulares (ER). Assim como as expressões aritméticas tem operadores (soma, multiplicação, divisão, ...) que são utilizados para expressar valores numéricos, as **expressões regulares** usam os operadores de concatenação, união (representado pelo símbolo +) e fecho de Kleene (representado pelo símbolo \*) para definir linguagens regulares.
 
@@ -2453,7 +2453,7 @@ As construções a seguir correspondem ao **método de Thompson**, que traduz si
 
 #### Operação de união
 
-A operação de união entre duas linguagens $L(A)$ e $L(B)$ produz uma linguagem que contém todas as palavras reconhecidas por pelo menos um dos dois autômatos. Sua definição é:
+A operação de união entre duas linguagens $L(A)$ e $L(B)$ produz uma linguagem que contém todas as cadeias reconhecidas por pelo menos um dos dois autômatos. Sua definição é:
 
 $$
 L(A)\cup L(B)=\{w\mid w\in L(A)\text{ ou }w\in L(B)\}
@@ -2463,7 +2463,7 @@ Para construir um AFN que reconheça essa linguagem, são criados um novo estado
 
 Em seguida, todos os estados finais originais de $A$ e $B$ deixam de ser finais e recebem transições $\varepsilon$ para o novo estado final $q_f$. Assim, quando o processamento de qualquer um dos autômatos alcança um de seus estados finais originais, ele pode realizar uma transição vazia para o novo estado final.
 
-O novo estado final passa a ser o único estado final do autômato resultante. Portanto, uma palavra será aceita se puder ser reconhecida integralmente pelo autômato $A$ ou pelo autômato $B$.
+O novo estado final passa a ser o único estado final do autômato resultante. Portanto, uma cadeia será aceita se puder ser reconhecida integralmente pelo autômato $A$ ou pelo autômato $B$.
 
 A demonstração da construção de AFNs para união está ilustrado na @fig-uniao-vieira.
 
@@ -2471,7 +2471,7 @@ A demonstração da construção de AFNs para união está ilustrado na @fig-uni
 
 #### Operação de concatenação
 
-A concatenação de duas linguagens $L(A)$ e $L(B)$ corresponde ao conjunto de palavras que podem ser formadas pela justaposição de uma palavra de $L(A)$ com uma palavra de $L(B)$. Formalmente:
+A concatenação de duas linguagens $L(A)$ e $L(B)$ corresponde ao conjunto de cadeias que podem ser formadas pela justaposição de uma cadeia de $L(A)$ com uma cadeia de $L(B)$. Formalmente:
 
 $$
 L(A)L(B)=\{xy\mid x\in L(A)\text{ e }y\in L(B)\}
@@ -2479,11 +2479,11 @@ $$
 
 Para construir o AFN correspondente, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado ao estado inicial de $A$ por uma transição $\varepsilon$. Essa transição permite iniciar o processamento de $A$ sem consumir nenhum símbolo da entrada.
 
-Todos os estados finais originais de $A$ deixam de ser finais e são conectados, por transições $\varepsilon$, ao estado inicial de $B$. Essas transições permitem que, após reconhecer uma palavra pertencente a $L(A)$, o processamento continue em $B$, sem consumir símbolos adicionais.
+Todos os estados finais originais de $A$ deixam de ser finais e são conectados, por transições $\varepsilon$, ao estado inicial de $B$. Essas transições permitem que, após reconhecer uma cadeia pertencente a $L(A)$, o processamento continue em $B$, sem consumir símbolos adicionais.
 
 Por fim, todos os estados finais originais de $B$ deixam de ser finais e são conectados ao novo estado final $q_f$ por transições $\varepsilon$. O novo estado final passa a ser o único estado final do autômato resultante.
 
-Dessa maneira, uma palavra será aceita somente se puder ser dividida em duas partes: a primeira reconhecida por $A$ e a segunda reconhecida por $B$, respeitando a ordem da concatenação.
+Dessa maneira, uma cadeia será aceita somente se puder ser dividida em duas partes: a primeira reconhecida por $A$ e a segunda reconhecida por $B$, respeitando a ordem da concatenação.
 
 A demonstração da construção de AFNs para concatenação está ilustrado na @fig-concatena-vieira.
 
@@ -2491,21 +2491,21 @@ A demonstração da construção de AFNs para concatenação está ilustrado na 
 
 #### Fecho de Kleene
 
-O fecho de Kleene de uma linguagem $L(A)$ corresponde ao conjunto de todas as concatenações de zero ou mais palavras pertencentes a essa linguagem. Sua definição é:
+O fecho de Kleene de uma linguagem $L(A)$ corresponde ao conjunto de todas as concatenações de zero ou mais cadeias pertencentes a essa linguagem. Sua definição é:
 
 $$
 L(A)^*=\bigcup_{n\geq 0}L(A)^n
 $$
 
-Em particular, a linguagem resultante sempre contém a palavra vazia $\varepsilon$, correspondente à concatenação de zero palavras.
+Em particular, a linguagem resultante sempre contém a cadeia vazia $\varepsilon$, correspondente à concatenação de zero cadeias.
 
-Para construir o AFN correspondente, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado ao estado inicial de $A$ por uma transição $\varepsilon$, permitindo iniciar o reconhecimento de uma palavra pertencente a $L(A)$.
+Para construir o AFN correspondente, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado ao estado inicial de $A$ por uma transição $\varepsilon$, permitindo iniciar o reconhecimento de uma cadeia pertencente a $L(A)$.
 
-Além disso, o novo estado inicial é conectado diretamente ao novo estado final por uma transição $\varepsilon$. Essa ligação permite aceitar a palavra vazia, sem executar o autômato $A$.
+Além disso, o novo estado inicial é conectado diretamente ao novo estado final por uma transição $\varepsilon$. Essa ligação permite aceitar a cadeia vazia, sem executar o autômato $A$.
 
-Todos os estados finais originais de $A$ deixam de ser finais e recebem transições $\varepsilon$ para o novo estado final $q_f$. Dessa forma, o processamento pode terminar após reconhecer uma palavra de $L(A)$.
+Todos os estados finais originais de $A$ deixam de ser finais e recebem transições $\varepsilon$ para o novo estado final $q_f$. Dessa forma, o processamento pode terminar após reconhecer uma cadeia de $L(A)$.
 
-Para permitir a repetição, o novo estado final também é conectado ao novo estado inicial por uma transição $\varepsilon$. Essa ligação possibilita retornar ao início da construção e processar outra ocorrência de uma palavra de $L(A)$. Assim, o autômato pode reconhecer zero, uma ou várias ocorrências de palavras da linguagem original.
+Para permitir a repetição, o novo estado final também é conectado ao novo estado inicial por uma transição $\varepsilon$. Essa ligação possibilita retornar ao início da construção e processar outra ocorrência de uma cadeia de $L(A)$. Assim, o autômato pode reconhecer zero, uma ou várias ocorrências de cadeias da linguagem original.
 
 O novo estado final passa a ser o único estado final do autômato resultante. A combinação dessas transições garante que o AFN reconheça exatamente o fecho de Kleene da linguagem original.
 
@@ -2523,7 +2523,7 @@ Considere novamente que $A$ e $B$ são AFNs que reconhecem as linguagens $L(A)$ 
 
 Para construir um AFN que reconheça essa linguagem, cria-se um novo estado inicial $q_i$. Esse estado é conectado, por transições $\varepsilon$, aos estados iniciais de $A$ e $B$.
 
-Os estados finais dos dois autômatos são preservados como estados finais. Não é necessário criar um novo estado final, pois o autômato resultante aceita uma palavra quando o processamento alcança um estado final de qualquer um dos dois autômatos originais.
+Os estados finais dos dois autômatos são preservados como estados finais. Não é necessário criar um novo estado final, pois o autômato resultante aceita uma cadeia quando o processamento alcança um estado final de qualquer um dos dois autômatos originais.
 
 A partir do novo estado inicial, o AFN pode escolher, de maneira não determinística, entre iniciar o processamento em $A$ ou em $B$. Como as transições que realizam essa escolha são transições $\varepsilon$, nenhum símbolo da entrada é consumido nessa etapa.
 
@@ -2537,9 +2537,9 @@ Para construir o AFN correspondente à concatenação, não é necessário criar
 
 Cada estado final de $A$ recebe uma transição $\varepsilon$ para o estado inicial de $B$ e deixa de ser final. Os estados finais de $B$ permanecem finais no autômato resultante.
 
-Essas transições permitem que o processamento, após reconhecer uma palavra pertencente a $L(A)$, continue pelo autômato $B$ sem consumir nenhum símbolo adicional. Como os estados finais de $A$ deixam de ser finais, a aceitação somente ocorre quando o processamento alcança um estado final de $B$.
+Essas transições permitem que o processamento, após reconhecer uma cadeia pertencente a $L(A)$, continue pelo autômato $B$ sem consumir nenhum símbolo adicional. Como os estados finais de $A$ deixam de ser finais, a aceitação somente ocorre quando o processamento alcança um estado final de $B$.
 
-O estado inicial do autômato resultante é o estado inicial de $A$, enquanto os estados finais são aqueles que já eram finais em $B$. Dessa forma, o autômato reconhece as palavras que podem ser divididas em duas partes consecutivas: uma reconhecida por $A$ e outra reconhecida por $B$.
+O estado inicial do autômato resultante é o estado inicial de $A$, enquanto os estados finais são aqueles que já eram finais em $B$. Dessa forma, o autômato reconhece as cadeias que podem ser divididas em duas partes consecutivas: uma reconhecida por $A$ e outra reconhecida por $B$.
 
 A demonstração da construção de AFNs para a operação de concatenação está ilustrado na @fig-concatena-sipser.
 
@@ -2549,11 +2549,11 @@ A demonstração da construção de AFNs para a operação de concatenação est
 
 Para construir o AFN que reconhece $L(A)^*$, cria-se um novo estado $q_i$ que será simultaneamente inicial e final. O novo estado é conectado, por uma transição $\varepsilon$, ao estado inicial do autômato $A$.
 
-O fato de $q_i$ ser final permite aceitar imediatamente a palavra vazia, sem percorrer nenhuma transição do autômato original.
+O fato de $q_i$ ser final permite aceitar imediatamente a cadeia vazia, sem percorrer nenhuma transição do autômato original.
 
-Além disso, cada estado final de $A$ recebe uma transição $\varepsilon$ de volta ao estado inicial de $A$. Essas transições permitem reiniciar o processamento do autômato original, possibilitando o reconhecimento de novas ocorrências de palavras pertencentes a $L(A)$.
+Além disso, cada estado final de $A$ recebe uma transição $\varepsilon$ de volta ao estado inicial de $A$. Essas transições permitem reiniciar o processamento do autômato original, possibilitando o reconhecimento de novas ocorrências de cadeias pertencentes a $L(A)$.
 
-Os estados que já eram finais em $A$ permanecem finais. Assim, após reconhecer uma palavra de $L(A)$, o processamento pode terminar em um desses estados ou continuar para reconhecer outra ocorrência da linguagem. O novo estado inicial também permanece final, garantindo a aceitação de zero ocorrências.
+Os estados que já eram finais em $A$ permanecem finais. Assim, após reconhecer uma cadeia de $L(A)$, o processamento pode terminar em um desses estados ou continuar para reconhecer outra ocorrência da linguagem. O novo estado inicial também permanece final, garantindo a aceitação de zero ocorrências.
 
 A demonstração da construção de AFNs para a operação de fecho de Kleene está ilustrado na @fig-kleene-sipser.
 
@@ -2573,12 +2573,12 @@ A tabela a seguir resume as construções da variante com menos estados.
 ### Conversão de AFN para AFD
 
 :::{#thm-afn-afd}
-Para todo Autômato Finito Não-Determinístico existe um Autômato Finito Determinístico correspondente.
+Para todo Autômato Finito Não Determinístico existe um Autômato Finito Determinístico correspondente.
 :::
 
 A demonstração pode ser realizada através da simulação da execução em paralelo da computação do AFN [@rabin; @vieira; @lewis; @sipser].
 
-Basicamente, ao invés de mudar para um único estado a cada transição, no AFN poderemos nos deslocar para um conjunto de estados possíveis, dada o não-determinismo de algumas transições.
+Basicamente, ao invés de mudar para um único estado a cada transição, no AFN poderemos nos deslocar para um conjunto de estados possíveis, dada o não determinismo de algumas transições.
 
 Como visto anteriormente, um conjunto com $k$ elementos possui $2^k$ subconjuntos. Assim, para um conjunto de estados
 
@@ -2655,11 +2655,11 @@ Através de $\mathcal{P}(Q)$ e $\varepsilon\text{-fecho}(R)$ podemos construir o
 
 -   $q_0' = \varepsilon\text{-fecho}(\{q_0\})$.
 
--   $F' = \{R \in Q' \mid R \cap F \neq \emptyset\}$, isto é, os conjuntos que contêm algum estado de aceitação do AFN
+-   $F' = \{R \in Q' \mid R \cap F \neq \emptyset\}$, isto é, os conjuntos que contêm algum estado final do AFN
 
 #### Exemplo de conversão de uma expressão regular para um AFD correspondente
 
-Para exemplificar todo o processo de conversão de uma expressão regular para um autômato finito não-determinístico e desse para um autômato finito determinístico, faremos uma tradução para $ER = 0^*1+0$:
+Para exemplificar todo o processo de conversão de uma expressão regular para um autômato finito não determinístico e desse para um autômato finito determinístico, faremos uma tradução para $ER = 0^*1+0$:
 
 1.  A tradução da $ER = 0$ para o AFN está representada @fig-zero;
 
@@ -2722,9 +2722,9 @@ No exemplo ilustrativo em sequência estão implementados esses algoritmos. Voc�
 ::: {.simulacao url="/p5js/er-af/" height="400" image="/printscreen/er-af.png" qrcode="/qrcode/er-af.png"}
 :::
 
-### Linguagens que não são Regulares {#sec-linguagens-nao-regulares}
+### Linguagens que não são regulares {#sec-linguagens-nao-regulares}
 
-Ao longo deste capítulo vimos que autômatos finitos determinísticos, autômatos finitos não-determinísticos e expressões regulares são formalismos equivalentes: todos descrevem exatamente a classe das linguagens regulares. Vimos também que essa classe é fechada sob operações como união, interseção, concatenação, fecho de Kleene e complemento. Uma pergunta natural surge então: **toda linguagem é regular?**
+Ao longo deste capítulo vimos que autômatos finitos determinísticos, autômatos finitos não determinísticos e expressões regulares são formalismos equivalentes: todos descrevem exatamente a classe das linguagens regulares. Vimos também que essa classe é fechada sob operações como união, interseção, concatenação, fecho de Kleene e complemento. Uma pergunta natural surge então: **toda linguagem é regular?**
 
 A resposta é não. A limitação das linguagens regulares decorre da principal característica dos autômatos finitos: eles possuem uma **memória finita**. Durante a computação, a única informação que um AFD guarda sobre o prefixo já lido é o seu estado corrente. Se o autômato possui $|Q|$ estados, ele é capaz de distinguir, no máximo, $|Q|$ situações diferentes, independentemente do tamanho da cadeia de entrada.
 
@@ -2746,7 +2746,7 @@ $$
 
 Portanto, para afirmar que uma linguagem **não é** regular, não basta argumentar que "parece ser necessário contar". É preciso uma demonstração. A ferramenta clássica para isso é o **lema do bombeamento para linguagens regulares**.
 
-### Lema do Bombeamento para Linguagens Regulares {#sec-bombeamento-regular}
+### Lema do bombeamento para linguagens regulares {#sec-bombeamento-regular}
 
 O lema do bombeamento estabelece uma propriedade que **toda** linguagem regular possui: qualquer cadeia suficientemente longa da linguagem contém um trecho, próximo do início, que pode ser repetido (bombeado) qualquer número de vezes, ou mesmo removido, sem que a cadeia resultante deixe de pertencer à linguagem [@barhillel; @sipser; @hopcroft].
 
@@ -3066,7 +3066,7 @@ Em seguida, escolha uma cadeia $s$ da linguagem com $|s|\geq p$ e ajuste os comp
 ::: {.simulacao url="/p5js/bombeamento/" height="600" image="/printscreen/bombeamento.png" qrcode="/qrcode/bombeamento.png"}
 :::
 
-## Análise Léxica
+## Análise léxica
 
 A análise léxica constitui a primeira etapa do processo de compilação e tem como principal responsabilidade transformar o programa-fonte, originalmente representado como uma sequência de caracteres, em uma sequência de unidades léxicas denominadas *tokens*. Para realizar essa tarefa, o analisador léxico percorre o texto do programa, normalmente da esquerda para a direita, identificando os diferentes elementos que possuem significado para as etapas posteriores da compilação. Dessa forma, a análise léxica estabelece a primeira forma de interpretação estruturada do programa-fonte.
 
@@ -3112,11 +3112,11 @@ A relação entre expressões regulares e **autômatos finitos** é particularme
 
 Na próxima seção será apresentada a ferramenta `Flex`, amplamente utilizada na construção de analisadores léxicos. A partir das expressões regulares utilizadas para especificar os padrões léxicos da linguagem, o Flex implementa os mecanismos necessários para realizar sua conversão em autômatos finitos determinísticos, responsáveis pelo reconhecimento eficiente dos tokens no programa-fonte. Essa ferramenta será utilizada no desenvolvimento da primeira etapa do compilador apresentado neste livro, permitindo implementar de forma sistemática o analisador léxico e estabelecer a interface entre o programa-fonte e as etapas posteriores do processo de compilação.
 
-## Lex/Flex - Geradores de Analisadores Léxicos
+## Lex/Flex - geradores de analisadores léxicos
 
 A primeira fase do compilador deve ler o arquivo fonte e converter sequência de caracteres em *tokens*. A construção dessa rotina não é tão complicada de se implementar, no entanto, existem ferramentas que podem ser utilizadas para automatizar essa fase da tradução. Lex é uma ferramenta usada para geração de analisadores léxicos. Especifica-se padrões léxicos para lex usando expressões regulares. E para cada símbolo encontrado associa-se uma ação que pode ser, por exemplo, retornar a codificação numérica (*token*) do símbolo encontrado [@levine].
 
-A ferramenta lex funciona basicamente implementando os algoritmos de Conversão de Expressões Regulares em Automatos Finitos Não-Determisticos e esses para Autômatos Finitos Determinístico, conforme apresentado anteriormente. Essa tradução transforma as expressões regulares num código em linguagem C que implementa um autômato de estados finitos para reconhecimento dos símbolos léxicos. O próximo estado é determinado pela indexação numa tabela de estados gerada pelo computador usando o próximo caracter de entrada e o estado corrente.
+A ferramenta lex funciona basicamente implementando os algoritmos de Conversão de Expressões Regulares em autômatos finitos não determinísticos e destes para autômatos finitos determinísticos, conforme apresentado anteriormente. Essa tradução transforma as expressões regulares num código em linguagem C que implementa um autômato de estados finitos para reconhecimento dos símbolos léxicos. O próximo estado é determinado pela indexação numa tabela de estados gerada pelo computador usando o próximo caractere de entrada e o estado corrente.
 
 ### Metacaracteres Lex
 
@@ -3125,8 +3125,8 @@ Alguns carateres tem um significado especial nas expressões regulares escritas 
 ::: {#tbl-metacaracteres}
 | **Metacaracter** | **Correspondência**                          |
 |:----------------:|:---------------------------------------------|
-|        $x$         | caracter 'x', exceto nova linha              |
-|        $.$         | Qualquer caracter exceto nova linha          |
+|        $x$         | caractere 'x', exceto nova linha              |
+|        $.$         | Qualquer caractere exceto nova linha          |
 |  $\backslash n$  | Nova linha                                   |
 |        $*$        | Zero ou mais cópias da expressão precedente  |
 |        $+$        | Uma ou mais cópias da expressão precedente   |
@@ -3162,7 +3162,7 @@ Alguns exemplos de correspondências entre expressões regulares para Lex e os s
 : Exemplos de Expressões Regulares para Lex
 :::
 
-As expressões regulares em lex são compostas de metacaracteres (Tabela [1.2](@tbl-metacaracteres){reference-type="ref" reference="tab:metacaracteres"}). Os exemplos de casamento de padrões são mostrados na Tabela [1.3](@tbl-exemplosLex){reference-type="ref" reference="tab:exemplosLex"}. Com uma classe de caracteres, os caracteres normais perdem seu significado. Os dois caracteres usados em classes de caracteres (entre colchetes) são o hífen ("-") e o circunflexo ("\^"). Quando usado entre dois caracteres o hífen significa o intervalo de caracteres. O circunflexo, quando usado como o primeiro caracter, nega a expressão. Se dois padrões reconhecem o mesmo string, o casamento mais longo é utilizado. No caso de dois casamentos de padrões com o mesmo comprimento, então o primeiro padrão listado é usado.
+As expressões regulares em lex são compostas de metacaracteres (@tbl-metacaracteres). Os exemplos de casamento de padrões são mostrados na @tbl-exemplosLex. Com uma classe de caracteres, os caracteres normais perdem seu significado. Os dois caracteres usados em classes de caracteres (entre colchetes) são o hífen ("-") e o circunflexo ("\^"). Quando usado entre dois caracteres o hífen significa o intervalo de caracteres. O circunflexo, quando usado como o primeiro caractere, nega a expressão. Se dois padrões reconhecem o mesmo string, o casamento mais longo é utilizado. No caso de dois casamentos de padrões com o mesmo comprimento, então o primeiro padrão listado é usado.
 
 O arquivo de entrada para Lex tem o seguinte formato:
 
@@ -3180,7 +3180,7 @@ O arquivo de entrada Lex é dividido em três seções, com %% dividindo as seç
 %%
 ```
 
-A entrada é copiada para a saída, um caracter por vez. O primeiro %% é obrigatório, iniciando a seção de regras. Se nenhuma regra é especificada então a ação padrão é reconhecer tudo e copiar para a saída. Os arquivos de entrada e saída padrão são stdin e stdout, respectivamente. Aqui o mesmo exemplo, com os valores default explicitamente codificados:
+A entrada é copiada para a saída, um caractere por vez. O primeiro %% é obrigatório, iniciando a seção de regras. Se nenhuma regra é especificada então a ação padrão é reconhecer tudo e copiar para a saída. Os arquivos de entrada e saída padrão são stdin e stdout, respectivamente. Aqui o mesmo exemplo, com os valores default explicitamente codificados:
 
 ```         
 %%
@@ -3201,7 +3201,7 @@ int main(void) {
 }
 ```
 
-Dois padrões foram especificados na seção de regras. Cada padrão tem que começar na primeira coluna do arquivo texto. Estes são seguidos por caracter em branco (espaço, tabulação ou nova linha) e uma ação opcional associada com o padrão. A ação pode ser um único comando C ou múltiplos comandos delimitados por chaves. Qualquer comando que não começa na primeira coluna é copiado como está para o arquivo C gerado. Podemos usar comentários no arquivo lex. Neste exemplo há dois padrões "." e "\$\$n", com a ação ECHO associada com cada padrão. Várias macros e variáveis são pré-definidas por lex. ECHO é uma macro que escreve o código reconhecido pelo padrão léxico. Esta é a ação default para qualquer string não reconhecido. Normalmente, ECHO é definido como:
+Dois padrões foram especificados na seção de regras. Cada padrão tem que começar na primeira coluna do arquivo texto. Estes são seguidos por caractere em branco (espaço, tabulação ou nova linha) e uma ação opcional associada com o padrão. A ação pode ser um único comando C ou múltiplos comandos delimitados por chaves. Qualquer comando que não começa na primeira coluna é copiado como está para o arquivo C gerado. Podemos usar comentários no arquivo lex. Neste exemplo há dois padrões "." e "\$\$n", com a ação ECHO associada com cada padrão. Várias macros e variáveis são pré-definidas por lex. ECHO é uma macro que escreve o código reconhecido pelo padrão léxico. Esta é a ação default para qualquer string não reconhecido. Normalmente, ECHO é definido como:
 
 ```         
 #define ECHO fwrite(yytext, yyleng, 1, yyout)
@@ -3209,7 +3209,7 @@ Dois padrões foram especificados na seção de regras. Cada padrão tem que com
 
 A variável yytext é um ponteiro para o string reconhecido (terminado por NULL), e yyleng é o tamanho do string reconhecido. A variável yyout é o arquivo de saída, e o default é stdout. A função yywrap é chamada por lex quando a entrada é esgotada. Retorna um se terminou, ou 0 se mais processamento é necessário. Todo programa C completo precisa de uma função main. Neste exemplos, nós simplesmente chamamos yylex, o ponto de entrada principal para lex. Algumas implementações de lex incluem cópias de main e yywrap na biblioteca, eliminando a necessidade de codificá-las explicitamente.
 
-Algumas das funções, macros e variáveis pré-definidas no arquivo gerado por Lex estão listados na Tabela [1.4](@tbl-variaveisLex){reference-type="ref" reference="tab:variaveisLex"}.
+Algumas das funções, macros e variáveis pré-definidas no arquivo gerado por Lex estão listados na @tbl-variaveisLex.
 
 ::: {#tbl-variaveisLex}
 | **Nome** | **Função** |
@@ -3228,7 +3228,7 @@ Algumas das funções, macros e variáveis pré-definidas no arquivo gerado por 
 : Variáveis, Macros e Funções geradas por Lex
 :::
 
-### Alguns Exemplos de Lex
+### Alguns exemplos de Lex
 
 O primeiro exemplo apresenta um arquivo de especificação lex que gera um programa que não faz nada. Todas as entradas são reconhecidas mas não existe nenhuma ação associada com qualquer padrão, tal que nada será apresentado na saída.
 
@@ -3291,7 +3291,7 @@ int main(void) {
 }
 ```
 
-## PROJETO PARTE 1 - Construção do Analisador Léxico
+## Projeto, parte 1: construção do analisador léxico
 
 A primeira etapa do desenvolvimento do compilador consiste na construção do **analisador léxico**, responsável por realizar a leitura do código-fonte e identificar os símbolos que compõem a linguagem de programação Simples. Nessa etapa, será utilizada a ferramenta **FLEX (Fast Lexical Analyzer Generator)**, que permite especificar padrões léxicos por meio de expressões regulares e gerar automaticamente um programa capaz de reconhecer esses padrões.
 
@@ -3508,7 +3508,7 @@ Para o arquivo Simples de entrada:
 
 ```{.simples}         
 /*----------------------
-Programa exemplo em linguagem simples
+Programa exemplo em linguagem Simples
 --------------------*/
 programa um
   inteiro a b  // declaracao das variaveis
@@ -3567,7 +3567,7 @@ $$
 
 em que $\Sigma$ fornece os símbolos básicos, $\Sigma^*$ contém todas as cadeias que podem ser construídas a partir deles e $L$ seleciona um subconjunto dessas cadeias.
 
-A partir desses conceitos, foram apresentados três formalismos equivalentes para descrever as linguagens regulares: os **autômatos finitos determinísticos**, os **autômatos finitos não-determinísticos** e as **expressões regulares**. A conversão de expressões regulares em AFNs pelo método de Thompson, a conversão de AFNs em AFDs por meio do $\varepsilon$-fecho e a minimização de AFDs mostram que uma especificação abstrata pode ser transformada sistematicamente em um reconhecedor eficiente. As propriedades de fechamento sob união, interseção, complemento, concatenação e fecho de Kleene permitem, além disso, construir linguagens regulares a partir de outras.
+A partir desses conceitos, foram apresentados três formalismos equivalentes para descrever as linguagens regulares: os **autômatos finitos determinísticos**, os **autômatos finitos não determinísticos** e as **expressões regulares**. A conversão de expressões regulares em AFNs pelo método de Thompson, a conversão de AFNs em AFDs por meio do $\varepsilon$-fecho e a minimização de AFDs mostram que uma especificação abstrata pode ser transformada sistematicamente em um reconhecedor eficiente. As propriedades de fechamento sob união, interseção, complemento, concatenação e fecho de Kleene permitem, além disso, construir linguagens regulares a partir de outras.
 
 O lema do bombeamento evidenciou o limite desse poder de expressão: por possuírem memória finita, os autômatos finitos não reconhecem linguagens como $\{0^n1^n\mid n\geq0\}$ ou a linguagem dos parênteses balanceados.
 

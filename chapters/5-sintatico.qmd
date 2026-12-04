@@ -1,4 +1,4 @@
-# As Linguagens Livres de Contexto e a Análise Sintática {#sec-analise-sintatica}
+# As linguagens livres de contexto e a análise sintática {#sec-analise-sintatica}
 
 ![](/chapters/images/sintatico.png){fig-align="center" width=70%}
 
@@ -6,7 +6,7 @@ No capítulo anterior, vimos que os autômatos finitos são adequados para recon
 
 Inicialmente, são estudadas as gramáticas livres de contexto, as árvores de derivação, a ambiguidade, a Forma Normal de Chomsky, o algoritmo CYK e a eliminação da recursão à esquerda. Em seguida, são apresentados os autômatos com pilha, sua equivalência com as gramáticas livres de contexto e o lema do bombeamento para linguagens livres de contexto. Na sequência, discute-se o papel do analisador sintático e as técnicas de análise LL e LR, com destaque para a construção das tabelas de análise LR e para o uso da ferramenta Yacc/Bison. Por fim, é desenvolvida a segunda parte do projeto do compilador da linguagem Simples.
 
-## Linguagens Livres de Contexto
+## Linguagens livres de contexto
 
 As linguagens regulares constituem uma classe importante de linguagens formais, mas existem linguagens que não podem ser descritas por meio de expressões regulares ou reconhecidas por autômatos finitos. Um exemplo clássico é a linguagem
 
@@ -18,9 +18,9 @@ que exige que a quantidade de símbolos `0` seja igual à quantidade de símbolo
 
 Para descrever linguagens com estruturas desse tipo, utilizam-se as **gramáticas livres de contexto (GLC)**. As GLCs constituem um formalismo mais poderoso que as gramáticas regulares e são particularmente importantes na especificação da sintaxe das linguagens de programação. Os analisadores sintáticos dos compiladores utilizam gramáticas livres de contexto para descrever e verificar as construções sintáticas de uma linguagem [@chomsky; @aho].
 
-As linguagens geradas pelas gramáticas livres de contexto são denominadas **linguagens livres de contexto**. No modelo de reconhecimento, essas linguagens estão associadas aos **autômatos de pilha**, uma classe de máquinas que dispõe de uma pilha como memória auxiliar.
+As linguagens geradas pelas gramáticas livres de contexto são denominadas **linguagens livres de contexto**. No modelo de reconhecimento, essas linguagens estão associadas aos **autômatos com pilha**, uma classe de máquinas que dispõe de uma pilha como memória auxiliar.
 
-### Gramáticas Livres de Contexto
+### Gramáticas livres de contexto
 
 Uma gramática consiste em um conjunto de regras, também denominadas **produções**, utilizadas para gerar as cadeias pertencentes a uma linguagem. Cada produção possui uma variável no lado esquerdo e uma sequência de variáveis e símbolos terminais no lado direito.
 
@@ -81,7 +81,7 @@ As árvores de derivação são particularmente importantes na análise sintáti
 Uma **gramática livre de contexto (GLC)** é uma 4-upla
 
 $$
-G=(V,\Sigma,R,P),
+G=(V,\Sigma,R,S),
 $$
 
 em que:
@@ -89,7 +89,7 @@ em que:
 * $V$ é um conjunto finito de **variáveis**;
 * $\Sigma$ é um conjunto finito de **símbolos terminais**, disjunto de $V$;
 * $R$ é um conjunto de regras de produção;
-* $P \in V$ é o símbolo **inicial** ou de **partida**.
+* $S \in V$ é o símbolo **inicial** ou de **partida**.
 
 :::
 
@@ -106,7 +106,7 @@ A característica fundamental de uma gramática livre de contexto é que o lado 
 A linguagem gerada por uma gramática $G$ é definida por
 
 $$
-L(G)=\{w\in\Sigma^* \mid P\overset{*}{\Rightarrow}w\}.
+L(G)=\{w\in\Sigma^* \mid S\overset{*}{\Rightarrow}w\}.
 $$
 
 Portanto, uma cadeia pertence à linguagem da gramática quando pode ser derivada a partir do símbolo inicial e, após um número finito de aplicações das produções, resultar em uma cadeia formada exclusivamente por símbolos terminais.
@@ -222,7 +222,7 @@ $$
 R_i\rightarrow aR_j.
 $$
 
-Para cada estado de aceitação $q_i$, adiciona-se também
+Para cada estado final $q_i$, adiciona-se também
 
 $$
 R_i\rightarrow\varepsilon.
@@ -275,7 +275,7 @@ Essas diferentes estruturas podem ser representadas por árvores de derivação 
 
 A ambiguidade é especialmente importante no projeto de linguagens de programação, pois uma sentença ambígua pode admitir mais de uma interpretação sintática. Em uma linguagem de programação, normalmente é necessário estabelecer regras que determinem de forma única a estrutura da expressão, como regras de precedência e associatividade dos operadores.
 
-#### Forma Normal de Chomsky
+#### Forma normal de Chomsky
 
 Quando se trabalha com gramáticas livres de contexto, pode ser conveniente transformar a gramática para uma forma simplificada. Uma dessas formas é a **Forma Normal de Chomsky (FNC)**.
 
@@ -305,7 +305,7 @@ A principal característica da FNC é restringir a estrutura das produções, pe
 
 Um resultado importante estabelece que toda gramática livre de contexto pode ser transformada em uma gramática equivalente na Forma Normal de Chomsky, considerando as condições apropriadas para a cadeia vazia.
 
-#### Transformação para a Forma Normal de Chomsky
+#### Transformação para a forma normal de Chomsky
 
 A transformação de uma GLC para a FNC pode ser realizada por uma sequência de etapas. Inicialmente, introduz-se uma nova variável inicial $S_0$ e uma produção
 
@@ -445,7 +445,7 @@ O exemplo interativo seguinte simula esse algoritmo. A partir de um gramática n
 ::: {.simulacao url="/p5js/cyk/" height="600" image="/printscreen/cyk.png" qrcode="/qrcode/cyk.png"}
 :::
 
-#### Eliminação da Recursão à Esquerda
+#### Eliminação da recursão à esquerda
 
 A recursão à esquerda é uma característica importante das gramáticas livres de contexto, especialmente quando essas gramáticas são utilizadas na construção de analisadores sintáticos descendentes. Uma gramática apresenta recursão à esquerda quando existe uma variável que pode derivar uma cadeia cujo primeiro símbolo é a própria variável. No caso mais simples, isso ocorre quando uma produção apresenta a forma
 
@@ -498,7 +498,7 @@ A nova gramática não apresenta a recursão à esquerda direta existente na gra
 
 É importante observar que a eliminação da recursão à esquerda não resolve, por si só, todos os problemas necessários para a construção de um analisador descendente. Dependendo do método utilizado, outras transformações podem ser necessárias, como a fatoração à esquerda, além da análise dos conjuntos FIRST e FOLLOW. Esses conceitos serão utilizados posteriormente na construção de analisadores LL(1).
 
-### Autômato com Pilha
+### Autômato com pilha
 
 As gramáticas livres de contexto podem ser utilizadas para descrever estruturas que não podem ser reconhecidas por autômatos finitos. Um exemplo clássico é a linguagem
 
@@ -533,7 +533,7 @@ em que:
 * $\Gamma$ é o alfabeto da pilha;
 * $\delta$ é a função de transição;
 * $q_0\in Q$ é o estado inicial;
-* $F\subseteq Q$ é o conjunto de estados de aceitação.
+* $F\subseteq Q$ é o conjunto de estados finais.
 
 :::
 
@@ -552,7 +552,7 @@ A presença da pilha acrescenta ao modelo de autômato finito uma forma de memó
 
 
 
-#### Exemplo de Autômato com Pilha
+#### Exemplo de autômato com pilha
 
 Considere novamente a linguagem
 
@@ -562,7 +562,7 @@ $$
 
 Um autômato com pilha pode reconhecer essa linguagem armazenando na pilha um símbolo para cada $0$ encontrado na entrada. Quando começam a ser encontrados os símbolos $1$, o autômato retira um símbolo da pilha para cada $1$ lido, representado na @fig-ap.
 
-![Autômato de Pilha](/chapters/images/0n1n.png){#fig-ap width="80%"}
+![Autômato com pilha](/chapters/images/0n1n.png){#fig-ap width="80%"}
 
 Inicialmente, a máquina coloca um marcador na pilha para indicar sua base. Ao processar os símbolos $0$, um novo símbolo $0$ é empilhado para cada símbolo lido. Assim, depois de processar $0^n$, a pilha contém $n$ símbolos $0$, além do marcador de fundo.
 
@@ -588,7 +588,7 @@ Quando $a=\varepsilon$, a transição é realizada sem consumir um símbolo da e
 
 Essa notação torna possível representar, em um único diagrama, tanto a leitura da entrada quanto as operações realizadas sobre a memória auxiliar do autômato.
 
-O autômato de pilha da @fig-ap pode ser formalmente definido como:
+O autômato com pilha da @fig-ap pode ser formalmente definido como:
 
 Seja $M_1 = (Q, \Sigma, \Gamma, \delta, q_1, F)$ e
 
@@ -628,7 +628,7 @@ L(M_2)=
 \text{ e } i=j \text{ ou } i=k\}.
 $$
 
-![Autômato de Pilha $M_2$](/chapters/images/aibjck.png){#fig-ap1 width="80%"}
+![Autômato com pilha $M_2$](/chapters/images/aibjck.png){#fig-ap1 width="80%"}
 
 Nesse caso, o autômato precisa verificar uma de duas condições possíveis: a quantidade de símbolos $a$ deve ser igual à quantidade de símbolos $b$, ou a quantidade de símbolos $a$ deve ser igual à quantidade de símbolos $c$.
 
@@ -640,11 +640,11 @@ $$
 L(M_3)=\{ww^R\mid w\in\{0,1\}^*\},
 $$
 
-![Autômato de Pilha $M_3$](/chapters/images/wwr.png){#fig-ap2 width="80%"}
+![Autômato com pilha $M_3$](/chapters/images/wwr.png){#fig-ap2 width="80%"}
 
 formada pelas cadeias obtidas pela concatenação de uma cadeia $w$ com sua reversa $w^R$. O reconhecimento dessa linguagem também exige que o autômato armazene informações sobre a primeira parte da entrada para compará-las posteriormente com a segunda parte.
 
-#### Equivalência entre Gramáticas Livres de Contexto e Autômatos com Pilha
+#### Equivalência entre gramáticas livres de contexto e autômatos com pilha
 
 Existe uma relação fundamental entre gramáticas livres de contexto e autômatos com pilha. O resultado pode ser expresso pelo seguinte teorema:
 
@@ -699,7 +699,7 @@ A conversão da gramática livre de contexto para o autômatro de pilha correspo
 
 No nó laço estão representadas todas as regras da gramática:
 
-- No laço de $q_{\text{laço}}$ para $q_{\text{laço}}$ estão as transições de desempilhamento dos terminais, por exemplo, $a, a \rightarrow \varepsilon$, que significa que, quando o autômato de pilha lê o símbolo $a$ da entrada e há $a$ no topo da pilha, ele desempilha $a$ e não empilha nada ($\varepsilon$). Nesta transição estão as regras unitária também, como $S \rightarrow c$, representado como operação de pilha $\varepsilon, S \rightarrow c$.
+- No laço de $q_{\text{laço}}$ para $q_{\text{laço}}$ estão as transições de desempilhamento dos terminais, por exemplo, $a, a \rightarrow \varepsilon$, que significa que, quando o autômato com pilha lê o símbolo $a$ da entrada e há $a$ no topo da pilha, ele desempilha $a$ e não empilha nada ($\varepsilon$). Nesta transição estão as regras unitária também, como $S \rightarrow c$, representado como operação de pilha $\varepsilon, S \rightarrow c$.
 - Nas transições $q_{\text{laço}} \rightarrow q_4 \rightarrow q_{\text{laço}}$, estão as operações de pilha correspondentes a regra $X \rightarrow aX$.
 - E nas transições $q_{\text{laço}} \rightarrow q_2 \rightarrow q_3 \rightarrow q_{\text{laço}}$, estão as operações de pilha correspondentes a regra $S \rightarrow aXb$.
 
@@ -714,7 +714,7 @@ $$
 Pode-se construir uma gramática
 
 $$
-G=(V,\Sigma,R,P)
+G=(V,\Sigma,R,S)
 $$
 
 na qual as variáveis representam computações do autômato entre pares de estados.
@@ -753,7 +753,7 @@ $$
 
 Essa construção é mais complexa do que a transformação de uma GLC para um autômato com pilha, mas demonstra formalmente a equivalência entre os dois modelos.
 
-### Linguagens que não são Livres de Contexto
+### Linguagens que não são livres de contexto
 
 As gramáticas livres de contexto são bastante expressivas, mas não conseguem representar todas as linguagens formais. Portanto, assim como foi possível identificar linguagens que não são regulares por meio do lema do bombeamento apresentado na @sec-bombeamento-regular, também é possível identificar linguagens que não são livres de contexto.
 
@@ -767,7 +767,7 @@ Para pertencer a essa linguagem, uma cadeia deve possuir a mesma quantidade de s
 
 Para demonstrar formalmente que uma linguagem não é livre de contexto, uma das ferramentas utilizadas é o **lema do bombeamento para linguagens livres de contexto**.
 
-### Lema do Bombeamento para Linguagens Livres de Contexto
+### Lema do bombeamento para linguagens livres de contexto
 
 O lema do bombeamento fornece uma propriedade que toda linguagem livre de contexto deve satisfazer [@barhillel; @sipser]. Se $A$ é uma linguagem livre de contexto, então existe um número inteiro $p$, chamado **comprimento de bombeamento**, tal que toda cadeia $s\in A$, com comprimento suficientemente grande, pode ser dividida em cinco partes:
 
@@ -797,7 +797,7 @@ O lema é normalmente utilizado para provar que uma linguagem **não é** livre 
 
 É importante observar que o lema do bombeamento fornece uma **condição necessária**, mas não suficiente, para uma linguagem ser livre de contexto. Portanto, se uma linguagem não satisfaz o lema, podemos concluir que ela não é livre de contexto. Por outro lado, satisfazer o lema não constitui, isoladamente, uma prova de que a linguagem seja livre de contexto.
 
-#### Exemplo de Linguagem que não é Livre de Contexto
+#### Exemplo de linguagem que não é livre de contexto
 
 Considere novamente
 
@@ -888,7 +888,7 @@ $$
 Esse exemplo evidencia uma limitação fundamental das linguagens livres de contexto: embora sejam capazes de representar relações de dependência importantes, como o balanceamento de parênteses ou a correspondência entre duas quantidades, existem relações entre três ou mais componentes que não podem ser reconhecidas por um único mecanismo de pilha.
 
 
-## Análise Sintática
+## Análise sintática
 
 A **análise sintática** constitui uma das principais etapas da fase de análise de um compilador. Ela é realizada pelo **analisador sintático**, também denominado *parser*, que recebe como entrada a sequência de *tokens* produzida pelo analisador léxico e verifica se essa sequência está de acordo com as regras sintáticas da linguagem de programação.
 
@@ -1022,7 +1022,7 @@ Dessa forma, a análise sintática desempenha um papel fundamental na organizaç
 Em seguida, serão estudadas as principais estratégias de implementação de analisadores sintáticos, com destaque para os métodos **LL** e **LR**.
 
 
-## Implementação de Analisadores Sintáticos
+## Implementação de analisadores sintáticos
 
 O objetivo principal da análise sintática é decidir se uma cadeia (sentença, palavra) pertence ou não à linguagem definida por uma gramática. Existem duas importantes estratégias para o problema de análise sintática:
 
@@ -1034,7 +1034,7 @@ Na primeira, a árvore sintática é construída partindo-se da cadeia a ser ana
 
 Apresentamos nessa seção uma estratégia (existem outras) para análise descendente e uma estratégia para análise ascendente.
 
-### Análise Sintática LL
+### Análise sintática LL
 
 Os analisadores descendentes (*top-down*) podem ser construídos com uma classe de gramática chamada LL(1) [@aho; @louden]. O primeiro \"L\" se refere a forma como é lida a cadeia de entrada na análise, nesse caso da esquerda para direita (*Left-to-right*). O segundo \"L\" se refere a forma como é obtida a sequência de derivação para obtenção da sentença avaliada, nesse caso derivação mais à esquerda (*leftmost*). O número \"1\" se refere ao número de símbolos a frente deve-se olhar para decidir que regra da gramática deve ser utilizada.
 
@@ -1065,7 +1065,7 @@ Para calcular $FIRST$ de todos os simbolos $X$ de uma gramática, execute as seg
 
 1.  Se $X$ é um símbolo terminal, então $FIRST(X) = \{X\}$
 
-2.  Se $X$ é um não-terminal e $X\rightarrow Y_1Y_2...Y_k$ é uma regra de produção para algum $k \geq 1$, então acrescente $a$ a $FIRST(X)$ se, para algum $i$, $a$ estiver em $FIRST(Y_i)$, e $\varepsilon$ estiver em todos os $FIRST(Y_1),...,FIRST(Y_{i-1})$. Se $\varepsilon$ está em $FIRST(Y_j)$ para todo $j=1,2,...,k$, então adicione $\varepsilon$ a $FIRST(X)$.
+2.  Se $X$ é um não terminal e $X\rightarrow Y_1Y_2...Y_k$ é uma regra de produção para algum $k \geq 1$, então acrescente $a$ a $FIRST(X)$ se, para algum $i$, $a$ estiver em $FIRST(Y_i)$, e $\varepsilon$ estiver em todos os $FIRST(Y_1),...,FIRST(Y_{i-1})$. Se $\varepsilon$ está em $FIRST(Y_j)$ para todo $j=1,2,...,k$, então adicione $\varepsilon$ a $FIRST(X)$.
 
 3.  Se $X \rightarrow \varepsilon$ é um regra de produção, então acrescente $\varepsilon$ a $FIRST(X)$
 :::
@@ -1123,7 +1123,7 @@ $$
 As regras são aplicadas repetidamente a todas as produções até que nenhum novo símbolo possa ser acrescentado aos conjuntos. O resultado final corresponde ao **ponto fixo dos conjuntos $FOLLOW$** da gramática.
 
 :::{.callout-note title = "Resumo do Cálculo de FOLLOW"}
-Para calcular $FOLLOW$ de todos os simbolos NÃO-TERMINAIS $S$ de uma gramática, execute as seguintes regras até que nenhum novo símbolo possa ser acrescentado a qualquer conjunto $FOLLOW$.
+Para calcular $FOLLOW$ de todos os simbolos não terminais $S$ de uma gramática, execute as seguintes regras até que nenhum novo símbolo possa ser acrescentado a qualquer conjunto $FOLLOW$.
 
 1.  Coloque $\#$ em $FOLLOW(S)$, onde $S$ é o símbolo inicial da gramática e $\#$ é o marcador de fim de sentença, que é incluido antes da avaliação da sentença.
 
@@ -1132,7 +1132,7 @@ Para calcular $FOLLOW$ de todos os simbolos NÃO-TERMINAIS $S$ de uma gramática
 3.  Se houver uma produção $A \rightarrow \alpha B$ ou $A \rightarrow \alpha B \beta$, onde $FIRST(\beta)$ contém $\varepsilon$, então inclua $FOLLOW(A)$ em $FOLLOW(B)$.
 :::
 
-[**Exemplo:**]{.underline}
+**Exemplo**
 
 Considere a seguinte gramática:
 
@@ -1146,7 +1146,7 @@ Considere a seguinte gramática:
   
   $F \rightarrow a | (E)$
 
-[**Conjuntos FIRST e FOLLOW:**]{.underline}
+**Conjuntos FIRST e FOLLOW**
 
 |   | FIRST | FOLLOW |
 |---|:-----:|:------:|
@@ -1157,21 +1157,21 @@ Considere a seguinte gramática:
 | $F$ | $\{(, a\}$ | $\{*, +, ), \#\}$ |
 
 
-#### Tabela de Análise Preditiva LL(1)
+#### Tabela de análise preditiva LL(1)
 
 A construção da **tabela de análise preditiva LL(1)** constitui uma etapa fundamental para a implementação de um analisador sintático descendente preditivo. A tabela estabelece, para cada combinação entre um **não terminal da gramática** e um **terminal da entrada**, qual produção deve ser utilizada durante a análise. Dessa forma, o analisador pode determinar a produção a ser aplicada sem realizar retrocesso ou testar diferentes alternativas.
 
-A construção da tabela utiliza diretamente as informações obtidas pelos conjuntos **$FIRST$** e **$FOLLOW$** da gramática. O conjunto $FIRST$ permite identificar quais terminais podem iniciar uma cadeia derivada a partir do lado direito de uma produção. Já o conjunto $FOLLOW$ é utilizado quando essa cadeia pode derivar a palavra vazia $\varepsilon$, indicando que a produção pode ser escolhida com base no símbolo que aparece imediatamente após o não terminal analisado.
+A construção da tabela utiliza diretamente as informações obtidas pelos conjuntos **$FIRST$** e **$FOLLOW$** da gramática. O conjunto $FIRST$ permite identificar quais terminais podem iniciar uma cadeia derivada a partir do lado direito de uma produção. Já o conjunto $FOLLOW$ é utilizado quando essa cadeia pode derivar a cadeia vazia $\varepsilon$, indicando que a produção pode ser escolhida com base no símbolo que aparece imediatamente após o não terminal analisado.
 
 Considere uma produção $A\rightarrow\alpha$. Inicialmente, devem ser considerados todos os terminais pertencentes a $FIRST(\alpha)$. Para cada terminal $a\in FIRST(\alpha)$, a produção $A\rightarrow\alpha$ é inserida na posição $T[A,a]$ da tabela. Isso significa que, quando o analisador estiver considerando o não terminal $A$ e o próximo símbolo da entrada for $a$, a produção $A\rightarrow\alpha$ poderá ser utilizada.
 
-Entretanto, existe uma situação particular quando $\alpha$ pode derivar a palavra vazia. Nesse caso, $\varepsilon\in FIRST(\alpha)$, e não existe necessariamente um terminal de $FIRST(\alpha)$ que determine diretamente a escolha da produção. A decisão passa então a depender dos símbolos que podem aparecer imediatamente depois de $A$. Por isso, para cada terminal $b\in FOLLOW(A)$, a produção $A\rightarrow\alpha$ é inserida na posição $T[A,b]$.
+Entretanto, existe uma situação particular quando $\alpha$ pode derivar a cadeia vazia. Nesse caso, $\varepsilon\in FIRST(\alpha)$, e não existe necessariamente um terminal de $FIRST(\alpha)$ que determine diretamente a escolha da produção. A decisão passa então a depender dos símbolos que podem aparecer imediatamente depois de $A$. Por isso, para cada terminal $b\in FOLLOW(A)$, a produção $A\rightarrow\alpha$ é inserida na posição $T[A,b]$.
 
 Assim, a construção da tabela pode ser entendida como uma combinação das informações fornecidas por $FIRST$ e $FOLLOW$: **$FIRST$** determina os terminais que podem iniciar a derivação do lado direito da produção, enquanto **$FOLLOW$** determina os terminais que permitem selecionar uma produção quando seu lado direito pode desaparecer por meio de uma derivação para $\varepsilon$.
 
 O algoritmo percorre todas as produções da gramática e preenche progressivamente as células da tabela. Ao final do processo, cada célula $T[A,a]$ indica a produção que deve ser utilizada quando o topo da pilha contém o não terminal $A$ e o próximo símbolo da entrada é o terminal $a$. Para uma gramática LL(1), cada célula da tabela deve conter **no máximo uma produção**. Caso duas ou mais produções diferentes sejam inseridas na mesma célula, existe um conflito, indicando que a gramática não possui uma tabela de análise preditiva LL(1) determinística para aquela situação.
 
-#### Algoritmo para construir a Tabela de Análise Preditiva LL(1)
+#### Algoritmo para construir a tabela de análise preditiva LL(1)
 
 Para cada produção $A\rightarrow\alpha$ da gramática, são aplicadas as seguintes regras:
 
@@ -1302,7 +1302,7 @@ Uma gramática G não recursiva à esquerda é LL(1)se e somente se, sempre que 
 
 1.  a interseção dos conjuntos $FIRST(\alpha)$ e $FIRST(\beta)$ é vazia;
 
-2.  no máximo um dos dois, $\alpha$ ou $\beta$, deriva a palavra vazia; e
+2.  no máximo um dos dois, $\alpha$ ou $\beta$, deriva a cadeia vazia; e
 
 3.  se $\beta \overset{*}{\Rightarrow} \varepsilon$, então a interseção de $FIRST(\alpha)$ e $FOLLOW(A)$ é vazia;
 :::
@@ -1420,7 +1420,7 @@ Para essa gramática, considere a seguinte tabela simplificada de análise LR:
 | Estado | $E$ | $+$ | $*$ | $a$ | $b$ | $\#$ |
 |:------:|:---:|:---:|:---:|:---:|:---:|:---:|
 | $e_0$ | $e_1$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
-| $e_1$ | | | | | | $a$ |
+| $e_1$ | | | | | | $\mathit{acc}$ |
 | $e_2$ | $e_6$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
 | $e_3$ | $e_7$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
 | $e_4$ | | $r_3$ | $r_3$ | $r_3$ | $r_3$ | $r_3$ |
@@ -1434,13 +1434,13 @@ Para essa gramática, considere a seguinte tabela simplificada de análise LR:
 
 O símbolo $\#$ é utilizado como **marcador de fim da entrada**. Ele não pertence aos símbolos da linguagem; sua função é indicar ao analisador que todos os símbolos da sentença já foram fornecidos. Assim, quando o analisador encontra $\#$ em uma situação apropriada, pode determinar que a análise chegou ao final.
 
-Na tabela apresentada, as entradas $e_i$ representam estados do analisador. As entradas $r_j$ representam operações de redução utilizando a produção de número $j$. A entrada $a$ representa a ação de aceitação. Uma célula vazia representa uma situação para a qual não existe uma ação válida e, portanto, corresponde a uma situação de erro.
+Na tabela apresentada, as entradas $e_i$ representam estados do analisador. As entradas $r_j$ representam operações de redução utilizando a produção de número $j$. A entrada $\mathit{acc}$ (do inglês *accept*) representa a ação de aceitação; ela é escrita dessa forma para não ser confundida com o terminal $a$ da gramática. Uma célula vazia representa uma situação para a qual não existe uma ação válida e, portanto, corresponde a uma situação de erro.
 
 Assim, as ações da tabela podem ser interpretadas da seguinte maneira:
 
 - $e_i$: deslocar para o estado $e_i$ (*shift*);
 - $r_j$: realizar uma redução utilizando a produção $j$;
-- $a$: aceitar a cadeia de entrada;
+- $\mathit{acc}$: aceitar a cadeia de entrada;
 - célula vazia: erro de análise.
 
 #### Funcionamento do analisador
@@ -1509,7 +1509,7 @@ void analiseLR()
             /*
              * Deslocamento (shift).
              */
-            case EMPILHA:
+            case DESLOCAR:
                 i = i + 1;
                 P[i] = acao.estado;
                 if (reduzido)
@@ -1563,7 +1563,7 @@ A estrutura `Tabela` representa a **tabela de análise LR** utilizada pelo algor
 
 Finalmente, a função `ERRO()` representa o **mecanismo de tratamento de erros sintáticos**. Ela é acionada quando a tabela não apresenta uma ação válida para a combinação entre o estado atual e o símbolo analisado. Em uma implementação completa de um compilador, o tratamento de erros pode envolver a emissão de uma mensagem contendo a posição do erro, o token encontrado e outras informações úteis para auxiliar na identificação e correção do programa-fonte.
 
-A **Tabela @tbl-algoritmoLR** apresenta o acompanhamento passo a passo da execução do algoritmo de análise LR utilizando a tabela de análise para reconhecer a sentença:
+A @tbl-algoritmoLR apresenta o acompanhamento passo a passo da execução do algoritmo de análise LR utilizando a tabela de análise para reconhecer a sentença:
 
 $$
 +\!*a+baa\#
@@ -1571,7 +1571,7 @@ $$
 
 O símbolo $\#$ representa o **marcador de fim da entrada**. Ele é acrescentado à cadeia para indicar ao analisador que não existem mais símbolos a serem processados. Dessa forma, a presença de $\#$ permite distinguir o final efetivo da sentença de uma situação em que ainda existem símbolos a serem analisados.
 
-| **Passo** | **Pilha** | **Símbolo Reduzido** | **Cadeia de Entrada** | **Ação** |
+| **Passo** | **Pilha** | **Símbolo reduzido** | **Cadeia de entrada** | **Ação** |
 |:---------:|:---------|:---------------------|:----------------------|:--------:|
 | 0  | $e_0$ | | $\underline{+}*a+baa\#$ | $e_2$ |
 | 1  | $e_0 +_2$ | | $\underline{*}a+baa\#$ | $e_3$ |
@@ -1594,7 +1594,7 @@ O símbolo $\#$ representa o **marcador de fim da entrada**. Ele é acrescentado
 | 18 | $e_0 +_2 E_6$ | $\underline{E}$ | $\#$ | $e_8$ |
 | 19 | $e_0 +_2 E_6 E_8$ | | $\underline{\#}$ | $r_1$ |
 | 20 | $e_0$ | $\underline{E}$ | $\#$ | $e_1$ |
-| 21 | $e_0 E_1$ | | $\underline{\#}$ | **Aceita** |
+| 21 | $e_0 E_1$ | | $\underline{\#}$ | $\mathit{acc}$ |
 
 : Acompanhamento do algoritmo LR {#tbl-algoritmoLR}
 
@@ -1642,7 +1642,7 @@ $$
 
 Essa característica é responsável pela denominação **análise ascendente (*bottom-up*)**, pois a estrutura sintática é construída progressivamente a partir dos símbolos da entrada até alcançar o símbolo inicial da gramática.
 
-### Construção da Tabela de Análise Sintática LR
+### Construção da tabela de análise sintática LR
 
 Já dispomos de um método automático para realizar a análise sintática de linguagens de programação: o **algoritmo de análise LR(k)**. Nesse método, o processo de reconhecimento da sintaxe é orientado por uma **tabela de análise**, construída a partir da gramática que descreve a linguagem.
 
@@ -2000,7 +2000,7 @@ $$
 Nesse item, o símbolo $*$ está **depois** do ponto. Portanto:
 
 $$
-TRANSFERE(K_1,*)=\varnothing.
+TRANSFERE(K_1,*)=\emptyset.
 $$
 
 Esse detalhe é importante: uma transição `TRANSFERE(K,X)` somente existe quando há, no estado atual, pelo menos um item no qual o ponto esteja imediatamente antes de $X$.
@@ -2173,7 +2173,7 @@ O processo de construção da tabela deixa, portanto, de depender de decisões i
 
 C é o conjunto de estado tipo LR(0) da gramática.
 
-[**Exemplo:**]{.underline} 
+**Exemplo**
 
 Para ilustrar a construção da coleção de estados e, posteriormente, da tabela de análise LR, considere a seguinte gramática aumentada:
 
@@ -2381,7 +2381,7 @@ $$
 
 Cada um desses estados corresponde a uma linha da tabela de análise LR. As transferências determinadas pela função $TRANSFERE$ permitem preencher as células correspondentes aos deslocamentos e às transições entre estados.
 
-### Construção da tabela de análise
+#### Construção da tabela de análise
 
 A definição das ações de deslocamento e redução da tabela LR é realizada a partir dos resultados dos cálculos da coleção de estados da gramática. Os **deslocamentos** (*shift*) são determinados pela função de transição $\operatorname{TRANSFERE}(e_j,x)=e_i$. Assim, quando existe uma transição do estado $e_j$ para o estado $e_i$ ao consumir o símbolo $x$, na linha correspondente ao estado $e_j$ e na coluna correspondente ao símbolo $x$ da tabela, é inserida a operação $e_i$, indicando que o analisador deve consumir o símbolo $x$ e empilhar o estado $e_i$. Já as **reduções** (*reduce*) são determinadas pelos estados que contêm itens completos. Por exemplo, se o estado $e_j$ contém o item $A \rightarrow \alpha\bullet$ e essa regra se refere a produção $r_i$, então, para cada símbolo $x \in FOLLOW(A)$, na linha correspondente ao estado $e_j$ e na coluna correspondente a $x$, insere-se a ação $r_i$, indicando que o analisador deve realizar uma redução utilizando a regra de produção $i$. Dessa forma, os deslocamentos são obtidos diretamente das transições entre os estados, enquanto as reduções são determinadas pelos itens completos e pelo conjunto $FOLLOW$ do não terminal produzido.
 
@@ -2391,7 +2391,7 @@ Para a gramática considerada, a tabela obtida é:
 | **Tabela** | $E$ | $+$ | $*$ | $a$ | $b$ | $\#$ |
 |:----------:|:---:|:---:|:---:|:---:|:---:|:---:|
 | $e_0$ | $e_1$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
-| $e_1$ | | | | | | $a$ |
+| $e_1$ | | | | | | $\mathit{acc}$ |
 | $e_2$ | $e_6$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
 | $e_3$ | $e_7$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
 | $e_4$ | | $r_3$ | $r_3$ | $r_3$ | $r_3$ | $r_3$ |
@@ -2403,7 +2403,7 @@ Para a gramática considerada, a tabela obtida é:
 
 : Tabela de análise LR {#tbl-tabela-lr}
 
-Nessa tabela, $e_i$ representa uma transição ou um estado a ser empilhado, enquanto $r_j$ representa uma redução utilizando a produção de número $j$. A ação $a$ indica que a sentença foi aceita.
+Nessa tabela, $e_i$ representa uma transição ou um estado a ser empilhado, enquanto $r_j$ representa uma redução utilizando a produção de número $j$. A ação $\mathit{acc}$ indica que a sentença foi aceita.
 
 Os estados $e_4$, $e_5$, $e_8$ e $e_9$ possuem apenas itens completos. Consequentemente, nesses estados o analisador está diante de uma estrutura que corresponde completamente ao lado direito de uma produção. Por isso, esses estados estão associados a operações de redução.
 
@@ -2425,7 +2425,7 @@ $$
 
 Em vez disso, a combinação do estado $e_1$ com o símbolo $\#$ corresponde diretamente à ação de **aceitação** da tabela.
 
-### Observações sobre a coleção de estados
+#### Observações sobre a coleção de estados
 
 A construção apresentada permite observar algumas propriedades importantes do processo de geração da tabela LR.
 
@@ -2476,7 +2476,7 @@ O simulador apresentado a seguir implementa esse processo de forma automática. 
 ::: {.simulacao url="/p5js/lr/" height="600" image="/printscreen/lr.png" qrcode="/qrcode/lr.png"}
 :::
 
-## Yacc/Bison – Geradores de Analisadores Sintáticos
+## Yacc/Bison – geradores de analisadores sintáticos
 
 Ferramentas como **Yacc** (*Yet Another Compiler Compiler*) e **Bison** são geradores de analisadores sintáticos. A partir de uma especificação gramatical, essas ferramentas constroem automaticamente um analisador, normalmente baseado em técnicas de análise sintática ascendente da família LR [@levine].
 
@@ -2798,7 +2798,7 @@ bison -Wcounterexamples parser.y
 Essa opção solicita a apresentação de exemplos de cadeias que demonstram os conflitos encontrados, auxiliando na compreensão e na correção da gramática.
 
 
-## Arquivo de especificação para Bison
+### Arquivo de especificação para Bison
 
 O **Bison** é um gerador de analisadores sintáticos que recebe como entrada um arquivo contendo a especificação de uma gramática livre de contexto e produz código-fonte em linguagem C ou C++. Esse código implementa um analisador sintático capaz de reconhecer cadeias pertencentes à linguagem definida pela gramática.
 
@@ -2824,7 +2824,7 @@ Um arquivo de especificação Bison possui três seções principais, separadas 
 
 Cada uma dessas seções possui uma finalidade específica.
 
-### 1. Seção de definições e declarações
+#### Seção de definições e declarações
 
 A primeira seção contém as declarações necessárias à construção do analisador sintático. Pode incluir código C, declarações de variáveis globais, inclusão de bibliotecas e definições de funções auxiliares.
 
@@ -2871,7 +2871,7 @@ Nesse caso, são declarados quatro tokens e estabelecidas regras de precedência
 
 Quando são utilizados caracteres literais diretamente nas produções, como `'+'`, `'-'` e `'a'`, não é necessário declarar esses caracteres com `%token`. O analisador léxico deve simplesmente retornar o código correspondente ao caractere.
 
-### 2. Seção de regras gramaticais
+#### Seção de regras gramaticais
 
 A segunda seção começa após o primeiro delimitador `%%` e contém as produções da gramática.
 
@@ -2954,7 +2954,7 @@ Nesse caso, o token `NUM` e o não terminal `expr` possuem valores semânticos d
 
 As ações semânticas são fundamentais na construção de compiladores, pois permitem realizar operações como avaliação de expressões, construção de árvores sintáticas, verificação de informações e geração de código intermediário.
 
-### 3. Seção de subrotinas do usuário
+#### Seção de subrotinas do usuário
 
 A terceira seção começa após o segundo delimitador `%%`. Nela são incluídas as funções auxiliares necessárias à execução do analisador sintático.
 
@@ -2995,7 +2995,7 @@ A função `yyparse()` é gerada automaticamente pelo Bison e implementa o algor
 
 É importante observar que o Bison não gera automaticamente um analisador léxico completo. A função `yylex()` precisa ser implementada pelo programador ou gerada por uma ferramenta específica, como o Flex.
 
-### Exemplo 1 – Gramática recursiva
+### Exemplo: gramática recursiva
 
 Considere a seguinte especificação:
 
@@ -3017,7 +3017,7 @@ $$
 S\rightarrow aSc \mid b
 $$
 
-A primeira produção é recursiva, pois o não terminal \(S\) aparece novamente no lado direito. A segunda produção estabelece a condição de término da recursão.
+A primeira produção é recursiva, pois o não terminal $S$ aparece novamente no lado direito. A segunda produção estabelece a condição de término da recursão.
 
 A linguagem gerada por essa gramática é:
 
@@ -3031,7 +3031,7 @@ $$
 b,\quad abc,\quad aabcc,\quad aaabccc
 $$
 
-Por exemplo, a cadeia \(aaabccc\) pode ser gerada pela seguinte derivação:
+Por exemplo, a cadeia $aaabccc$ pode ser gerada pela seguinte derivação:
 
 $$
 \begin{aligned}
@@ -3046,7 +3046,7 @@ O exemplo ilustra como uma gramática recursiva pode ser especificada no Bison e
 
 Como a gramática não apresenta ambiguidades nem conflitos para a análise LR utilizada pelo Bison, o analisador pode ser gerado sem conflitos.
 
-### Exemplo 2 – Gramática ambígua e conflito deslocamento-redução
+### Exemplo: gramática ambígua e conflito deslocamento-redução
 
 Considere agora a seguinte gramática:
 
@@ -3116,7 +3116,7 @@ warning: 1 shift/reduce conflict [-Wconflicts-sr]
 
 A mensagem informa que foi identificado um conflito entre deslocamento e redução.
 
-### Exemplo 3 – Resolução do conflito por associatividade
+### Exemplo: resolução do conflito por associatividade
 
 O conflito do exemplo anterior pode ser resolvido declarando explicitamente a associatividade do operador de subtração.
 
@@ -3359,7 +3359,7 @@ State 4 conflicts: 1 shift/reduce
 A representação mostra que, no estado 4, o analisador possui duas possibilidades para o terminal '-':
 
 - Realizar um deslocamento, avançando para outro estado.
-- Realizar uma redução utilizando a produção \(E\rightarrow E-E\).
+- Realizar uma redução utilizando a produção $E\rightarrow E-E$.
 
 A existência dessas duas ações para a mesma situação caracteriza o conflito deslocamento-redução.
 
@@ -3379,7 +3379,7 @@ Para isso, recomenda-se utilizar conjuntamente os três recursos:
 
 Uma distinção importante para o estudo de compiladores: o autômato gerado pelo Bison não é o AFD que reconhece diretamente as cadeias da linguagem. Ele é o autômato de estados LR utilizado na implementação do analisador sintático.
 
-**Gerar analisador, relatorio e autômato**
+**Gerar analisador, relatório e autômato**
 
 ```
 bison -Wall -Wcounterexamples \
@@ -3388,7 +3388,7 @@ bison -Wall -Wcounterexamples \
       -d exemplo.y
 ```
 
-**Visualizar o automato**
+**Visualizar o autômato**
 
 ```
 xdot exemplo.dot
@@ -3401,9 +3401,9 @@ dot -Tsvg exemplo.dot -o exemplo.svg
 ```
 
 
-## PROJETO PARTE 2 - Construção do Analisador Sintático
+## Projeto, parte 2: construção do analisador sintático
 
-Na **Parte 1**, foi implementada uma versão do analisador léxico responsável por percorrer o programa fonte e identificar os tokens presentes na entrada. Para algumas classes de tokens, como `T_NUMERO` e `T_IDENTIF`, o analisador léxico também armazena, na variável global `atomo`, o lexema correspondente ao token reconhecido. Dessa forma, além de identificar a classe léxica do elemento encontrado, o analisador mantém a informação necessária para que esse lexema possa ser utilizada nas etapas posteriores do processo de compilação.
+Na **Parte 1**, foi implementada uma versão do analisador léxico responsável por percorrer o programa-fonte e identificar os tokens presentes na entrada. Para algumas classes de tokens, como `T_NUMERO` e `T_IDENTIF`, o analisador léxico também armazena, na variável global `atomo`, o lexema correspondente ao token reconhecido. Dessa forma, além de identificar a classe léxica do elemento encontrado, o analisador mantém a informação necessária para que esse lexema possa ser utilizada nas etapas posteriores do processo de compilação.
 
 Nesta **segunda etapa**, o analisador léxico será integrado ao analisador sintático, que será gerado automaticamente a partir da especificação da gramática utilizando a ferramenta **Bison**. O objetivo é avançar da identificação isolada dos tokens para o reconhecimento da estrutura sintática dos programas escritos na linguagem definida para o projeto.
 
@@ -3445,7 +3445,7 @@ Entretanto, essa simplificação também introduz desafios na definição da gra
 Assim, nesta etapa do projeto, o foco passa da identificação individual dos tokens para a **análise da sequência de tokens como uma estrutura sintática**. O analisador léxico desenvolvido na etapa anterior fornecerá os tokens ao Bison por meio da função `yylex()`, enquanto o analisador sintático gerado pelo Bison utilizará esses tokens para verificar se o programa está de acordo com a gramática da linguagem `Simples`.
 
 
-### Gramática da linguagem simples
+### Gramática da linguagem Simples
 
 Usando a notação apresentada neste livro, a gramática da linguagem Simples é:
 
@@ -3627,7 +3627,7 @@ termo
     ; 
 ```
 
-#### Codigos fontes
+### Códigos-fonte
 
 
 O arquivo `lexico.l` define o **analisador léxico**, responsável por ler a sequência de caracteres do programa-fonte, reconhecer os lexemas e convertê-los nos tokens utilizados pelo analisador sintático. Na seção inicial (`%{ ... %}`), é incluído o arquivo `sintatico.h`, que contém as definições dos tokens gerados pelo Bison, além da declaração da função `erro_lexico()`. As expressões regulares `identificador`, `numero`, `espaco` e `novalinha` definem padrões para identificadores, números, espaços em branco e quebras de linha. Entre os delimitadores `%%` são especificadas as regras léxicas: palavras reservadas, operadores, símbolos lógicos e demais elementos da linguagem são reconhecidos e associados aos respectivos tokens, como `T_PROG`, `T_INICIO` e `T_NUMERO`; espaços e quebras de linha são simplesmente ignorados, enquanto identificadores e números são reconhecidos por meio das expressões regulares previamente definidas. Qualquer caractere que não corresponda a uma dessas regras é tratado como **erro léxico** pela função `erro_lexico()`, que informa o símbolo desconhecido e encerra a execução. Por fim, a função `yywrap()` informa ao Flex que não há mais arquivos de entrada a serem processados.
@@ -3947,9 +3947,9 @@ limpa: ;\
 
 ```
 
-### Simulador do Analisador Sintático para Linguagem Simples
+### Simulador do analisador sintático para linguagem Simples
 
-O exemplo interativo a seguir, demonstra o processo de construção da árvore sintática para um programa. Para o programa fonte digitado, após clicar no botão 'Construir Árvore', são gerados e calculados os tokens e os nós da árvore sintática. As folhas da árvore estão relacionadas as informações do código.
+O exemplo interativo a seguir, demonstra o processo de construção da árvore sintática para um programa. Para o programa-fonte digitado, após clicar no botão 'Construir Árvore', são gerados e calculados os tokens e os nós da árvore sintática. As folhas da árvore estão relacionadas as informações do código.
 
 ::: {.simulacao url="/p5js/syntaxTree/" height="400" image="/printscreen/syntaxTree.png" qrcode="/qrcode/syntaxTree.png"}
 :::
@@ -4018,6 +4018,6 @@ Reconhecer a estrutura de um programa, porém, não é suficiente para executá-
 
 11. Utilize o lema do bombeamento para linguagens livres de contexto para provar que $\{a^ib^jc^k\mid 0\leq i\leq j\leq k\}$ não é livre de contexto.
 
-12. Considere a gramática de comandos condicionais $C\rightarrow\mathtt{if}\;E\;\mathtt{then}\;C\mid\mathtt{if}\;E\;\mathtt{then}\;C\;\mathtt{else}\;C\mid\mathtt{outro}$. Explique o conflito empilha-reduz que ela provoca em um analisador LR, como o Bison o resolve por padrão e como esse conflito pode ser tratado com declarações de precedência.
+12. Considere a gramática de comandos condicionais $C\rightarrow\mathtt{if}\;E\;\mathtt{then}\;C\mid\mathtt{if}\;E\;\mathtt{then}\;C\;\mathtt{else}\;C\mid\mathtt{outro}$. Explique o conflito deslocamento-redução que ela provoca em um analisador LR, como o Bison o resolve por padrão e como esse conflito pode ser tratado com declarações de precedência.
 
 13. Estenda a gramática da linguagem Simples com um comando `repita <lista de comandos> ate <expressão>`. Escreva as novas produções, inclua o comando no arquivo `sintatico.y` do projeto e teste-o com um programa de exemplo.

@@ -1,4 +1,4 @@
-# O Ambiente de Execução e a Implementação de Subprogramas {#sec-execucao}
+# O ambiente de execução e a implementação de subprogramas {#sec-execucao}
 
 ![](/chapters/images/projetos.png){fig-align="center" width=70%}
 
@@ -343,21 +343,21 @@ A construção do registro de ativação na MVS começa com a reserva de uma pos
 
 Em seguida, os valores dos $n$ argumentos da chamada são empilhados, na ordem estabelecida pela implementação da MVS. Esses valores serão utilizados para inicializar os parâmetros formais ($P_1$, $P_2$,...,$P_n$) da rotina chamada. Dessa maneira, os argumentos ficam disponíveis na pilha para serem acessados durante a execução da rotina.
 
-Antes de transferir o controle para a rotina, é necessário preservar as informações que permitem retomar a execução no ponto em que a chamada ocorreu. Para isso, o endereço de retorno ($i+2$) — isto é, o endereço da instrução que deverá ser executada após o término da rotina — é armazenado na pilha. Também é preservado o valor anterior do registrador `D`, que representa o contexto da rotina chamadora. Essas informações possibilitam restaurar o estado de execução anterior quando a rotina terminar.
+Antes de transferir o controle para a rotina, é necessário preservar as informações que permitem retomar a execução no ponto em que a chamada ocorreu. Para isso, o endereço de retorno ($i+2$) — isto é, o endereço da instrução que deverá ser executada após o término da rotina — é armazenado na pilha. Também é preservado o valor anterior do registrador `d`, que representa o contexto da rotina chamadora. Essas informações possibilitam restaurar o estado de execução anterior quando a rotina terminar.
 
-Após salvar essas informações, o registrador `D` é atualizado para apontar para a posição da pilha que servirá como referência para o novo registro de ativação. A partir desse ponto, são organizadas as $m$ variáveis locais ($L_1$, $L_2$,...,$L_m$) e $k$ os valores temporários ($T_1$, $T_2$, ..., $T_k$) necessários à execução da rotina. Os temporários são utilizados, por exemplo, para armazenar resultados intermediários produzidos durante a avaliação de expressões.
+Após salvar essas informações, o registrador `d` é atualizado para apontar para a posição da pilha que servirá como referência para o novo registro de ativação. A partir desse ponto, são organizadas as $m$ variáveis locais ($L_1$, $L_2$,...,$L_m$) e os $k$ valores temporários ($T_1$, $T_2$, ..., $T_k$) necessários à execução da rotina. Os temporários são utilizados, por exemplo, para armazenar resultados intermediários produzidos durante a avaliação de expressões.
 
-Ao final da execução da rotina, o processo de encerramento recupera as informações preservadas durante a chamada. O valor do registrador `D` correspondente ao contexto anterior pode ser recuperado da posição `M[D-1]`, enquanto o endereço de retorno do programa é recuperado da posição `M[D-2]`. Em seguida, a pilha é ajustada para remover os elementos utilizados pelo registro de ativação, incluindo os dados de controle e os demais valores associados à execução da rotina.
+Ao final da execução da rotina, o processo de encerramento recupera as informações preservadas durante a chamada. O valor do registrador `d` correspondente ao contexto anterior pode ser recuperado da posição `M[d-1]`, enquanto o endereço de retorno do programa é recuperado da posição `M[d-2]`. Em seguida, a pilha é ajustada para remover os elementos utilizados pelo registro de ativação, incluindo os dados de controle e os demais valores associados à execução da rotina.
 
-Considerando que esses elementos ocupam as posições previstas pela convenção de chamada da MVS, a remoção dos  `n` valores dos parâmetros mais as duas posições (`D` anterior e `i+2`), isto é `n+2` valores, permite descartar os elementos do registro de ativação sem eliminar o valor de retorno, quando houver. Assim, se a rotina for uma função, o resultado permanece no topo da pilha, disponível para ser utilizado pela expressão que contém a chamada. Se a rotina for um procedimento, não há valor de retorno a preservar.
+Considerando que esses elementos ocupam as posições previstas pela convenção de chamada da MVS, a remoção dos  `n` valores dos parâmetros mais as duas posições (`d` anterior e `i+2`), isto é `n+2` valores, permite descartar os elementos do registro de ativação sem eliminar o valor de retorno, quando houver. Assim, se a rotina for uma função, o resultado permanece no topo da pilha, disponível para ser utilizado pela expressão que contém a chamada. Se a rotina for um procedimento, não há valor de retorno a preservar.
 
 Esse mecanismo permite que chamadas de rotinas sejam executadas de maneira aninhada e recursiva. Cada chamada estabelece um novo contexto de execução, preservando as informações necessárias para que, ao terminar, o controle retorne corretamente à rotina chamadora.
 
-### Extensão da Máquina Virtual para Suporte a Subprogramas
+### Extensão da máquina virtual para suporte a subprogramas
 
 A tradução de programas que utilizam funções e procedimentos exige que a máquina virtual ofereça mecanismos para realizar chamadas de subprogramas, transferir argumentos, preservar o contexto de execução e retornar ao ponto em que a chamada foi realizada.
 
-Para implementar essas funcionalidades, a máquina virtual MVS é estendida com um conjunto de instruções específicas para manipulação de variáveis locais, acesso indireto à memória, gerenciamento dos registros de ativação e controle da execução de subprogramas.
+Para implementar essas funcionalidades, a MVS é estendida com um conjunto de instruções específicas para manipulação de variáveis locais, acesso indireto à memória, gerenciamento dos registros de ativação e controle da execução de subprogramas.
 
 A implementação utiliza a pilha de execução para armazenar informações necessárias às chamadas de funções e procedimentos. Cada chamada estabelece um novo contexto de execução, denominado **registro de ativação**, que contém informações associadas à execução da rotina, como parâmetros, variáveis locais e informações de controle.
 
@@ -483,7 +483,7 @@ De maneira geral, o processo pode ser dividido nas seguintes etapas:
 A utilização de registros de ativação na pilha permite que uma mesma rotina seja chamada várias vezes, inclusive durante sua própria execução. Essa característica é fundamental para implementar procedimentos aninhados e algoritmos recursivos.
 
 
-### Projeto de compilador com funções, procedimentos e passagem de parâmetros
+## Projeto, parte 4: funções, procedimentos e passagem de parâmetros
 
 Nos capítulos anteriores, desenvolvemos os principais componentes de um compilador para uma linguagem de programação simples: análise léxica, análise sintática, análise semântica e geração de código para a Máquina Virtual Simples (MVS). A linguagem implementada permite declarar variáveis, realizar operações aritméticas e lógicas, executar comandos de atribuição e utilizar estruturas de controle, como seleção e repetição.
 
@@ -545,7 +545,7 @@ Os **parâmetros formais** são os identificadores declarados na definição da 
 Os **argumentos efetivos** são os valores ou as expressões fornecidos no momento da chamada. Por exemplo:
 
 ```{.simples}
-resultado <- soma(10, 20)
+resultado <- soma(10 20)
 ```
 
 Nessa chamada, `10` e `20` são os argumentos efetivos correspondentes aos parâmetros formais `a` e `b`.
@@ -564,7 +564,7 @@ Considere a seguinte chamada:
 resultado <- soma(10)
 ```
 
-Se a função exigir dois parâmetros, a chamada apresenta um erro semântico, pois a quantidade de argumentos é insuficiente. Da mesma forma, uma chamada como `soma(10, verdadeiro)` será inválida se o segundo parâmetro exigir um valor inteiro e a linguagem não permitir a conversão do valor lógico.
+Se a função exigir dois parâmetros, a chamada apresenta um erro semântico, pois a quantidade de argumentos é insuficiente. Da mesma forma, uma chamada como `soma(10 V)` será inválida se o segundo parâmetro exigir um valor inteiro e a linguagem não permitir a conversão do valor lógico.
 
 Essas verificações dependem das informações armazenadas na tabela de símbolos. Portanto, a representação dos identificadores deverá ser ampliada para registrar não apenas as variáveis, mas também as funções e os procedimentos, incluindo suas listas de parâmetros e, no caso das funções, o tipo de retorno.
 
@@ -593,7 +593,7 @@ a <- 5
 incrementa(a)
 ```
 
-Com passagem por valor, o procedimento recebe uma cópia do valor `5`. Ao executar `x = x + 1`, o parâmetro local passa a valer `6`, mas a variável `a` permanece com o valor `5`.
+Com passagem por valor, o procedimento recebe uma cópia do valor `5`. Ao executar `x <- x + 1`, o parâmetro local passa a valer `6`, mas a variável `a` permanece com o valor `5`.
 
 Esse mecanismo exige que o compilador transmita o valor do argumento e que o ambiente de execução disponibilize um espaço de armazenamento para o parâmetro formal.
 
@@ -806,7 +806,7 @@ Para evitar que o programa execute o corpo de uma função apenas por ele aparec
 Uma função precisa devolver um valor compatível com o tipo declarado. O comando de atribuição para variável com o nome da função pode ser utilizado para indicar o resultado:
 
 ```{.simples}
-func inteiro soma(inteiro a, inteiro b)
+func inteiro soma(inteiro a inteiro b)
 inicio
     soma <- a + b
 fimfunc
@@ -835,7 +835,7 @@ Uma chamada a `mensagem()` executa o corpo do procedimento e, ao final, retorna 
 
 Apresentamos, a seguir, alguns exemplos de tradução que podem servir de referência para o desenvolvimento do compilador, contemplando a tradução de procedimentos e funções com passagem de parâmetros por valor ou por referência. Para ilustrar esse processo, as imagens seguintes apresentam os valores registrados na tabela de símbolos durante a declaração das rotinas e após sua conclusão, quando o compilador retorna ao contexto global.
 
-**Exemplo 1**
+#### Exemplo 1
 
 ```{.simples}
 programa parametros
@@ -851,7 +851,7 @@ inicio
   somatudo(10 3 4 8)
 fimprograma
 ```
-A Figura @fig-exemplo1 ilustra o comportamento da tabela de símbolos durante a compilação da declaração do procedimento `somatudo`. Inicialmente, ao identificar a declaração da rotina, o compilador registra uma entrada correspondente ao procedimento e, em seguida, inclui os seus quatro parâmetros (`a`, `b`, `c` e `d`). Para cada parâmetro, são armazenadas informações como nome, tipo, endereço relativo, escopo, categoria e mecanismo de passagem. Nesse exemplo, todos os parâmetros são do tipo inteiro e são passados por valor (`val`).
+A @fig-exemplo1 ilustra o comportamento da tabela de símbolos durante a compilação da declaração do procedimento `somatudo`. Inicialmente, ao identificar a declaração da rotina, o compilador registra uma entrada correspondente ao procedimento e, em seguida, inclui os seus quatro parâmetros (`a`, `b`, `c` e `d`). Para cada parâmetro, são armazenadas informações como nome, tipo, endereço relativo, escopo, categoria e mecanismo de passagem. Nesse exemplo, todos os parâmetros são do tipo inteiro e são passados por valor (`val`).
 
 Durante a compilação do corpo do procedimento, os parâmetros permanecem registrados na tabela de símbolos e associados ao escopo local da rotina (`L`). Os endereços relativos atribuídos aos parâmetros são utilizados pelo compilador para orientar o acesso aos respectivos valores durante a execução. Além disso, a entrada do procedimento contém informações sobre sua identificação, seu rótulo (`L1`) para onde deve ser desviada a execução na chamada da rotina, a quantidade de parâmetros (`npar = 4`) e suas respectivas características de passagem, representadas na coluna lista de parâmetros `lpar` (onde `i` ou `l` indica o tipo do parâmetro, inteiro ou lógico, respectivamente e `v` ou `r`, indica o tipo de passagem, valor ou referência, respectivamente).
 
@@ -886,7 +886,7 @@ L0	NADA
 
 O código apresentado corresponde à tradução do programa que declara e utiliza o procedimento `somatudo`, responsável por receber quatro parâmetros inteiros, calcular a soma de seus valores e apresentar o resultado na saída padrão. A tradução é organizada em duas partes: a implementação do procedimento e o programa principal, que realiza sua chamada.
 
-_Inicialização e desvio para o programa principal_
+##### Inicialização e desvio para o programa principal
 
 ```{.mvs}
     INPP
@@ -895,7 +895,7 @@ _Inicialização e desvio para o programa principal_
 
 A instrução `INPP` inicializa a execução do programa, preparando as estruturas necessárias para o seu funcionamento. Em seguida, `DSVS L0` realiza um desvio incondicional para o rótulo `L0`, evitando que o fluxo de execução passe diretamente pelo código do procedimento. Essa estratégia permite que a execução comece pelo programa principal, deixando o corpo do procedimento disponível para ser executado somente quando ocorrer uma chamada.
 
-_Implementação do procedimento `somatudo`_
+##### Implementação do procedimento `somatudo`
 
 ```{.mvs}
 L1  ENSP
@@ -922,7 +922,7 @@ a+b+c+d
 
 Após o cálculo, a instrução `ESCR` apresenta o resultado na saída padrão. Finalmente, `RTSP 4` encerra a execução do procedimento e retorna ao ponto de chamada, considerando a quantidade de quatro parâmetros utilizados pela rotina.
 
-_Execução do programa principal_
+##### Execução do programa principal
 
 ```{.mvs}
 L0  NADA
@@ -943,7 +943,7 @@ A instrução `DSVS L1` transfere o fluxo de execução para o endereço identif
 
 Por fim, `FIMP` indica o término da execução do programa.
 
-_Resultado da execução_
+##### Resultado da execução
 
 A @fig-registro-mvs1 apresenta a configuração da MVS no instante imediatamente anterior à execução da primeira instrução do subprograma somatudo. Na pilha de dados M, observa-se a formação do registro de ativação correspondente à chamada `somatudo(10 3 4 8)`. Estão indicados os valores passados como argumentos (`10`, `3`, `4` e `8`), que serão associados, em ordem inversa à sua inserção na pilha, aos respectivos parâmetros formais (`a`, `b`, `c` e `d`). O registro também contém o endereço de retorno (`19`), que indica a instrução a ser executada após o encerramento do subprograma, e o valor do contexto anterior (`d' = -1`), utilizado para recuperar o contexto de execução da rotina chamadora. 
 
@@ -951,7 +951,7 @@ A @fig-registro-mvs1 apresenta a configuração da MVS no instante imediatamente
 
 Esse exemplo demonstra como o compilador traduz a declaração de um procedimento e sua respectiva chamada, incluindo a organização dos parâmetros na pilha, o acesso aos valores por meio de endereços relativos, o desvio para a rotina e o retorno ao fluxo de execução do programa principal.
 
-**Exemplo 2**
+#### Exemplo 2
 
 ```{.simples}
 programa rotina
@@ -976,9 +976,9 @@ inicio
 fimprograma
 ```
 
-A Figura @fig-exemplo2 apresenta a organização da tabela de símbolos durante a compilação da declaração do procedimento `p`, que possui um parâmetro passado por referência e uma variável local. O exemplo permite observar como o compilador registra as variáveis globais, as informações da rotina, os parâmetros e as variáveis locais, bem como o comportamento da tabela de símbolos após o encerramento da declaração do procedimento.
+A @fig-exemplo2 apresenta a organização da tabela de símbolos durante a compilação da declaração do procedimento `p`, que possui um parâmetro passado por referência e uma variável local. O exemplo permite observar como o compilador registra as variáveis globais, as informações da rotina, os parâmetros e as variáveis locais, bem como o comportamento da tabela de símbolos após o encerramento da declaração do procedimento.
 
-_Variáveis globais e declaração do procedimento_
+##### Variáveis globais e declaração do procedimento
 
 Inicialmente, o programa declara duas variáveis inteiras, `x` e `y`, que são registradas na tabela de símbolos com os seguintes valores:
 
@@ -997,7 +997,7 @@ Na sequência, o compilador identifica a declaração do procedimento `p`, cujo 
 - **npar**: quantidade de parâmetros, nesse caso, `1`.
 - **lpar**: informações sobre os parâmetros, representadas por `(i,r)`, indicando que o parâmetro é do tipo inteiro (`i`) e utiliza passagem por referência (`r`).
 
-_Parâmetros e variáveis locais do procedimento_
+##### Parâmetros e variáveis locais do procedimento
 
 Durante a compilação do corpo do procedimento, o compilador registra também os identificadores pertencentes ao escopo local (`L`). Nesse exemplo, são registradas duas entradas:
 
@@ -1006,7 +1006,7 @@ Durante a compilação do corpo do procedimento, o compilador registra também o
 
 É importante observar que, embora `s` seja um parâmetro formal, ele também é registrado na tabela de símbolos como uma entidade pertencente ao escopo local do procedimento. A informação sobre o mecanismo de passagem é armazenada separadamente, permitindo ao compilador distinguir parâmetros passados por valor daqueles passados por referência.
 
-_Tabela de símbolos após o encerramento do procedimento_
+##### Tabela de símbolos após o encerramento do procedimento
 
 A segunda tabela apresenta a situação após a compilação da declaração do procedimento, quando o compilador encontra a instrução `fimproc`.
 
@@ -1016,7 +1016,7 @@ Entretanto, permanecem na tabela as entradas referentes às variáveis globais `
 
 Essa preservação é necessária porque o procedimento poderá ser chamado em diferentes pontos do programa, e o compilador precisa consultar suas informações para verificar a quantidade, os tipos e os mecanismos de passagem dos argumentos utilizados nas chamadas.
 
-_A passagem por referência_
+##### A passagem por referência
 
 O exemplo também ilustra a diferença entre o registro de um parâmetro passado por referência e o de uma variável local. Enquanto o parâmetro `s` possui o mecanismo `ref` e utiliza um endereço relativo negativo, a variável `z` é armazenada diretamente no ambiente local do procedimento.
 
@@ -1072,11 +1072,11 @@ L0	NADA
 	FIMP
 ```
 
-O código apresentado corresponde à tradução para a máquina virtual MVS de um programa que declara um procedimento recursivo `p`, cujo parâmetro inteiro `s` é passado por referência. O procedimento também utiliza uma variável local `z` e uma variável global `y`.
+O código apresentado corresponde à tradução para a MVS de um programa que declara um procedimento recursivo `p`, cujo parâmetro inteiro `s` é passado por referência. O procedimento também utiliza uma variável local `z` e uma variável global `y`.
 
 A implementação contém uma estrutura condicional que verifica se o parâmetro `s` é menor que dois. Caso a condição seja verdadeira, atribui o valor um à variável global `y`. Caso contrário, calcula um novo valor para `z`, realiza uma chamada recursiva e, após o retorno, multiplica o resultado armazenado em `y` pelo valor de `s`.
 
-_Inicialização do programa_
+##### Inicialização do programa
 
 ```{.mvs}
     INPP
@@ -1086,7 +1086,7 @@ _Inicialização do programa_
 
 A instrução `INPP` inicializa a execução do programa. Em seguida, `AMEM 2` reserva duas posições de memória para as variáveis globais `x` e `y`. A instrução `DSVS L0` realiza um desvio incondicional para o início do programa principal, evitando que a execução passe diretamente pelo código do procedimento.
 
-_Implementação do procedimento recursivo_
+##### Implementação do procedimento recursivo
 
 O procedimento é identificado pelo rótulo `L1` e possui um parâmetro inteiro `s`, passado por referência, e uma variável local `z`.
 
@@ -1107,7 +1107,7 @@ A instrução `CMME` compara os dois valores, verificando se `s` é menor que do
 
 Dessa maneira, o procedimento apresenta dois caminhos de execução, determinados pelo resultado da comparação.
 
-_Primeiro caminho: quando s é menor que 2_
+##### Primeiro caminho: quando s é menor que 2
 
 ```{.mvs}
     CRCT    1
@@ -1125,7 +1125,7 @@ $$ y \leftarrow 1 $$
 
 Em seguida, `DSVS L3` realiza um desvio para o rótulo `L3`, evitando a execução do trecho correspondente ao outro caminho da condição.
 
-_Segundo caminho: quando s é maior ou igual a 2_
+##### Segundo caminho: quando s é maior ou igual a 2
 
 Quando a condição `s < 2` é falsa, a execução é direcionada para o rótulo `L2`.
 
@@ -1169,7 +1169,7 @@ $$ y \leftarrow y \times s $$
 
 Esse trecho demonstra como uma operação pode ser executada após o retorno de uma chamada recursiva.
 
-_Encerramento do procedimento_
+##### Encerramento do procedimento
 
 ```{.mvs}
 L3  NADA
@@ -1185,7 +1185,7 @@ Finalmente, `RTSP 1` encerra a execução da chamada corrente do procedimento e 
 
 Esse mecanismo permite que cada instância do procedimento mantenha seu próprio ambiente de execução, preservando os valores necessários para a continuidade das chamadas anteriores.
 
-_Programa principal_
+##### Programa principal
 
 Após a implementação do procedimento, o código apresenta o programa principal:
 
@@ -1220,7 +1220,7 @@ Após o retorno da chamada, o programa principal apresenta os valores das variá
 
 Finalmente, `DMEM 2` libera as posições de memória reservadas para as variáveis globais, e `FIMP` encerra a execução.
 
-_Análise do comportamento do programa_
+##### Análise do comportamento do programa
 
 O procedimento `p` calcula, na variável global `y`, o fatorial do valor recebido em `s`. Considerando a atribuição inicial `x <- 4`, a execução segue o seguinte caminho:
 
@@ -1239,7 +1239,7 @@ Resultado da execução para `x <- 4`:
 | x        | 4     |
 | y        | 24    |
 
-_Saída do programa_
+##### Saída do programa
 
 ```
 4
@@ -1247,7 +1247,7 @@ _Saída do programa_
 ```
 
 
-**Exemplo 3**
+#### Exemplo 3
 
 Para o exemplo:
 
@@ -1319,7 +1319,7 @@ $$ f(n)= \begin{cases} 1, & \text{se } n \leq 0\\\ n \times f(n-1), & \text{se }
 
 A tradução pode ser dividida em três partes: inicialização do programa, implementação da função recursiva e programa principal responsável pela leitura do valor, chamada da função e apresentação do resultado.
 
-_Inicialização do programa_
+##### Inicialização do programa
 
 ```{.mvs}
     INPP
@@ -1331,7 +1331,7 @@ A instrução `INPP` inicializa a execução do programa. Em seguida, `AMEM 1` r
 
 O rótulo `L1`, apresentado posteriormente, identifica o ponto de entrada da função recursiva. Dessa forma, sua execução ocorrerá somente quando houver uma chamada.
 
-_Implementação da função recursiva_
+##### Implementação da função recursiva
 
 O trecho seguinte apresenta a implementação da função responsável pelo cálculo do fatorial:
 
@@ -1349,7 +1349,7 @@ Em seguida, as instruções `CRVL -3` e `CRCT 0` recuperam o valor do parâmetro
 
 O resultado da comparação é utilizado pela instrução `DSVF L2`, que realiza um desvio condicional para o rótulo `L2` caso a condição seja falsa. Portanto, quando o parâmetro for menor ou igual a zero, a execução seguirá diretamente para o tratamento do caso-base da recursão.
 
-_Caso recursivo_
+##### Caso recursivo
 
 Quando o parâmetro é maior que zero, a execução prossegue com as seguintes instruções:
 
@@ -1383,7 +1383,7 @@ Nesse momento, o resultado da chamada recursiva está disponível na pilha. A in
 
 A instrução `ARZL -4` armazena o resultado da multiplicação na posição de memória relativa reservada para o retorno da função. Finalmente, `DSVS L3` desvia a execução para o ponto de encerramento da rotina, evitando que o caso-base seja executado.
 
-_Caso-base da recursão_
+##### Caso-base da recursão
 
 O caso-base é implementado pelo seguinte trecho:
 
@@ -1408,7 +1408,7 @@ L3  NADA
 
 A instrução `NADA` marca o ponto de convergência dos caminhos de execução. Finalmente, `RTSP 1` encerra a execução da função e retorna ao ponto imediatamente posterior à chamada, disponibilizando o resultado calculado e realizando o tratamento da estrutura de chamada, considerando um parâmetro.
 
-_Programa principal_
+##### Programa principal
 
 Após a implementação da função, o código apresenta o programa principal, responsável por obter o valor de entrada, realizar a chamada da função recursiva e apresentar o resultado.
 
@@ -1440,7 +1440,7 @@ Quando a função termina sua execução, a instrução `RTSP 1` retorna ao prog
 
 O resultado da função, deixado no topo da pilha pelo retorno, é consumido por `ESCR`. Finalmente, `DMEM 1` libera a posição de memória da variável global `x`, reservada no início do programa, enquanto `FIMP` encerra a execução do programa.
 
-_Exemplo de execução da função recursiva_
+##### Exemplo de execução da função recursiva
 
 A @fig-registro-mvs2 apresenta a configuração da MVS no instante imediatamente anterior à execução da próxima instrução, após a terceira entrada na rotina recursiva. Nesse momento, a função `fat(2)` já foi chamada a partir do programa principal, seguida pela primeira chamada recursiva, `fat(1)`, e pela segunda chamada recursiva, `fat(0)`, considerando que o valor digitado pelo usuário e armazenado na variável x é igual a 2.
 
@@ -1448,7 +1448,7 @@ Na pilha de dados `M`, observa-se a organização dos registros de ativação co
 
 ![Simulação da execução do exemplo 3 na MVS](/chapters/images/registro-mvs2.png){#fig-registro-mvs2 width="60%"} 
 
-Esse exemplo permite observar aspectos importantes da tradução de funções recursivas para a máquina virtual MVS.
+Esse exemplo permite observar aspectos importantes da tradução de funções recursivas para a MVS.
 
 Primeiramente, cada chamada recursiva cria um novo ambiente de execução, preservando os valores dos parâmetros e as informações necessárias para que a execução possa retornar corretamente à chamada anterior. Isso é fundamental, pois cada instância da função possui seu próprio valor de parâmetro e seu próprio resultado parcial.
 
@@ -1495,39 +1495,7 @@ Para consolidar os conceitos, propõe-se ampliar o compilador desenvolvido nos c
 
 **Atividade 7 — Recursão.** Implemente uma função recursiva, como o cálculo do fatorial. Verifique se cada ativação mantém seus parâmetros e endereço de retorno, sem interferir nas ativações anteriores.
 
-## Considerações finais
-
-A inclusão de funções, procedimentos e passagem de parâmetros representa uma evolução importante do projeto de compilador. Esses recursos ampliam a expressividade da linguagem e exigem que o compilador controle não apenas as construções sintáticas e os tipos, mas também a organização dos dados e o fluxo de execução durante as chamadas.
-
-O projeto permite integrar diversos conceitos estudados ao longo do livro: gramáticas livres de contexto, tradução dirigida por sintaxe, análise semântica, tabela de símbolos, geração de código e organização da memória. Ao implementar esses recursos, o estudante passa a compreender como abstrações presentes nas linguagens de alto nível são traduzidas para operações executáveis por uma máquina virtual.
-
-A implementação deve ser realizada de maneira incremental, definindo primeiro a sintaxe e a semântica das novas construções e, em seguida, estabelecendo a convenção de chamada e o código correspondente. Essa etapa se apoia nas instruções para chamadas e retornos acrescentadas à MVS neste capítulo, que estendem a máquina virtual utilizada nos projetos anteriores.
-
-Ao final, o compilador deverá ser capaz de traduzir programas estruturados em subprogramas, verificar a consistência das declarações e chamadas e gerar código que preserve o comportamento esperado durante a execução. Esse resultado constitui uma base para futuras extensões, como parâmetros opcionais, sobrecarga de funções, tipos estruturados e mecanismos mais sofisticados de gerenciamento de memória.
-
-Com este capítulo, completa-se o percurso principal proposto pelo livro: partindo das linguagens regulares e dos autômatos finitos, passando pelas gramáticas livres de contexto, pelos autômatos com pilha e pela máquina de Turing, chegou-se a um compilador completo para a linguagem Simples, capaz de traduzir programas com subprogramas para uma máquina virtual. O simulador apresentado ao final do capítulo reúne as etapas desse compilador em um único ambiente, e o capítulo seguinte propõe projetos para estendê-lo.
-
-## Exercícios
-
-1.  Diferencie a alocação estática, a alocação em pilha e a alocação no *heap*. Dê um exemplo, na linguagem C, de dado armazenado em cada uma dessas áreas.
-
-2.  Desenhe a árvore de ativação para a chamada `fib(4)` de uma função recursiva que calcula os números de Fibonacci, definida por $\mathit{fib}(n)=n$ para $n<2$ e $\mathit{fib}(n)=\mathit{fib}(n-1)+\mathit{fib}(n-2)$ nos demais casos. Qual é o número máximo de registros de ativação presentes simultaneamente na pilha de execução?
-
-3.  Relacione a árvore de ativação do exercício anterior com a evolução da pilha de execução, mostrando o conteúdo da pilha no momento em que a primeira chamada `fib(1)` é ativada.
-
-4.  Quais são os campos de um registro de ativação? Explique a finalidade do elo de controle e do elo de acesso. Em que situações o elo de acesso é necessário? A linguagem Simples, como apresentada neste capítulo, necessita dele? Justifique.
-
-5.  Considere um procedimento `troca`, que recebe dois parâmetros inteiros e troca seus valores. Escreva-o na linguagem Simples, primeiro com passagem por valor e depois com passagem por referência, e explique o efeito de cada versão sobre as variáveis do programa principal.
-
-6.  Explique por que linguagens que permitem recursão necessitam de registros de ativação alocados em pilha, e não de áreas de dados alocadas estaticamente para cada rotina.
-
-7.  Escreva uma função recursiva na linguagem Simples que calcule o fatorial de um número. Compile-a com o simulador do compilador e mostre a evolução da pilha da MVS durante a execução de `fatorial(3)`, identificando os parâmetros, os endereços de retorno e os valores retornados em cada ativação.
-
-8.  Explique como a tabela de símbolos é modificada durante a compilação de uma função com parâmetros e variáveis locais: o que é incluído ao iniciar a declaração da rotina e o que é removido ao encontrar `fimfunc`.
-
-9.  Pesquise os mecanismos de passagem de parâmetros por valor-resultado e por nome. Compare-os com a passagem por valor e por referência, apresentando um exemplo em que os quatro mecanismos produzem resultados diferentes.
-
-## Simulador do compilador
+## Simulador do compilador {#sec-simulador-compilador}
 
 O simulador a seguir permite experimentar as etapas de compilação
 de programas escritos na linguagem `simples`. O ambiente oferece
@@ -1562,3 +1530,35 @@ O Conversor MIPS é um compilador que traduz programas da linguagem Simples para
 Acesso: <https://conversor-codigo-para-maquina-real.vercel.app/>.
 
 ![](/chapters/images/qrcode/conversor-mips.png){width="3cm" fig-align="center" fig-alt="QR code para acesso ao simulador"}
+
+## Considerações finais
+
+A inclusão de funções, procedimentos e passagem de parâmetros representa uma evolução importante do projeto de compilador. Esses recursos ampliam a expressividade da linguagem e exigem que o compilador controle não apenas as construções sintáticas e os tipos, mas também a organização dos dados e o fluxo de execução durante as chamadas.
+
+O projeto permite integrar diversos conceitos estudados ao longo do livro: gramáticas livres de contexto, tradução dirigida por sintaxe, análise semântica, tabela de símbolos, geração de código e organização da memória. Ao implementar esses recursos, o estudante passa a compreender como abstrações presentes nas linguagens de alto nível são traduzidas para operações executáveis por uma máquina virtual.
+
+A implementação deve ser realizada de maneira incremental, definindo primeiro a sintaxe e a semântica das novas construções e, em seguida, estabelecendo a convenção de chamada e o código correspondente. Essa etapa se apoia nas instruções para chamadas e retornos acrescentadas à MVS neste capítulo, que estendem a máquina virtual utilizada nos projetos anteriores.
+
+Ao final, o compilador deverá ser capaz de traduzir programas estruturados em subprogramas, verificar a consistência das declarações e chamadas e gerar código que preserve o comportamento esperado durante a execução. Esse resultado constitui uma base para futuras extensões, como parâmetros opcionais, sobrecarga de funções, tipos estruturados e mecanismos mais sofisticados de gerenciamento de memória.
+
+Com este capítulo, completa-se o percurso principal proposto pelo livro: partindo das linguagens regulares e dos autômatos finitos, passando pelas gramáticas livres de contexto, pelos autômatos com pilha e pela máquina de Turing, chegou-se a um compilador completo para a linguagem Simples, capaz de traduzir programas com subprogramas para uma máquina virtual. O simulador apresentado na @sec-simulador-compilador reúne as etapas desse compilador em um único ambiente, e o capítulo seguinte propõe projetos para estendê-lo.
+
+## Exercícios
+
+1.  Diferencie a alocação estática, a alocação em pilha e a alocação no *heap*. Dê um exemplo, na linguagem C, de dado armazenado em cada uma dessas áreas.
+
+2.  Desenhe a árvore de ativação para a chamada `fib(4)` de uma função recursiva que calcula os números de Fibonacci, definida por $\mathit{fib}(n)=n$ para $n<2$ e $\mathit{fib}(n)=\mathit{fib}(n-1)+\mathit{fib}(n-2)$ nos demais casos. Qual é o número máximo de registros de ativação presentes simultaneamente na pilha de execução?
+
+3.  Relacione a árvore de ativação do exercício anterior com a evolução da pilha de execução, mostrando o conteúdo da pilha no momento em que a primeira chamada `fib(1)` é ativada.
+
+4.  Quais são os campos de um registro de ativação? Explique a finalidade do elo de controle e do elo de acesso. Em que situações o elo de acesso é necessário? A linguagem Simples, como apresentada neste capítulo, necessita dele? Justifique.
+
+5.  Considere um procedimento `troca`, que recebe dois parâmetros inteiros e troca seus valores. Escreva-o na linguagem Simples, primeiro com passagem por valor e depois com passagem por referência, e explique o efeito de cada versão sobre as variáveis do programa principal.
+
+6.  Explique por que linguagens que permitem recursão necessitam de registros de ativação alocados em pilha, e não de áreas de dados alocadas estaticamente para cada rotina.
+
+7.  Escreva uma função recursiva na linguagem Simples que calcule o fatorial de um número. Compile-a com o simulador do compilador e mostre a evolução da pilha da MVS durante a execução de `fatorial(3)`, identificando os parâmetros, os endereços de retorno e os valores retornados em cada ativação.
+
+8.  Explique como a tabela de símbolos é modificada durante a compilação de uma função com parâmetros e variáveis locais: o que é incluído ao iniciar a declaração da rotina e o que é removido ao encontrar `fimfunc`.
+
+9.  Pesquise os mecanismos de passagem de parâmetros por valor-resultado e por nome. Compare-os com a passagem por valor e por referência, apresentando um exemplo em que os quatro mecanismos produzem resultados diferentes.

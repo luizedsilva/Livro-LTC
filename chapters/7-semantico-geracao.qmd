@@ -1,4 +1,4 @@
-# A Análise Semântica e a Geração de Código {#sec-semantico}
+# A análise semântica e a geração de código {#sec-semantico}
 
 ![](/chapters/images/semantico.png){fig-align="center" width=70%}
 
@@ -158,7 +158,7 @@ Considere a seguinte produção de uma gramática para expressões aritméticas:
 
 $$ E \rightarrow E_1 + T $$
 
-Nessa produção, \\(E\\) representa a expressão reconhecida, enquanto \\(E_1\\) e \\(T\\) representam seus componentes. Os índices são utilizados apenas para distinguir ocorrências do mesmo símbolo gramatical.
+Nessa produção, $E$ representa a expressão reconhecida, enquanto $E_1$ e $T$ representam seus componentes. Os índices são utilizados apenas para distinguir ocorrências do mesmo símbolo gramatical.
 
 Podemos associar à produção uma regra semântica que constrói a representação pós-fixada da expressão:
 
@@ -696,7 +696,7 @@ Para um compilador simples, a geração direta facilita o entendimento do proces
 Em ambos os casos, a tradução dirigida por sintaxe estabelece uma ligação explícita entre as regras da gramática e as operações necessárias para traduzir o programa. Essa ligação permite compreender como o compilador passa da identificação das construções sintáticas à produção de instruções que preservam o significado do programa de origem.
 
 
-## PROJETO PARTE 3 - Construção do Analisador Semântico e Geração de Código
+## Projeto, parte 3: construção do analisador semântico e do gerador de código
 
 
 A terceira etapa do projeto consiste em ampliar o compilador da linguagem Simples por meio da inclusão de ações semânticas associadas às regras gramaticais, permitindo incorporar ao processo de compilação as verificações semânticas e a geração de código. Enquanto as etapas anteriores concentraram-se no reconhecimento dos símbolos léxicos e na análise sintática do programa, nesta etapa o compilador passa a considerar também o significado das construções reconhecidas pela gramática.
@@ -718,7 +718,7 @@ O arquivo `sintatico.y` utiliza o Bison para gerar o analisador sintático em C.
 
 Nesse projeto, não é construída uma representação intermediária completa para depois gerar o código. As ações semânticas escrevem diretamente as instruções da MVS no arquivo de saída. Essa escolha simplifica a implementação e permite observar como cada construção da linguagem de origem se transforma em instruções da máquina virtual.
 
-#### O arquivo `utils.c`: estruturas de apoio à análise semântica
+### O arquivo `utils.c`: estruturas de apoio à análise semântica
 
 O arquivo `utils.c` reúne os mecanismos necessários para armazenar informações sobre os identificadores, acompanhar os tipos das expressões e detectar algumas inconsistências semânticas.
 
@@ -767,7 +767,7 @@ Se o identificador não estiver cadastrado, a função comunica o erro por meio 
 
 A tabela de símbolos desempenha, portanto, duas funções importantes: permite verificar se as variáveis foram declaradas e fornece os endereços e tipos necessários às etapas seguintes da compilação.
 
-#### Pilha Semântica
+#### Pilha semântica
 
 A verificação dos tipos das expressões, a resolução de rótulos nas estruturas de seleção e repetição e outras situações da compilação são resolvidas com o auxílio de uma pilha da pilha semântica
 
@@ -833,7 +833,7 @@ int rotulo = 0;      // contador de rotulos
 int tipo;            // tipo da variavel
 ```
 
-A variável `nlinha` é atualizada toda vez que o analisador léxico passa pelo caracter `\\n`. A variável `contavar` controla a quantidade de variáveis declaradas e permite atribuir endereços sequenciais às posições de memória utilizadas pelo programa. A variável `tipo` armazena temporariamente o tipo da declaração em processamento. Já `rotulo` controla a numeração dos rótulos utilizados nos comandos de seleção e repetição.
+A variável `nlinha` é atualizada toda vez que o analisador léxico passa pelo caractere `\\n`. A variável `contavar` controla a quantidade de variáveis declaradas e permite atribuir endereços sequenciais às posições de memória utilizadas pelo programa. A variável `tipo` armazena temporariamente o tipo da declaração em processamento. Já `rotulo` controla a numeração dos rótulos utilizados nos comandos de seleção e repetição.
 
 Os rótulos são necessários porque as estruturas de controle geram desvios no fluxo de execução. Uma instrução condicional pode transferir o controle para uma posição posterior do código, enquanto um laço precisa retornar a uma posição anterior para avaliar novamente sua condição.
 
@@ -1257,49 +1257,7 @@ As variáveis `yyin` e `yyout` são utilizadas para indicar, respectivamente, os
 
 Se o programa estiver correto, o compilador não imprime nada no terminal. Caso contrário, vai terminar na execução de uma das funções de tratamento de erro.
 
-## Considerações finais
-
-Neste capítulo, foram estudadas a análise semântica e a geração de código, etapas que estabelecem a ligação entre a estrutura sintática de um programa e seu comportamento durante a execução. A análise semântica verifica a consistência do programa, como a declaração dos identificadores e a compatibilidade dos tipos, enquanto a geração de código transforma as construções da linguagem em uma representação executável.
-
-A **tradução dirigida por sintaxe** forneceu o mecanismo para integrar essas tarefas à análise sintática. Atributos sintetizados e herdados associam informações aos símbolos da gramática, as definições dirigidas por sintaxe especificam como esses atributos são calculados e os esquemas de tradução determinam o momento em que as ações semânticas são executadas. Esses conceitos foram aplicados, inicialmente, na construção de uma calculadora com Lex/Flex e Yacc/Bison e, em seguida, na geração de código para a Máquina Virtual Simples.
-
-Na terceira parte do projeto, a análise semântica e a geração de código foram realizadas de maneira integrada: a tabela de símbolos mantém as informações sobre os identificadores, a pilha semântica acompanha os tipos das expressões e as ações semânticas emitem diretamente as instruções da MVS. Com isso, é possível acompanhar concretamente o percurso de um programa desde o reconhecimento de suas construções sintáticas até a geração das instruções que serão executadas.
-
-Essa abordagem permite estudar a tradução de uma linguagem simples sem introduzir todas as etapas de um compilador industrial, mas também evidencia limitações que podem orientar extensões do projeto, como a ampliação das regras de compatibilidade de tipos, o tratamento de erros com recuperação da análise, a validação mais rigorosa das condições de execução e a introdução de uma representação intermediária que separe a análise sintática da geração de código. No próximo capítulo, o compilador será estendido com funções, procedimentos e passagem de parâmetros. O código completo do compilador é apresentado ao final do capítulo, após os exercícios.
-
-## Exercícios
-
-1.  Diferencie atributos sintetizados e atributos herdados. Dê um exemplo de informação que é naturalmente representada por cada tipo de atributo em um compilador.
-
-2.  Utilizando a definição dirigida por sintaxe da calculadora apresentada neste capítulo, construa a árvore de derivação anotada para a expressão `3 * (4 + 5)`, indicando o valor do atributo de cada nó.
-
-3.  Escreva uma definição dirigida por sintaxe que calcule o valor decimal de um número binário, a partir da gramática $N\rightarrow N\,B\mid B$ e $B\rightarrow 0\mid 1$. Construa a árvore anotada para a cadeia $1011$.
-
-4.  Considere a gramática de declarações
-
-    $$
-    D\rightarrow T\,L,\qquad
-    T\rightarrow\mathtt{inteiro}\mid\mathtt{logico},\qquad
-    L\rightarrow L\;\mathtt{id}\mid\mathtt{id}.
-    $$
-
-    Escreva uma definição dirigida por sintaxe que utilize um atributo herdado para registrar o tipo de cada identificador na tabela de símbolos. Construa a árvore anotada para `inteiro a b c`.
-
-5.  Escreva um esquema de tradução que converta expressões aritméticas da notação infixa para a notação pós-fixa, para uma gramática com os operadores `+`, `-`, `*` e `/` e com parênteses. Mostre a tradução de `9 - 5 + 2` e de `9 - (5 + 2) * 3`.
-
-6.  Estenda a calculadora implementada com Lex/Flex e Yacc/Bison para aceitar subtração, divisão, o operador de menos unário e um operador de potência associativo à direita. Utilize as declarações `%left`, `%right` e `%prec` para definir a precedência e a associatividade.
-
-7.  Explique a diferença entre a pilha de análise e a pilha de valores do Yacc/Bison e o significado das pseudovariáveis `$$`, `$1`, `$2` e `$3` nas ações semânticas.
-
-8.  Escreva um programa da linguagem Simples com um comando `se ... entao ... senao ... fimse` dentro de um comando `enquanto`. Compile-o com o compilador do projeto e explique, no código gerado, onde cada rótulo foi criado e qual desvio o utiliza.
-
-9.  Verifique como o compilador do projeto trata uma variável declarada duas vezes e uma variável utilizada sem ter sido declarada. Se necessário, implemente as mensagens de erro correspondentes.
-
-10. Explique como a pilha semântica é utilizada pelo compilador do projeto para verificar os tipos da expressão `a + b > c e d`, em que `a`, `b` e `c` são variáveis inteiras e `d` é uma variável lógica.
-
-11. Acrescente ao compilador do projeto o comando `repita <lista de comandos> ate <expressão>`, que executa a lista de comandos até que a expressão se torne verdadeira. Defina o padrão de tradução para a MVS e implemente as ações semânticas correspondentes.
-
-## Código completo do compilador
+## Código completo do compilador {#sec-codigo-compilador}
 
 **Arquivo `makefile`**
 
@@ -1872,3 +1830,44 @@ int main(int argc, char *argv[]) {
 }
 ```
 
+## Considerações finais
+
+Neste capítulo, foram estudadas a análise semântica e a geração de código, etapas que estabelecem a ligação entre a estrutura sintática de um programa e seu comportamento durante a execução. A análise semântica verifica a consistência do programa, como a declaração dos identificadores e a compatibilidade dos tipos, enquanto a geração de código transforma as construções da linguagem em uma representação executável.
+
+A **tradução dirigida por sintaxe** forneceu o mecanismo para integrar essas tarefas à análise sintática. Atributos sintetizados e herdados associam informações aos símbolos da gramática, as definições dirigidas por sintaxe especificam como esses atributos são calculados e os esquemas de tradução determinam o momento em que as ações semânticas são executadas. Esses conceitos foram aplicados, inicialmente, na construção de uma calculadora com Lex/Flex e Yacc/Bison e, em seguida, na geração de código para a Máquina Virtual Simples.
+
+Na terceira parte do projeto, a análise semântica e a geração de código foram realizadas de maneira integrada: a tabela de símbolos mantém as informações sobre os identificadores, a pilha semântica acompanha os tipos das expressões e as ações semânticas emitem diretamente as instruções da MVS. Com isso, é possível acompanhar concretamente o percurso de um programa desde o reconhecimento de suas construções sintáticas até a geração das instruções que serão executadas.
+
+Essa abordagem permite estudar a tradução de uma linguagem simples sem introduzir todas as etapas de um compilador industrial, mas também evidencia limitações que podem orientar extensões do projeto, como a ampliação das regras de compatibilidade de tipos, o tratamento de erros com recuperação da análise, a validação mais rigorosa das condições de execução e a introdução de uma representação intermediária que separe a análise sintática da geração de código. No próximo capítulo, o compilador será estendido com funções, procedimentos e passagem de parâmetros. O código completo do compilador está reunido na @sec-codigo-compilador.
+
+## Exercícios
+
+1.  Diferencie atributos sintetizados e atributos herdados. Dê um exemplo de informação que é naturalmente representada por cada tipo de atributo em um compilador.
+
+2.  Utilizando a definição dirigida por sintaxe da calculadora apresentada neste capítulo, construa a árvore de derivação anotada para a expressão `3 * (4 + 5)`, indicando o valor do atributo de cada nó.
+
+3.  Escreva uma definição dirigida por sintaxe que calcule o valor decimal de um número binário, a partir da gramática $N\rightarrow N\,B\mid B$ e $B\rightarrow 0\mid 1$. Construa a árvore anotada para a cadeia $1011$.
+
+4.  Considere a gramática de declarações
+
+    $$
+    D\rightarrow T\,L,\qquad
+    T\rightarrow\mathtt{inteiro}\mid\mathtt{logico},\qquad
+    L\rightarrow L\;\mathtt{id}\mid\mathtt{id}.
+    $$
+
+    Escreva uma definição dirigida por sintaxe que utilize um atributo herdado para registrar o tipo de cada identificador na tabela de símbolos. Construa a árvore anotada para `inteiro a b c`.
+
+5.  Escreva um esquema de tradução que converta expressões aritméticas da notação infixa para a notação pós-fixa, para uma gramática com os operadores `+`, `-`, `*` e `/` e com parênteses. Mostre a tradução de `9 - 5 + 2` e de `9 - (5 + 2) * 3`.
+
+6.  Estenda a calculadora implementada com Lex/Flex e Yacc/Bison para aceitar subtração, divisão, o operador de menos unário e um operador de potência associativo à direita. Utilize as declarações `%left`, `%right` e `%prec` para definir a precedência e a associatividade.
+
+7.  Explique a diferença entre a pilha de análise e a pilha de valores do Yacc/Bison e o significado das pseudovariáveis `$$`, `$1`, `$2` e `$3` nas ações semânticas.
+
+8.  Escreva um programa da linguagem Simples com um comando `se ... entao ... senao ... fimse` dentro de um comando `enquanto`. Compile-o com o compilador do projeto e explique, no código gerado, onde cada rótulo foi criado e qual desvio o utiliza.
+
+9.  Verifique como o compilador do projeto trata uma variável declarada duas vezes e uma variável utilizada sem ter sido declarada. Se necessário, implemente as mensagens de erro correspondentes.
+
+10. Explique como a pilha semântica é utilizada pelo compilador do projeto para verificar os tipos da expressão `a + b > c e d`, em que `a`, `b` e `c` são variáveis inteiras e `d` é uma variável lógica.
+
+11. Acrescente ao compilador do projeto o comando `repita <lista de comandos> ate <expressão>`, que executa a lista de comandos até que a expressão se torne verdadeira. Defina o padrão de tradução para a MVS e implemente as ações semânticas correspondentes.

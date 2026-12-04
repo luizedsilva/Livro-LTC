@@ -1,4 +1,4 @@
-# Projetos de Extensão do Compilador {#sec-extensoes}
+# Projetos de extensão do compilador {#sec-extensoes}
 
 Ao longo dos capítulos anteriores, foi construído um compilador completo para a linguagem Simples: o analisador léxico, no @sec-lexico; o analisador sintático, no @sec-analise-sintatica; a análise semântica e a geração de código para a Máquina Virtual Simples, no @sec-semantico; e o suporte a subprogramas, no @sec-execucao. Esse compilador é deliberadamente pequeno, o que o torna um ponto de partida adequado para experimentar novas construções de linguagem e novas técnicas de tradução.
 
@@ -784,8 +784,8 @@ Os serviços do sistema utilizados são selecionados pelo valor de `$v0` antes d
 
     | Operação | Instruções MIPS | Efeito |
     |:---------|:----------------|:-------|
-    | Empilha | `sw $a0 0($sp)` <br> `addiu $sp $sp -4` | `pilha[topo] ← acc` <br> `topo ← topo + 1` (4 bytes) |
-    | Desempilha | `lw $t1 4($sp)` <br> `addiu $sp $sp 4` | `t1 ← pilha[topo]` <br> `topo ← topo - 1` (4 bytes) |
+    | Empilha | `sw $a0, 0($sp)` <br> `addiu $sp, $sp, -4` | `pilha[topo] ← acc` <br> `topo ← topo + 1` (4 bytes) |
+    | Desempilha | `lw $t1, 4($sp)` <br> `addiu $sp, $sp, 4` | `t1 ← pilha[topo]` <br> `topo ← topo - 1` (4 bytes) |
 
     : Simulação da pilha da MVS em MIPS. {#tbl-mips-pilha}
 
@@ -793,8 +793,8 @@ Os serviços do sistema utilizados são selecionados pelo valor de `$v0` antes d
 
     | MVS | MIPS | Efeito |
     |:----|:-----|:-------|
-    | `CRVG x` | `lw $a0 x` | `acc ← x` |
-    | `CRCT 10` | `li $a0 10` | `acc ← 10` |
+    | `CRVG x` | `lw $a0, x` | `acc ← x` |
+    | `CRCT 10` | `li $a0, 10` | `acc ← 10` |
     | `ARZG x` | `sw $a0, x` | `x ← acc` |
     | `SOMA` | `add $a0, $t1, $a0` | `acc ← t1 + acc` |
     | `SUBT` | `sub $a0, $t1, $a0` | `acc ← t1 - acc` |
@@ -820,11 +820,11 @@ Os serviços do sistema utilizados são selecionados pelo valor de `$v0` antes d
     ```
     geracod("e1 OP e2"):
         geracod(e1)
-        print "sw $a0 0($sp)"
-        print "addiu $sp $sp -4"
+        print "sw $a0, 0($sp)"
+        print "addiu $sp, $sp, -4"
         geracod(e2)
-        print "lw $t1 4($sp)"
-        print "addiu $sp $sp 4"
+        print "lw $t1, 4($sp)"
+        print "addiu $sp, $sp, 4"
         tradução da operação OP: $a0 <- $t1 OP $a0
     ```
 
@@ -882,17 +882,17 @@ main:   nop
         li $v0, 5
         syscall
         sw $v0, n
-        li $a0 2
-        sw $a0 0($sp)
-        addiu $sp $sp -4
-        lw $a0 n
-        lw $t1 4($sp)
-        addiu $sp $sp 4
+        li $a0, 2
+        sw $a0, 0($sp)
+        addiu $sp, $sp, -4
+        lw $a0, n
+        lw $t1, 4($sp)
+        addiu $sp, $sp, 4
         mult $t1, $a0
         mflo $a0
         li $v0, 1
         syscall
-        la $a0 ent
+        la $a0, ent
         li $v0, 4
         syscall
 fim:    nop
@@ -929,49 +929,49 @@ a tradução para MIPS deve ser:
 .text
         .globl main
 main:   nop
-        la $a0 const0
+        la $a0, const0
         li $v0, 4
         syscall
         li $v0, 5
         syscall
         sw $v0, n
-        li $a0 1
+        li $a0, 1
         sw $a0, fat
 L1:     nop
-        lw $a0 n
-        sw $a0 0($sp)
-        addiu $sp $sp -4
-        li $a0 0
-        lw $t1 4($sp)
-        addiu $sp $sp 4
+        lw $a0, n
+        sw $a0, 0($sp)
+        addiu $sp, $sp, -4
+        li $a0, 0
+        lw $t1, 4($sp)
+        addiu $sp, $sp, 4
         slt $a0, $a0, $t1
         beqz $a0, L2
-        lw $a0 fat
-        sw $a0 0($sp)
-        addiu $sp $sp -4
-        lw $a0 n
-        lw $t1 4($sp)
-        addiu $sp $sp 4
+        lw $a0, fat
+        sw $a0, 0($sp)
+        addiu $sp, $sp, -4
+        lw $a0, n
+        lw $t1, 4($sp)
+        addiu $sp, $sp, 4
         mult $t1, $a0
         mflo $a0
         sw $a0, fat
-        lw $a0 n
-        sw $a0 0($sp)
-        addiu $sp $sp -4
-        li $a0 1
-        lw $t1 4($sp)
-        addiu $sp $sp 4
+        lw $a0, n
+        sw $a0, 0($sp)
+        addiu $sp, $sp, -4
+        li $a0, 1
+        lw $t1, 4($sp)
+        addiu $sp, $sp, 4
         sub $a0, $t1, $a0
         sw $a0, n
         j L1
 L2:     nop
-        la $a0 const1
+        la $a0, const1
         li $v0, 4
         syscall
-        lw $a0 fat
+        lw $a0, fat
         li $v0, 1
         syscall
-        la $a0 ent
+        la $a0, ent
         li $v0, 4
         syscall
 fim:    nop

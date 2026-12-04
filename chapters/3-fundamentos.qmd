@@ -1,17 +1,17 @@
-# Fundamentos Matemáticos {#sec-fundamentos}
+# Fundamentos matemáticos {#sec-fundamentos}
 
 ![](/chapters/images/fundamentos.png){fig-align="center" width=70%}
 
 
 O estudo da **Teoria de Linguagens e Autômatos** utiliza uma série de conceitos matemáticos que permitem descrever, de maneira precisa e formal, os objetos computacionais e as relações existentes entre eles. Embora muitos desses conceitos sejam elementares e façam parte da formação matemática básica, é importante apresentá-los e estabelecer sua notação antes de iniciar as definições formais da teoria.
 
-Essa formalização é particularmente importante porque, ao longo do estudo, serão utilizados conceitos matemáticos para definir **alfabetos, palavras, linguagens, autômatos, funções de transição e relações**. Além disso, diversas propriedades dos modelos computacionais serão demonstradas matematicamente. Para que essas definições e demonstrações possam ser compreendidas sem ambiguidades, é necessário estabelecer previamente o significado dos principais objetos e operações matemáticas utilizados.
+Essa formalização é particularmente importante porque, ao longo do estudo, serão utilizados conceitos matemáticos para definir **alfabetos, cadeias, linguagens, autômatos, funções de transição e relações**. Além disso, diversas propriedades dos modelos computacionais serão demonstradas matematicamente. Para que essas definições e demonstrações possam ser compreendidas sem ambiguidades, é necessário estabelecer previamente o significado dos principais objetos e operações matemáticas utilizados.
 
-Entre os conceitos fundamentais, os **conjuntos** ocupam uma posição central. Praticamente todos os objetos da Teoria de Linguagens podem ser definidos a partir deles ou representados como conjuntos. Um alfabeto, por exemplo, pode ser entendido como um conjunto finito de símbolos, enquanto uma linguagem pode ser definida como um conjunto de palavras. Da mesma forma, os estados de um autômato e suas transições podem ser organizados e manipulados utilizando operações sobre conjuntos. Um tratamento mais completo desses conceitos pode ser encontrado em @gersting e no capítulo introdutório de @sipser.
+Entre os conceitos fundamentais, os **conjuntos** ocupam uma posição central. Praticamente todos os objetos da Teoria de Linguagens podem ser definidos a partir deles ou representados como conjuntos. Um alfabeto, por exemplo, pode ser entendido como um conjunto finito de símbolos, enquanto uma linguagem pode ser definida como um conjunto de cadeias. Da mesma forma, os estados de um autômato e suas transições podem ser organizados e manipulados utilizando operações sobre conjuntos. Um tratamento mais completo desses conceitos pode ser encontrado em @gersting e no capítulo introdutório de @sipser.
 
 ## Conjuntos
 
-Um **conjunto** é uma coleção de objetos que são tratados como uma única entidade. Esses objetos são denominados **elementos** do conjunto. Os elementos podem ser de diferentes naturezas: números, símbolos, palavras, estados de um autômato ou até mesmo outros conjuntos.
+Um **conjunto** é uma coleção de objetos que são tratados como uma única entidade. Esses objetos são denominados **elementos** do conjunto. Os elementos podem ser de diferentes naturezas: números, símbolos, cadeias, estados de um autômato ou até mesmo outros conjuntos.
 
 Por exemplo, podemos considerar o conjunto formado pelos números 2, 4 e 12:
 
@@ -85,7 +85,7 @@ $$
 
 A distinção entre conjuntos finitos e infinitos será importante posteriormente, especialmente quando forem discutidas propriedades dos alfabetos, das linguagens e dos diferentes modelos de autômatos.
 
-### Operações com Conjuntos
+### Operações com conjuntos
 
 Além das relações de pertencimento e inclusão, os conjuntos podem ser combinados por meio de diferentes operações. Essas operações permitem construir novos conjuntos a partir de conjuntos existentes e serão utilizadas posteriormente na definição e manipulação de linguagens formais.
 
@@ -181,15 +181,31 @@ $$
 
 A diferença é uma operação útil para expressar a remoção de elementos de um conjunto e será retomada posteriormente em diferentes construções da teoria.
 
-#### Importância dos conjuntos para a Teoria de Linguagens
+### Conjunto das partes
 
-Os conceitos apresentados nesta seção constituem uma base para praticamente todas as definições que serão introduzidas posteriormente. Um **alfabeto** será definido como um conjunto de símbolos; uma **palavra** será construída a partir de símbolos pertencentes a um alfabeto; e uma **linguagem** poderá ser definida como um conjunto de palavras.
+É importante observar que conjuntos podem ser utilizados como elementos de outros conjuntos. Por exemplo, considere o conjunto:
+
+$$
+A=\{0,1\}.
+$$
+
+O **conjunto das partes**, ou **conjunto potência**, de $A$, denotado por $\mathcal{P}(A)$, é o conjunto formado por todos os subconjuntos de $A$. Nesse caso, temos:
+
+$$
+\mathcal{P}(A)=\{\emptyset,\{0\},\{1\},\{0,1\}\}.
+$$
+
+Esse exemplo mostra que os próprios conjuntos podem aparecer como elementos de outro conjunto. Essa possibilidade será importante quando forem definidas estruturas mais complexas utilizadas na representação de autômatos e de outros modelos computacionais.
+
+### Importância dos conjuntos para a teoria de linguagens
+
+Os conceitos apresentados nesta seção constituem uma base para praticamente todas as definições que serão introduzidas posteriormente. Um **alfabeto** será definido como um conjunto de símbolos; uma **cadeia** será construída a partir de símbolos pertencentes a um alfabeto; e uma **linguagem** poderá ser definida como um conjunto de cadeias.
 
 Da mesma forma, um autômato será descrito por conjuntos de **estados**, **símbolos** e **transições**, além de funções que estabelecem relações entre esses elementos. As operações de união, interseção, diferença e inclusão também serão utilizadas para estabelecer propriedades das linguagens e demonstrar resultados importantes.
 
 Portanto, esta revisão não tem apenas o objetivo de recordar conceitos matemáticos conhecidos. Ela estabelece a **linguagem formal** que será utilizada ao longo do livro. A partir desses fundamentos, será possível apresentar as definições da Teoria de Linguagens de maneira rigorosa e, posteriormente, utilizar essas definições em demonstrações, construções de autômatos e análise das propriedades das linguagens formais.
 
-## Sequências e Uplas
+## Sequências e uplas
 
 Enquanto um conjunto é uma coleção de elementos na qual a ordem e a repetição não são relevantes, uma **sequência** é uma lista de objetos na qual a ordem em que os elementos aparecem é parte fundamental da representação. Assim, em uma sequência, cada elemento ocupa uma determinada posição. Por exemplo, podemos considerar a sequência:
 
@@ -203,7 +219,7 @@ $$
 (1,4,20) \neq (4,1,20).
 $$
 
-Essa característica será particularmente importante no estudo das linguagens formais, pois uma palavra pode ser entendida como uma **sequência finita de símbolos** pertencentes a um alfabeto. Assim, as sequências fornecem a estrutura matemática necessária para representar a ordem em que os símbolos aparecem em uma palavra.
+Essa característica será particularmente importante no estudo das linguagens formais, pois uma cadeia pode ser entendida como uma **sequência finita de símbolos** pertencentes a um alfabeto. Assim, as sequências fornecem a estrutura matemática necessária para representar a ordem em que os símbolos aparecem em uma cadeia.
 
 As sequências podem ser **finitas ou infinitas**. Uma sequência finita possui uma quantidade determinada de elementos e é denominada **tupla**. Uma $k$-upla é uma sequência constituída por $k$ elementos. Por exemplo,
 
@@ -218,22 +234,6 @@ $$
 $$
 
 é uma 2-upla. A posição ocupada por cada elemento é importante: a primeira componente de uma tupla é diferente da segunda, mesmo quando os valores envolvidos são iguais.
-
-### Conjunto das partes
-
-É importante observar que conjuntos e sequências podem ser utilizados como elementos de outras estruturas matemáticas. Por exemplo, considere o conjunto:
-
-$$
-A=\{0,1\}.
-$$
-
-O **conjunto das partes**, ou **conjunto potência**, de $A$ é o conjunto formado por todos os subconjuntos de $A$. Nesse caso, temos:
-
-$$
-P(A)=\{\emptyset,\{0\},\{1\},\{0,1\}\}.
-$$
-
-Esse exemplo mostra que os próprios conjuntos podem aparecer como elementos de outro conjunto. De maneira semelhante, tuplas podem conter conjuntos, sequências ou outros objetos matemáticos como seus componentes. Essa possibilidade será importante quando forem definidas estruturas mais complexas utilizadas na representação de autômatos e de outros modelos computacionais.
 
 ### Produto cartesiano
 
@@ -306,9 +306,9 @@ $$
 \{(0,0),(0,1),(0,2),\ldots,(1,0),(1,1),\ldots\}.
 $$
 
-O conceito de produto cartesiano será utilizado posteriormente para formalizar diversas estruturas da Teoria de Linguagens. Em particular, ele permite definir conjuntos de tuplas e estabelecer relações entre diferentes conjuntos de objetos. Dessa forma, sequências, tuplas e produtos cartesianos complementam os conceitos de conjuntos apresentados anteriormente e fornecem uma base matemática para a definição formal de alfabetos, palavras, linguagens e autômatos.
+O conceito de produto cartesiano será utilizado posteriormente para formalizar diversas estruturas da Teoria de Linguagens. Em particular, ele permite definir conjuntos de tuplas e estabelecer relações entre diferentes conjuntos de objetos. Dessa forma, sequências, tuplas e produtos cartesianos complementam os conceitos de conjuntos apresentados anteriormente e fornecem uma base matemática para a definição formal de alfabetos, cadeias, linguagens e autômatos.
 
-## Funções e Relações
+## Funções e relações
 
 Funções e relações são conceitos fundamentais da Matemática Discreta e aparecem de maneira recorrente na definição dos objetos estudados em Teoria de Linguagens. Autômatos, gramáticas e linguagens formais são definidos a partir de conjuntos e operações entre seus elementos. Para compreender adequadamente essas definições, é importante conhecer como funções e relações permitem representar transformações, propriedades e comparações entre objetos.
 
@@ -817,7 +817,7 @@ Podemos interpretar essa relação como um grafo direcionado em que existe um ar
 
 Essa conexão entre relações e grafos é importante porque permite utilizar propriedades gráficas para analisar relações matemáticas. Da mesma forma, propriedades de relações, como reflexividade, simetria e transitividade, podem ser interpretadas em termos da estrutura do grafo correspondente.
 
-## Lógica Booleana
+## Lógica booleana
 
 A **Lógica Booleana** é um sistema matemático utilizado para representar e manipular informações que podem assumir dois valores distintos. Esses valores são normalmente denominados **verdadeiro** e **falso** e podem ser representados, respectivamente, pelos valores $1$ e $0$.
 
@@ -1389,7 +1389,7 @@ $$
 
 O operador NAND, isoladamente, também forma um conjunto completo. Isso significa que qualquer função booleana pode ser construída utilizando exclusivamente operadores NAND. Essa propriedade possui aplicações importantes na construção de circuitos digitais.
 
-### Álgebra Booleana
+### Álgebra booleana
 
 A lógica booleana pode ser estudada também por meio de uma estrutura algébrica. As operações $\wedge$, $\vee$ e $\neg$, juntamente com os valores $0$ e $1$, obedecem a um conjunto de leis que permite manipular expressões formalmente.
 
@@ -1409,7 +1409,7 @@ Essa correspondência permite utilizar técnicas algébricas para transformar ex
 
 É importante, entretanto, lembrar que os símbolos $\wedge$ e $\vee$ representam operações específicas e não devem ser confundidos diretamente com a multiplicação e a adição convencionais. Embora existam algumas semelhanças formais, as estruturas matemáticas possuem propriedades próprias.
 
-## Definições, Teoremas e Provas
+## Definições, teoremas e provas
 
 A Matemática é construída a partir de conceitos, propriedades e argumentos que permitem estabelecer relações entre esses conceitos. Para apresentar esses resultados de maneira precisa, utilizamos principalmente **definições**, **enunciados matemáticos** e **provas**. Esses elementos também são fundamentais no estudo de estruturas matemáticas utilizadas na Computação.
 
@@ -1748,7 +1748,7 @@ $$
 
 A demonstração possui duas etapas principais: o passo base e o passo indutivo.
 
-Passo base
+#### Passo base
 
 Verificamos inicialmente o caso $n=0$:
 
@@ -1764,7 +1764,7 @@ $$
 
 Portanto, a propriedade é verdadeira para $n=0$.
 
-Hipótese de indução
+#### Hipótese de indução
 
 Agora assumimos que a propriedade é verdadeira para um número natural arbitrário $n$. Ou seja, assumimos que
 
@@ -1929,7 +1929,7 @@ Em geral, uma prova pode seguir a seguinte estrutura:
 
 Também é importante verificar se cada passo da prova realmente decorre das informações anteriores. Uma prova matemática não é apenas uma sequência de equações; cada transformação precisa ser justificada pelas propriedades matemáticas disponíveis.
 
-Definições, teoremas e provas em uma teoria matemática
+### Definições, teoremas e provas em uma teoria matemática
 
 Uma teoria matemática pode ser construída como uma sequência organizada de definições e resultados.
 
