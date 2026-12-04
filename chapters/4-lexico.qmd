@@ -2243,30 +2243,6 @@ A definição formal, com $\delta$ total, é particularmente conveniente porque 
 uniformemente todos os pares estado/símbolo e será utilizada na construção
 de algoritmos para AFNs e na conversão de AFNs em AFDs.
 
-### Expressões regulares
-
-Um outro formalismo que pode ser utilizado para definição de linguagens são as Expressões Regulares (ER). Assim como as expressões aritméticas têm operadores (soma, multiplicação, divisão, ...) que são utilizados para expressar valores numéricos, as **expressões regulares** usam os operadores de concatenação, união (representado pelo símbolo +) e fecho de Kleene (representado pelo símbolo \*) para definir linguagens regulares.
-
-As três **operações regulares** (união, concatenação e fecho de Kleene) foram definidas na @sec-operacoes-linguagens.
-
-::: {#def-expressao-regular}
-Uma ER sobre um alfabeto $\Sigma$ é definida recursivamente como:
-
-1.  $\emptyset$, $\varepsilon$ e $a$ para qualquer $a \in \Sigma$ são expressões regulares; tais ER's denotam, respectivamente, os conjuntos $\emptyset$, $\{\varepsilon\}$ e $\{a\}$
-
-2.  Se $r$ e $s$ são expressões regulares, então também são expressões regulares $(r+s)$, $(rs)$ e $r^*$; tais ER's denotam, respectivamente, $L(r) \cup L(s)$, $L(r)L(s)$ e $L(r)^*$.
-:::
-
-Alguns exemplos de ER considerando o alfabeto $\Sigma = \{a, b\}$:
-
-1.  a\*ba\* = {$w \in \Sigma^* | w$ contém um único b}
-
-2.  (a + $\varepsilon$)b = {$w \in \Sigma^* | w$ começa com a ou nada seguido de b}
-
-3.  a\*b = {$w \in \Sigma^* | w$ contém zero ou mais a's finalizado por b}
-
-4.  a(a+b)\*a+a = {$w \in \Sigma^* | w$ começa e termina com a}
-
 ### Conversão de AFN para AFD
 
 ::: {#thm-afn-afd}
@@ -2368,6 +2344,30 @@ $$
 
 Assim, $N$ aceita $w$ se, e somente se, algum estado em que $N$ pode estar após ler $w$ é final, isto é, se, e somente se, $\hat{\delta}'(q_0',w)\cap F\neq\emptyset$, o que equivale a $\hat{\delta}'(q_0',w)\in F'$. Logo, $L(M)=L(N)$. Como $Q'\subseteq\mathcal{P}(Q)$ é finito e $\delta'$ associa a cada par $(R,a)$ um único estado, $M$ é um AFD.
 :::
+
+### Expressões regulares
+
+Um outro formalismo que pode ser utilizado para definição de linguagens são as Expressões Regulares (ER). Assim como as expressões aritméticas têm operadores (soma, multiplicação, divisão, ...) que são utilizados para expressar valores numéricos, as **expressões regulares** usam os operadores de concatenação, união (representado pelo símbolo +) e fecho de Kleene (representado pelo símbolo \*) para definir linguagens regulares.
+
+As três **operações regulares** (união, concatenação e fecho de Kleene) foram definidas na @sec-operacoes-linguagens.
+
+::: {#def-expressao-regular}
+Uma ER sobre um alfabeto $\Sigma$ é definida recursivamente como:
+
+1.  $\emptyset$, $\varepsilon$ e $a$ para qualquer $a \in \Sigma$ são expressões regulares; tais ER's denotam, respectivamente, os conjuntos $\emptyset$, $\{\varepsilon\}$ e $\{a\}$
+
+2.  Se $r$ e $s$ são expressões regulares, então também são expressões regulares $(r+s)$, $(rs)$ e $r^*$; tais ER's denotam, respectivamente, $L(r) \cup L(s)$, $L(r)L(s)$ e $L(r)^*$.
+:::
+
+Alguns exemplos de ER considerando o alfabeto $\Sigma = \{a, b\}$:
+
+1.  a\*ba\* = {$w \in \Sigma^* | w$ contém um único b}
+
+2.  (a + $\varepsilon$)b = {$w \in \Sigma^* | w$ começa com a ou nada seguido de b}
+
+3.  a\*b = {$w \in \Sigma^* | w$ contém zero ou mais a's finalizado por b}
+
+4.  a(a+b)\*a+a = {$w \in \Sigma^* | w$ começa e termina com a}
 
 ### Conversão de ER para AFN
 
