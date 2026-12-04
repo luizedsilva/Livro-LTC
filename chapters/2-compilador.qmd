@@ -48,10 +48,6 @@ Um interpretador recebe um programa-fonte e executa suas instruções por meio d
 
 Enquanto em uma compilação tradicional o programa-fonte é traduzido para uma representação-alvo antes de sua execução, em uma interpretação o processamento do programa está diretamente associado à sua execução.
 
-É comum utilizar os termos **tradução offline** e **tradução online** para estabelecer uma distinção didática entre essas abordagens. Na tradução offline, o programa é processado antes da execução, e o resultado da tradução pode ser armazenado para ser executado posteriormente. Na interpretação, o processamento necessário para executar o programa ocorre durante a execução.
-
-Essa distinção, entretanto, deve ser entendida como uma simplificação. Sistemas modernos frequentemente combinam técnicas de compilação e interpretação. Uma linguagem pode, por exemplo, ser inicialmente traduzida para um código intermediário e posteriormente interpretada ou compilada dinamicamente para código de máquina.
-
 ### Compilação e interpretação
 
 As diferenças entre compilação e interpretação podem ser observadas a partir do momento em que ocorre a transformação do programa.
@@ -76,7 +72,7 @@ $$
 \text{Execução}.
 $$
 
-O interpretador participa diretamente do processo de execução.
+O interpretador participa diretamente do processo de execução. Por isso, é comum utilizar os termos **tradução offline**, para a compilação, e **tradução online**, para a interpretação.
 
 Na prática, essas duas estratégias não são mutuamente exclusivas. Máquinas virtuais, linguagens com código intermediário e compiladores *Just-In-Time* (JIT) utilizam combinações dessas técnicas. Dessa forma, a fronteira entre compilação e interpretação em sistemas modernos é menos rígida do que a representação tradicional pode sugerir.
 
@@ -112,32 +108,27 @@ O **aspecto pragmático** está relacionado à integração do processo de tradu
 
 Os aspectos sintático e semântico podem ser estudados de maneira relativamente independente da arquitetura específica do computador. Já os aspectos relacionados à geração e à execução do código apresentam maior dependência da plataforma-alvo. Uma mesma linguagem de programação pode, por exemplo, ser implementada para diferentes arquiteturas, exigindo estratégias distintas para a geração do código executável.
 
-Por essa razão, o estudo dos compiladores pode ser realizado com o auxílio de uma linguagem de programação simplificada. Neste livro, os exemplos serão desenvolvidos com base em uma linguagem denominada **Linguagem Simples**, cuja tradução será direcionada para uma máquina virtual também simplificada, denominada **Máquina Virtual Simples (MVS)**. Nessa abordagem, os aspectos pragmáticos da linguagem e os detalhes da arquitetura da máquina são deliberadamente reduzidos. Essa simplificação permite concentrar a atenção nos princípios e nas técnicas fundamentais envolvidos na construção de compiladores, sem introduzir, inicialmente, a complexidade característica das linguagens de programação de grande porte e os diversos detalhes presentes em arquiteturas reais de computadores.
+Por essa razão, o estudo dos compiladores pode ser realizado com o auxílio de uma linguagem de programação simplificada. Neste livro, os exemplos serão desenvolvidos com base em uma linguagem denominada **linguagem Simples**, cuja tradução será direcionada para uma máquina virtual também simplificada, denominada **Máquina Virtual Simples (MVS)**. Nessa abordagem, os aspectos pragmáticos da linguagem e os detalhes da arquitetura da máquina são deliberadamente reduzidos. Essa simplificação permite concentrar a atenção nos princípios e nas técnicas fundamentais envolvidos na construção de compiladores, sem introduzir, inicialmente, a complexidade característica das linguagens de programação de grande porte e os diversos detalhes presentes em arquiteturas reais de computadores.
 
 
 ## Fases da compilação
 
 O processo de compilação pode ser organizado em um conjunto de fases, cada uma responsável por uma parte específica da transformação do programa-fonte. Uma organização tradicional compreende as fases de análise léxica, análise sintática, análise semântica, geração de código intermediário, otimização e geração de código para a máquina-alvo [@aho; @louden; @price].
 
-A **análise léxica** é responsável por percorrer o programa-fonte e identificar as unidades básicas que o constituem, denominadas *tokens*. Nessa fase são reconhecidos, por exemplo, identificadores, palavras reservadas, operadores, delimitadores e constantes.
+Cada fase é detalhada nas subseções seguintes; em linhas gerais:
 
-A **análise sintática** recebe os *tokens* produzidos pelo analisador léxico e verifica se eles podem ser organizados de acordo com as regras gramaticais da linguagem. Como resultado dessa análise, pode ser construída uma representação da estrutura sintática do programa, frequentemente na forma de uma árvore sintática ou de uma árvore sintática abstrata.
-
-A **análise semântica** utiliza a estrutura produzida pela análise sintática para verificar propriedades que não podem ser determinadas apenas pela gramática. Entre essas propriedades encontram-se a compatibilidade de tipos, a declaração e o uso de identificadores, as regras de escopo e a consistência das operações realizadas pelo programa.
-
-Após as fases de análise, o compilador pode produzir uma **representação intermediária** do programa. Essa representação funciona como uma forma de código independente, ou relativamente independente, da arquitetura da máquina-alvo. A utilização de uma representação intermediária facilita a implementação de compiladores para diferentes arquiteturas, pois permite separar as etapas de análise das etapas específicas de geração de código.
-
-A **otimização** procura transformar a representação do programa de modo a obter uma implementação mais eficiente, preservando seu comportamento. Dependendo da estratégia utilizada, a otimização pode buscar reduzir o espaço ocupado pelo programa ou diminuir seu tempo de execução.
-
-Finalmente, a **geração de código** transforma a representação intermediária em uma representação adequada à máquina ou plataforma-alvo. O resultado pode ser código de máquina, código objeto, código para uma máquina virtual ou outra representação apropriada ao ambiente de execução.
+- a **análise léxica** agrupa os caracteres do programa-fonte em *tokens*, como identificadores, palavras reservadas, operadores e constantes;
+- a **análise sintática** verifica se a sequência de *tokens* respeita a gramática da linguagem e pode construir uma árvore sintática;
+- a **análise semântica** verifica propriedades que a gramática não expressa, como tipos, declarações e escopo;
+- a **geração de código intermediário** produz uma representação relativamente independente da máquina-alvo, separando a análise da síntese;
+- a **otimização** transforma essa representação para torná-la mais eficiente, preservando seu comportamento;
+- a **geração de código** produz o código para a máquina ou plataforma-alvo.
 
 A @fig-fases apresenta uma visão geral dessas fases.
 
 ![As fases da compilação](/chapters/images/fases.png){#fig-fases width=70%}
 
 O processo apresentado na @fig-fases deve ser entendido como uma organização conceitual. Em um compilador real, algumas dessas fases podem ser combinadas, executadas mais de uma vez ou implementadas de maneira integrada. Além disso, informações produzidas em uma determinada fase podem ser utilizadas por diversas outras fases.
-
-Durante o processo de análise, o compilador pode identificar diferentes categorias de erros. Os **erros léxicos** estão relacionados a símbolos ou sequências de caracteres que não pertencem ao vocabulário da linguagem. Os **erros sintáticos** ocorrem quando os *tokens* não podem ser organizados segundo as regras da gramática. Já os **erros semânticos** ocorrem quando uma construção sintaticamente válida viola alguma regra de significado da linguagem.
 
 As fases de compilação podem ser organizadas de diferentes maneiras. Em uma **compilação em múltiplos passos**, cada fase pode produzir uma representação intermediária que será utilizada pela fase seguinte. Essa organização favorece a separação das responsabilidades e pode facilitar a construção e a manutenção do compilador.
 
@@ -147,7 +138,7 @@ Uma estratégia particularmente importante para a implementação de compiladore
 
 As ações semânticas podem, por exemplo, atualizar a tabela de símbolos, realizar verificações de tipos, calcular atributos de uma construção ou produzir instruções para uma representação intermediária. Dessa maneira, a análise sintática passa a desempenhar um papel central na coordenação das demais atividades de tradução.
 
-No projeto de compilador desenvolvido neste livro, será utilizada essa abordagem, com o auxílio das ferramentas *flex* e *bison*. Essas ferramentas permitem automatizar parte significativa da construção dos analisadores léxico e sintático, possibilitando concentrar o estudo nos princípios envolvidos na implementação de um compilador.
+No projeto de compilador desenvolvido neste livro, será utilizada essa abordagem, com o auxílio das ferramentas *flex* e *bison*, apresentadas na @sec-ferramentas-compilador.
 
 ### Construção do analisador léxico
 
@@ -168,8 +159,6 @@ Para cada unidade léxica reconhecida, o analisador léxico produz um *token*. U
 Durante a análise léxica também são normalmente eliminados elementos que não participam diretamente da estrutura sintática do programa, como espaços em branco, tabulações e comentários. Esses elementos são importantes para a escrita e documentação do programa, mas, em geral, não precisam ser encaminhados ao analisador sintático.
 
 Outra responsabilidade importante do analisador léxico é a identificação de erros. Um erro léxico ocorre quando uma sequência de caracteres não pode ser reconhecida como uma unidade válida da linguagem. Também podem ser verificadas restrições relacionadas ao tamanho de identificadores ou à representação de constantes e literais.
-
-A ferramenta *flex* automatiza a construção dessa etapa. O programador especifica padrões que descrevem as unidades léxicas, normalmente utilizando expressões regulares, e o *flex* gera código responsável por reconhecer esses padrões. Dessa forma, o reconhecimento léxico pode ser relacionado diretamente aos conceitos de linguagens regulares e autômatos finitos.
 
 #### Exemplo de análise léxica
 
@@ -257,8 +246,6 @@ A estrutura hierárquica correspondente pode ser representada por uma árvore si
 A árvore permite visualizar a relação entre as diferentes construções do programa. A raiz representa o programa como um todo, enquanto os nós internos representam construções sintáticas e as folhas correspondem, em uma representação concreta, aos elementos terminais da linguagem.
 
 Em implementações modernas, é comum utilizar uma **árvore sintática abstrata** (*Abstract Syntax Tree* -- AST), que elimina detalhes sintáticos que não são necessários às etapas posteriores. A AST fornece uma representação mais compacta e adequada para a análise semântica, otimização e geração de código.
-
-A ferramenta *bison* será utilizada neste livro para auxiliar na construção do analisador sintático. A partir da especificação de uma gramática livre de contexto e das ações associadas às suas produções, o *bison* gera o código necessário para realizar o processo de análise sintática.
 
 ### Análise semântica
 
@@ -389,7 +376,7 @@ O resultado dessa etapa pode ser um arquivo contendo código objeto, código de 
 
 Essa organização permite separar os problemas relacionados ao reconhecimento e à compreensão do programa daqueles relacionados à sua implementação em uma determinada plataforma. Ao longo deste livro, essas etapas serão estudadas individualmente, com ênfase na construção dos analisadores léxico e sintático e na utilização das ferramentas *flex* e *bison*.
 
-## Ferramentas para construção do compilador
+## Ferramentas para construção do compilador {#sec-ferramentas-compilador}
 
 A construção manual de todas as etapas de um compilador é uma tarefa extensa. Por isso, ferramentas especializadas podem ser utilizadas para automatizar partes do processo [@levine; @delamaro].
 

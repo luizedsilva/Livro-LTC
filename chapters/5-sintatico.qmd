@@ -965,7 +965,7 @@ Quando a cadeia não pode ser derivada a partir do símbolo inicial, o analisado
 
 ### Árvore de derivação e árvore sintática
 
-É importante distinguir a **árvore de derivação** da **árvore sintática**. A árvore de derivação representa explicitamente a aplicação das produções da gramática. Ela contém, portanto, os elementos intermediários utilizados durante a derivação da sentença.
+É importante distinguir a **árvore de derivação**, apresentada na @fig-arvore-derivacao, da **árvore sintática**. Como representa explicitamente a aplicação das produções, a árvore de derivação contém todos os elementos intermediários utilizados durante a derivação da sentença.
 
 A árvore sintática, por sua vez, normalmente é uma representação mais compacta da estrutura reconhecida. Elementos que são relevantes para a derivação, mas que não são necessários para representar a estrutura sintática da construção, podem ser eliminados.
 
@@ -1005,7 +1005,7 @@ Na análise ascendente (*bottom-up*), o processo ocorre na direção inversa. O 
 
 Os métodos **LR** constituem uma importante família de analisadores sintáticos ascendentes. Nesses métodos, a análise é realizada por meio de operações como deslocamento (*shift*) e redução (*reduce*).
 
-As técnicas LL e LR serão estudadas posteriormente neste capítulo. Antes disso, é necessário revisar os conceitos fundamentais utilizados na especificação e análise de linguagens, incluindo gramáticas, gramáticas livres de contexto, derivações, reduções, árvores de derivação e árvores sintáticas.
+As técnicas LL e LR serão estudadas na @sec-implementacao-analisadores.
 
 ### Relação com as demais etapas do compilador
 
@@ -1022,17 +1022,9 @@ Dessa forma, a análise sintática desempenha um papel fundamental na organizaç
 Em seguida, serão estudadas as principais estratégias de implementação de analisadores sintáticos, com destaque para os métodos **LL** e **LR**.
 
 
-## Implementação de analisadores sintáticos
+## Implementação de analisadores sintáticos {#sec-implementacao-analisadores}
 
-O objetivo principal da análise sintática é decidir se uma cadeia (sentença, palavra) pertence ou não à linguagem definida por uma gramática. Existem duas importantes estratégias para o problema de análise sintática:
-
--   Análise Sintática Ascendente
-
--   Análise Sintática Descendente
-
-Na primeira, a árvore sintática é construída partindo-se da cadeia a ser analisada, "subindo-se" até atingir o símbolo inicial da gramática. Na segunda, parte-se do símbolo inicial e vai-se "descendo" até atingir todos os símbolos da cadeia que está sendo analisada.
-
-Apresentamos nessa seção uma estratégia (existem outras) para análise descendente e uma estratégia para análise ascendente.
+O objetivo principal da análise sintática é decidir se uma cadeia pertence ou não à linguagem definida por uma gramática. Das duas estratégias descritas anteriormente, apresentamos nesta seção um método de cada família: a análise LL, descendente, e a análise LR, ascendente.
 
 ### Análise sintática LL
 
@@ -1100,29 +1092,7 @@ O cálculo de $FOLLOW$ é, portanto, um processo **iterativo**. Inicialmente, co
 
 O processo termina quando uma nova passagem por todas as produções não acrescenta nenhum novo símbolo a nenhum conjunto $FOLLOW$. Nesse momento, os conjuntos atingiram um **ponto fixo** e contêm todos os símbolos que podem aparecer imediatamente após cada não terminal em alguma derivação possível da gramática.
 
-A função $FOLLOW(B)$ determina os símbolos que podem aparecer imediatamente após o não terminal $B$ em alguma cadeia derivada da gramática.
-
-Para o símbolo inicial $S$, acrescenta-se inicialmente o marcador de fim de sentença $\#$:
-
-$$
-\#\in FOLLOW(S)
-$$
-
-Para uma produção $A\rightarrow\alpha B\beta$, todos os símbolos de $FIRST(\beta)$, exceto $\varepsilon$, são acrescentados a $FOLLOW(B)$:
-
-$$
-FIRST(\beta)-\{\varepsilon\}\subseteq FOLLOW(B)
-$$
-
-Se $\beta$ puder derivar $\varepsilon$, ou se $B$ estiver no final da produção, os símbolos de $FOLLOW(A)$ também devem ser acrescentados a $FOLLOW(B)$:
-
-$$
-FOLLOW(A)\subseteq FOLLOW(B)
-$$
-
-As regras são aplicadas repetidamente a todas as produções até que nenhum novo símbolo possa ser acrescentado aos conjuntos. O resultado final corresponde ao **ponto fixo dos conjuntos $FOLLOW$** da gramática.
-
-:::{.callout-note title = "Resumo do Cálculo de FOLLOW"}
+:::{.callout-note title = "Resumo do cálculo de FOLLOW"}
 Para calcular $FOLLOW$ de todos os simbolos não terminais $S$ de uma gramática, execute as seguintes regras até que nenhum novo símbolo possa ser acrescentado a qualquer conjunto $FOLLOW$.
 
 1.  Coloque $\#$ em $FOLLOW(S)$, onde $S$ é o símbolo inicial da gramática e $\#$ é o marcador de fim de sentença, que é incluido antes da avaliação da sentença.
@@ -1307,11 +1277,9 @@ Uma gramática G não recursiva à esquerda é LL(1)se e somente se, sempre que 
 3.  se $\beta \overset{*}{\Rightarrow} \varepsilon$, então a interseção de $FIRST(\alpha)$ e $FOLLOW(A)$ é vazia;
 :::
 
-### Análise sintática LR
+### Análise sintática LR {#sec-analise-lr}
 
-Os analisadores sintáticos ascendentes, também denominados analisadores *bottom-up*, realizam a construção da árvore sintática partindo dos símbolos da cadeia de entrada e progredindo em direção ao símbolo inicial da gramática [@knuth; @aho]. Enquanto os analisadores descendentes procuram construir a sentença a partir do símbolo inicial, os analisadores ascendentes realizam o processo inverso: começam pela sentença e procuram reconstruir, por meio de reduções, a derivação que levou à sua geração.
-
-Uma importante classe de analisadores ascendentes é formada pelos analisadores **LR**. A denominação LR possui um significado específico. A letra **L** (*Left-to-right*) indica que a cadeia de entrada é examinada da **esquerda para a direita**. Portanto, diferentemente do que poderia sugerir a expressão "análise ascendente", a entrada não é percorrida da direita para a esquerda.
+Os analisadores **LR** formam a principal classe de analisadores ascendentes [@knuth; @aho]. A denominação LR possui um significado específico. A letra **L** (*Left-to-right*) indica que a cadeia de entrada é examinada da **esquerda para a direita**. Portanto, diferentemente do que poderia sugerir a expressão "análise ascendente", a entrada não é percorrida da direita para a esquerda.
 
 A letra **R** (*Rightmost*) está relacionada à derivação mais à direita. Mais precisamente, um analisador LR reconstrói, em ordem inversa, uma **derivação mais à direita** da sentença. Assim, enquanto uma derivação convencional parte do símbolo inicial e substitui sucessivamente o não terminal mais à direita, o analisador LR parte da sentença e realiza reduções que desfazem essas substituições.
 
@@ -1410,7 +1378,7 @@ $$
 (3) & E & \rightarrow & a\\
 (4) & E & \rightarrow & b
 \end{array}
-$$
+$$ {#eq-gramatica-prefixa}
 :::
 
 Essa gramática gera expressões em uma notação prefixada. As produções (3) e (4) permitem gerar os operandos $a$ e $b$, enquanto as produções (1) e (2) permitem construir expressões utilizando os operadores $+$ e $*$.
@@ -1445,17 +1413,7 @@ Assim, as ações da tabela podem ser interpretadas da seguinte maneira:
 
 #### Funcionamento do analisador
 
-Considerando a tabela anterior, o algoritmo de análise pode ser descrito como um processo iterativo no qual o analisador mantém três informações principais: a **pilha de estados**, a **cadeia de entrada** e a **tabela de análise**.
-
-Inicialmente, a pilha contém apenas o estado inicial $e_0$. O analisador consulta o primeiro símbolo da entrada e utiliza a combinação entre esse símbolo e o estado no topo da pilha para determinar a próxima ação.
-
-Quando a tabela determina um deslocamento, o analisador reconhece o símbolo atual da entrada e avança para o estado indicado pela tabela. Esse novo estado é colocado na pilha. O símbolo da entrada que foi consumido deixa de ser considerado como o próximo símbolo de entrada.
-
-Quando a tabela determina uma redução $r_j$, o analisador identifica que uma sequência de símbolos já reconhecida corresponde ao lado direito da produção de número $j$. Essa sequência é retirada da pilha e substituída conceitualmente pelo não terminal que aparece no lado esquerdo da produção. Em seguida, o analisador consulta a parte correspondente aos não terminais da tabela para determinar o próximo estado.
-
-A operação de redução é justamente o mecanismo que permite ao analisador construir a árvore sintática **de baixo para cima**. Cada redução reconhece uma subestrutura da árvore e a transforma em um único não terminal. Reduções sucessivas fazem com que estruturas menores sejam combinadas em estruturas cada vez maiores, até que toda a sentença seja representada pelo símbolo inicial $E$.
-
-O analisador continua alternando entre operações de deslocamento e redução. O deslocamento permite avançar sobre a cadeia de entrada, enquanto a redução permite reconhecer estruturas sintáticas já completas. Quando a entrada é totalmente consumida e a tabela determina a ação de aceitação, a sentença é reconhecida pela gramática.
+Com a tabela anterior, o analisador executa o ciclo descrito na seção "Pilha e tabela de análise": parte da pilha contendo apenas $e_0$, consulta a tabela com o estado do topo e o símbolo corrente e executa a ação indicada. Em um deslocamento, o novo estado é empilhado e o símbolo é consumido; em uma redução $r_j$, os estados correspondentes ao lado direito da produção $j$ são desempilhados e a parte da tabela correspondente aos não terminais determina o próximo estado. Cada redução agrupa uma subestrutura da árvore sob um não terminal, até que toda a sentença seja representada pelo símbolo inicial $E$.
 
 Esse mecanismo pode ser resumido pela sequência:
 
@@ -1628,25 +1586,9 @@ $$
 
 Após essa remoção, o não terminal $A$ passa a representar a estrutura que foi reconhecida. O analisador então utiliza $A$ para consultar a tabela e determinar o próximo estado a ser empilhado.
 
-Assim, a operação de redução pode ser entendida como o processo inverso de uma etapa de derivação. Enquanto uma derivação substitui um não terminal por uma sequência de símbolos,
-
-$$
-A\Rightarrow X_1X_2\ldots X_k,
-$$
-
-a análise LR realiza o caminho inverso:
-
-$$
-X_1X_2\ldots X_k\Rightarrow A.
-$$
-
-Essa característica é responsável pela denominação **análise ascendente (*bottom-up*)**, pois a estrutura sintática é construída progressivamente a partir dos símbolos da entrada até alcançar o símbolo inicial da gramática.
-
 ### Construção da tabela de análise sintática LR
 
 Já dispomos de um método automático para realizar a análise sintática de linguagens de programação: o **algoritmo de análise LR(k)**. Nesse método, o processo de reconhecimento da sintaxe é orientado por uma **tabela de análise**, construída a partir da gramática que descreve a linguagem.
-
-Durante a análise, o analisador LR mantém uma pilha de estados e, em cada etapa, consulta a tabela utilizando o estado que está no topo da pilha e o símbolo corrente da entrada. A resposta da tabela determina a ação que deve ser realizada, como um deslocamento (*shift*), uma redução (*reduce*), uma aceitação ou uma situação de erro.
 
 Surge, portanto, uma questão fundamental: **como construir essa tabela de análise e, principalmente, como determinar as ações que devem ser armazenadas em suas células?**
 
@@ -1658,18 +1600,7 @@ Para realizar essa construção de maneira sistemática, precisamos introduzir a
 
 Um **item** é uma produção da gramática na qual uma posição do lado direito da produção é marcada por meio de um símbolo especial denominado **ponto**, representado por $\bullet$. O ponto indica até que posição da produção o processo de reconhecimento já avançou.
 
-Considere, por exemplo, a seguinte gramática:
-
-::: {.center}
-$$
-\begin{array}{rcl}
-E &\rightarrow& +EE\\
-E &\rightarrow& *EE\\
-E &\rightarrow& a\\
-E &\rightarrow& b
-\end{array}
-$$
-:::
+Considere, por exemplo, a gramática [-@eq-gramatica-prefixa], apresentada anteriormente.
 
 A produção:
 
@@ -1825,18 +1756,7 @@ $$
 
 o menor conjunto fechado que contém $K$.
 
-Considere novamente a gramática:
-
-::: {.center}
-$$
-\begin{array}{rcl}
-E &\rightarrow& +EE\\
-E &\rightarrow& *EE\\
-E &\rightarrow& a\\
-E &\rightarrow& b
-\end{array}
-$$
-:::
+Considere novamente a gramática [-@eq-gramatica-prefixa], apresentada anteriormente.
 
 Seja:
 
@@ -1949,18 +1869,7 @@ $$
 
 representa o estado alcançado após reconhecer $X$.
 
-Considere novamente a gramática:
-
-::: {.center}
-$$
-\begin{array}{rcl}
-E &\rightarrow& +EE\\
-E &\rightarrow& *EE\\
-E &\rightarrow& a\\
-E &\rightarrow& b
-\end{array}
-$$
-:::
+Considere novamente a gramática [-@eq-gramatica-prefixa], apresentada anteriormente.
 
 Considere o conjunto:
 
@@ -2134,15 +2043,15 @@ $$
 A\rightarrow\alpha\bullet,
 $$
 
-esse item indica a possibilidade de realizar uma redução pela produção $A\rightarrow\alpha$. Nos analisadores LR(k), a decisão de realizar essa redução depende também das informações de antecipação (*lookahead*) associadas ao item.
+esse item indica a possibilidade de realizar uma redução pela produção $A\rightarrow\alpha$. Os símbolos de entrada para os quais essa redução é realizada são determinados pelas informações de antecipação; no método adotado neste capítulo, são os símbolos de $FOLLOW(A)$, como se verá na construção da tabela.
 
-Finalmente, quando o estado contém o item completo da produção aumentada:
+Finalmente, quando o estado contém o item da produção aumentada
 
 $$
-S'\rightarrow S\bullet,
+S'\rightarrow S\bullet\#
 $$
 
-e o símbolo de antecipação é o marcador de fim de entrada $\#$, a tabela recebe a ação de **aceitação**.
+e o próximo símbolo da entrada é o marcador de fim $\#$, a tabela recebe a ação de **aceitação**.
 
 Assim, a coleção de estados, juntamente com as informações de antecipação, permite determinar sistematicamente as ações da tabela LR:
 
@@ -2386,26 +2295,9 @@ Cada um desses estados corresponde a uma linha da tabela de análise LR. As tran
 A definição das ações de deslocamento e redução da tabela LR é realizada a partir dos resultados dos cálculos da coleção de estados da gramática. Os **deslocamentos** (*shift*) são determinados pela função de transição $\operatorname{TRANSFERE}(e_j,x)=e_i$. Assim, quando existe uma transição do estado $e_j$ para o estado $e_i$ ao consumir o símbolo $x$, na linha correspondente ao estado $e_j$ e na coluna correspondente ao símbolo $x$ da tabela, é inserida a operação $e_i$, indicando que o analisador deve consumir o símbolo $x$ e empilhar o estado $e_i$. Já as **reduções** (*reduce*) são determinadas pelos estados que contêm itens completos. Por exemplo, se o estado $e_j$ contém o item $A \rightarrow \alpha\bullet$ e essa regra se refere a produção $r_i$, então, para cada símbolo $x \in FOLLOW(A)$, na linha correspondente ao estado $e_j$ e na coluna correspondente a $x$, insere-se a ação $r_i$, indicando que o analisador deve realizar uma redução utilizando a regra de produção $i$. Dessa forma, os deslocamentos são obtidos diretamente das transições entre os estados, enquanto as reduções são determinadas pelos itens completos e pelo conjunto $FOLLOW$ do não terminal produzido.
 
 
-Para a gramática considerada, a tabela obtida é:
+Para a gramática considerada, a tabela obtida é exatamente a @tbl-analise-lr, utilizada anteriormente na apresentação do algoritmo de análise.
 
-| **Tabela** | $E$ | $+$ | $*$ | $a$ | $b$ | $\#$ |
-|:----------:|:---:|:---:|:---:|:---:|:---:|:---:|
-| $e_0$ | $e_1$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
-| $e_1$ | | | | | | $\mathit{acc}$ |
-| $e_2$ | $e_6$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
-| $e_3$ | $e_7$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
-| $e_4$ | | $r_3$ | $r_3$ | $r_3$ | $r_3$ | $r_3$ |
-| $e_5$ | | $r_4$ | $r_4$ | $r_4$ | $r_4$ | $r_4$ |
-| $e_6$ | $e_8$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
-| $e_7$ | $e_9$ | $e_2$ | $e_3$ | $e_4$ | $e_5$ | |
-| $e_8$ | | $r_1$ | $r_1$ | $r_1$ | $r_1$ | $r_1$ |
-| $e_9$ | | $r_2$ | $r_2$ | $r_2$ | $r_2$ | $r_2$ |
-
-: Tabela de análise LR {#tbl-tabela-lr}
-
-Nessa tabela, $e_i$ representa uma transição ou um estado a ser empilhado, enquanto $r_j$ representa uma redução utilizando a produção de número $j$. A ação $\mathit{acc}$ indica que a sentença foi aceita.
-
-Os estados $e_4$, $e_5$, $e_8$ e $e_9$ possuem apenas itens completos. Consequentemente, nesses estados o analisador está diante de uma estrutura que corresponde completamente ao lado direito de uma produção. Por isso, esses estados estão associados a operações de redução.
+Os estados $e_4$, $e_5$, $e_8$ e $e_9$ possuem apenas itens completos, correspondentes às produções $E\rightarrow a$, $E\rightarrow b$, $E\rightarrow +EE$ e $E\rightarrow *EE$. Consequentemente, nesses estados o analisador está diante de uma estrutura que corresponde completamente ao lado direito de uma produção. Por isso, esses estados estão associados a operações de redução.
 
 Por outro lado, os estados $e_0$, $e_2$, $e_3$, $e_6$ e $e_7$ possuem apenas itens incompletos. Nesses estados, o ponto ainda não chegou ao final das produções, indicando que o analisador ainda precisa reconhecer novos símbolos antes que uma redução possa ser realizada.
 
@@ -2430,28 +2322,6 @@ Em vez disso, a combinação do estado $e_1$ com o símbolo $\#$ corresponde dir
 A construção apresentada permite observar algumas propriedades importantes do processo de geração da tabela LR.
 
 Primeiramente, a coleção de estados é **finita**. Embora a aplicação sucessiva de $FECHO$ e $TRANSFERE$ possa produzir novos conjuntos de itens, a quantidade total de itens possíveis para uma gramática é finita. Consequentemente, quando uma transferência produz um conjunto que já pertence à coleção, não é criado um novo estado; simplesmente reutiliza-se o estado existente.
-
-Além disso, os estados com itens completos desempenham um papel fundamental na determinação das reduções. Neste exemplo, os estados $e_4$, $e_5$, $e_8$ e $e_9$ possuem exclusivamente itens completos. Eles correspondem, respectivamente, às produções:
-
-$$
-E\rightarrow a,
-$$
-
-$$
-E\rightarrow b,
-$$
-
-$$
-E\rightarrow +EE,
-$$
-
-e
-
-$$
-E\rightarrow *EE.
-$$
-
-Assim, quando o analisador alcança esses estados, a sequência correspondente ao lado direito da produção já foi reconhecida e pode ser reduzida ao não terminal $E$.
 
 A coleção de estados constitui, portanto, a estrutura central a partir da qual a tabela de análise é construída. O processo pode ser resumido por:
 
@@ -2493,72 +2363,42 @@ Considere a seguinte gramática para expressões formadas por identificadores e 
 ::: center
 
 $$
-\begin{array}{rccl}\
-(1) & E & \rightarrow & E + E \\\
-(2) & E & \rightarrow & E * E \\\
-(3) & E & \rightarrow & id\
+\begin{array}{rccl}
+(1) & E & \rightarrow & E + E \\
+(2) & E & \rightarrow & E * E \\
+(3) & E & \rightarrow & id
 \end{array}
 $$
 
 :::
 
-A gramática possui três regras de produção. O símbolo (E) é um **não terminal** e representa uma expressão. Já o símbolo (id) é um **terminal**, normalmente correspondente a um token produzido pelo analisador léxico. Os terminais representam os elementos efetivamente presentes na cadeia de entrada, enquanto os não terminais são utilizados para representar estruturas sintáticas.
+A gramática possui três regras de produção. O símbolo $E$ é um **não terminal** e representa uma expressão. Já o símbolo $id$ é um **terminal**, normalmente correspondente a um token produzido pelo analisador léxico. Os terminais representam os elementos efetivamente presentes na cadeia de entrada, enquanto os não terminais são utilizados para representar estruturas sintáticas.
 
-A partir dessa gramática, podemos gerar, por exemplo, a expressão (x+y\*z). Uma possível derivação é:
+A partir dessa gramática, podemos gerar, por exemplo, a expressão $x+y*z$. Uma possível derivação é:
 
 ::: center
 
 $$
-\begin{array}{rcll}\
-E &\Rightarrow & E * E & (r2)\\\
-&\Rightarrow & E * z & (r3)\\\
-&\Rightarrow & E + E * z & (r1)\\\
-&\Rightarrow & E + y * z & (r3)\\\
-&\Rightarrow & x + y * z & (r3)\
+\begin{array}{rcll}
+E &\Rightarrow & E * E & (r2)\\
+&\Rightarrow & E * z & (r3)\\
+&\Rightarrow & E + E * z & (r1)\\
+&\Rightarrow & E + y * z & (r3)\\
+&\Rightarrow & x + y * z & (r3)
 \end{array}
 $$
 
 :::
 
-Em cada passo da derivação, um não terminal é substituído pelo lado direito de uma de suas produções. O número indicado entre parênteses identifica a regra de produção utilizada. A derivação começa com o símbolo inicial (E) e termina quando todos os não terminais foram substituídos por símbolos terminais.
+Em cada passo da derivação, um não terminal é substituído pelo lado direito de uma de suas produções. O número indicado entre parênteses identifica a regra de produção utilizada. A derivação começa com o símbolo inicial $E$ e termina quando todos os não terminais foram substituídos por símbolos terminais.
 
 ### Análise sintática ascendente e operações do analisador
 
-Na análise sintática ascendente, o processo ocorre na direção inversa. Em vez de iniciar pelo símbolo inicial e gerar a cadeia de entrada, parte-se da própria cadeia e procura-se reconstruir o símbolo inicial por meio de sucessivas **reduções**. Por esse motivo, esse tipo de análise também é denominado análise por redução e deslocamento (*shift-reduce parsing*) ou simplesmente análise *bottom-up*.
+O analisador gerado pelo Bison segue o funcionamento descrito na @sec-analise-lr: examina a entrada da esquerda para a direita, mantém uma pilha e, consultando a tabela com o estado atual e o símbolo de antecipação (*lookahead*), escolhe entre deslocar (*shift*), reduzir (*reduce*), aceitar (*accept*) ou sinalizar erro (*error*).
 
-O analisador ascendente examina a cadeia de entrada da esquerda para a direita e utiliza uma pilha para armazenar os símbolos que já foram processados. Durante a análise, duas operações fundamentais são realizadas:
+A sequência de símbolos no topo da pilha que pode ser reduzida em determinado momento é denominada **redutendo** (*handle*). Por exemplo, considerando a produção $E \rightarrow id$, quando o *token* $id$ estiver no topo da pilha e a ação de redução for selecionada, ele será desempilhado e substituído pelo não terminal $E$.
 
-- **Deslocamento (*shift*):** o próximo símbolo da entrada é deslocado para a pilha.
-- **Redução (*reduce*):** uma sequência de símbolos no topo da pilha que corresponde ao lado direito de uma produção é substituída pelo não terminal que aparece no lado esquerdo dessa produção.
-
-Assim, uma redução representa a aplicação de uma produção no sentido inverso. Se a produção é:
-
-$$
-A \rightarrow \alpha
-$$
-
-a análise ascendente procura uma ocorrência de $\alpha$ e a substitui por $A$.
-
-Por exemplo, considerando a produção:
-
-$$
-E \rightarrow id
-$$
-
-quando o token $id$ estiver no topo da pilha e a ação de redução for selecionada, ele será substituído pelo não terminal $E$.
-
-A sequência de símbolos que pode ser reduzida em determinado momento é denominada **redutendo** (*handle*). Em uma implementação baseada em pilha, a redução consiste em desempilhar os símbolos que correspondem ao lado direito da produção e, em seguida, empilhar o não terminal correspondente ao lado esquerdo.
-
-Para determinar qual operação deve ser executada, o analisador LR utiliza o estado atual e o próximo símbolo da entrada, denominado símbolo de antecipação (*lookahead*). Essas informações são consultadas na tabela de análise sintática, que contém as ações possíveis para cada situação.
-
-As ações normalmente disponíveis são:
-
-- `shift`: deslocar o próximo símbolo para a pilha e realizar a transição para outro estado;
-- `reduce`: aplicar uma produção da gramática;
-- `accept`: indicar que a cadeia foi reconhecida;
-- `error`: indicar que foi encontrada uma situação sintática inválida.
-
-É justamente durante a construção dessa tabela que podem surgir conflitos.
+É justamente durante a construção da tabela de ações que podem surgir conflitos.
 
 ### Conflitos na análise sintática
 
@@ -3378,28 +3218,6 @@ Para isso, recomenda-se utilizar conjuntamente os três recursos:
 3. Opção -Wcounterexamples: apresenta cadeias que demonstram os conflitos e as diferentes possibilidades de análise.
 
 Uma distinção importante para o estudo de compiladores: o autômato gerado pelo Bison não é o AFD que reconhece diretamente as cadeias da linguagem. Ele é o autômato de estados LR utilizado na implementação do analisador sintático.
-
-**Gerar analisador, relatório e autômato**
-
-```
-bison -Wall -Wcounterexamples \
-      --report=all \
-      --graph=exemplo.dot \
-      -d exemplo.y
-```
-
-**Visualizar o autômato**
-
-```
-xdot exemplo.dot
-```
-
-**Gerar imagem SVG**
-
-```
-dot -Tsvg exemplo.dot -o exemplo.svg
-```
-
 
 ## Projeto, parte 2: construção do analisador sintático
 

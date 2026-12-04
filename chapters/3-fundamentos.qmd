@@ -1506,73 +1506,39 @@ Um **lema** também é um enunciado demonstrado, mas geralmente é utilizado com
 
 Um **corolário** é um resultado que pode ser obtido diretamente a partir de um teorema ou de um resultado já demonstrado. Em geral, sua demonstração é mais simples porque depende de um resultado anterior.
 
-Por exemplo, uma teoria pode seguir uma estrutura como
+Uma teoria matemática pode, assim, ser construída como uma sequência organizada de definições e resultados:
 
 $$
+\boxed{
 \text{Definições}
+\rightarrow
+\text{Proposições}
 \rightarrow
 \text{Lemas}
 \rightarrow
-\text{Teorema}
+\text{Teoremas}
 \rightarrow
-\text{Corolários}.
+\text{Corolários}
+}
 $$
 
-Essa organização permite construir resultados complexos a partir de resultados mais elementares.
+As provas estabelecem as conexões lógicas entre esses resultados. Essa organização permite construir conhecimentos mais complexos sem que seja necessário demonstrar novamente todos os resultados utilizados: um teorema pode depender de vários lemas, que por sua vez dependem de definições e resultados ainda mais básicos.
 
 ### Conjecturas
 
 Uma **conjectura** é um enunciado para o qual existem evidências ou argumentos que sugerem sua validade, mas que ainda não possui uma demonstração matemática aceita.
 
-Uma conjectura pode posteriormente ser demonstrada, tornando-se um teorema, ou pode ser refutada pela apresentação de um contraexemplo.
+Uma conjectura pode posteriormente ser demonstrada, tornando-se um teorema, ou pode ser refutada pela apresentação de um contraexemplo, conceito discutido mais adiante.
 
 É importante distinguir uma conjectura de um teorema. Mesmo que uma afirmação tenha sido verificada para muitos casos, isso não significa que ela tenha sido demonstrada para todos os casos.
 
 Por exemplo, suponha que uma propriedade tenha sido verificada para os primeiros milhares de valores de uma variável. Isso fornece uma evidência experimental, mas não constitui, por si só, uma prova matemática.
 
-Um único contraexemplo é suficiente para mostrar que um enunciado universal é falso. Se uma afirmação possui a forma
-
-$$
-\forall x\in A,\quad P(x),
-$$
-
-basta encontrar um elemento $x\in A$ para o qual
-
-$$
-P(x)
-$$
-
-seja falsa para refutar a afirmação.
-
 ### Prova direta
 
 A **prova direta** é uma das formas mais simples de demonstração. Nesse método, partimos das hipóteses do enunciado e aplicamos definições, propriedades e resultados já conhecidos até chegar à conclusão desejada.
 
-Considere o seguinte resultado.
-
-**Teorema:** Se $n$ é um número inteiro par, então $n^2$ é par.
-
-Como vimos anteriormente, se $n$ é par, então existe um inteiro $k$ tal que
-
-$$
-n=2k.
-$$
-
-Elevando ambos os lados ao quadrado,
-
-$$
-n^2=(2k)^2=4k^2.
-$$
-
-Podemos escrever
-
-$$
-n^2=2(2k^2).
-$$
-
-Como $2k^2$ é inteiro, concluímos que $n^2$ é par.
-
-Nesse exemplo, partimos diretamente da hipótese e construímos uma sequência de passos que conduz à conclusão.
+A demonstração de que o quadrado de um inteiro par é par, apresentada anteriormente, é um exemplo de prova direta: partimos da hipótese de que $n=2k$ para algum inteiro $k$ e, por manipulações algébricas, chegamos a $n^2=2(2k^2)$, que é a conclusão desejada.
 
 A estrutura geral de uma prova direta de um enunciado
 
@@ -1907,7 +1873,7 @@ Todo número primo é ímpar.
 
 O número $2$ é primo e é par. Portanto, $2$ é um contraexemplo e demonstra que a afirmação é falsa.
 
-Um único contraexemplo é suficiente para refutar um enunciado universal. Entretanto, a ausência de contraexemplos em um conjunto finito de testes não constitui uma prova.
+Um único contraexemplo é suficiente para refutar um enunciado universal: se uma afirmação possui a forma $\forall x\in A,\ P(x)$, basta encontrar um elemento $x\in A$ para o qual $P(x)$ seja falsa. Entretanto, a ausência de contraexemplos em um conjunto finito de testes não constitui uma prova.
 
 Essa distinção é especialmente importante em Computação. Um programa pode ser executado com milhares ou milhões de entradas e produzir os resultados esperados em todos os testes realizados. Isso não demonstra necessariamente que o programa esteja correto para todas as entradas possíveis.
 
@@ -1928,32 +1894,6 @@ Em geral, uma prova pode seguir a seguinte estrutura:
 É importante não utilizar como hipótese aquilo que deveria ser demonstrado. Esse erro é conhecido como raciocínio circular.
 
 Também é importante verificar se cada passo da prova realmente decorre das informações anteriores. Uma prova matemática não é apenas uma sequência de equações; cada transformação precisa ser justificada pelas propriedades matemáticas disponíveis.
-
-### Definições, teoremas e provas em uma teoria matemática
-
-Uma teoria matemática pode ser construída como uma sequência organizada de definições e resultados.
-
-Inicialmente, alguns conceitos são definidos. Em seguida, propriedades desses conceitos são estabelecidas por meio de proposições e lemas. Resultados mais importantes podem então ser demonstrados utilizando os resultados anteriores.
-
-Podemos representar esse processo como
-
-$$
-\boxed{
-\text{Definições}
-\rightarrow
-\text{Proposições}
-\rightarrow
-\text{Lemas}
-\rightarrow
-\text{Teoremas}
-\rightarrow
-\text{Corolários}
-}
-$$
-
-As provas estabelecem as conexões lógicas entre esses resultados.
-
-Essa organização permite construir conhecimentos mais complexos sem que seja necessário demonstrar novamente todos os resultados utilizados. Um teorema pode depender de vários lemas, que por sua vez dependem de definições e resultados ainda mais básicos.
 
 ## Considerações finais
 

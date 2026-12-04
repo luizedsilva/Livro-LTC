@@ -197,8 +197,6 @@ $$
 
 em que $C_0$ é a configuração inicial e cada configuração subsequente é obtida pela aplicação de uma transição.
 
-No simulador, essa sequência é apresentada passo a passo. A cada etapa, são exibidos o estado atual, o conteúdo da fita e a posição do cabeçote, permitindo acompanhar visualmente a configuração instantânea correspondente. A transição executada também é destacada no diagrama da máquina, relacionando a representação formal da computação com sua representação gráfica.
-
 ### Exemplo de máquina de Turing
 
 Para ilustrar o funcionamento de uma máquina de Turing, considere a linguagem
@@ -382,8 +380,6 @@ $$
 
 O símbolo $\vdash^*$ representa zero ou mais aplicações da relação de sucessão entre configurações. Dessa forma, é possível omitir os passos intermediários em que a máquina simplesmente percorre a fita, concentrando a representação nos momentos relevantes da computação.
 
-No simulador, esses passos podem ser acompanhados individualmente. A cada execução de uma transição, a configuração instantânea é atualizada, mostrando o estado corrente, o conteúdo da fita e a posição do cabeçote. Simultaneamente, a transição correspondente pode ser destacada no diagrama da máquina.
-
 Esse exemplo evidencia uma característica fundamental da máquina de Turing: a fita funciona não apenas como meio de armazenamento da entrada, mas também como **memória de trabalho**. O símbolo auxiliar $x$ permite registrar quais posições já foram processadas, enquanto os estados da máquina permitem controlar qual símbolo deve ser procurado na segunda parte da entrada.
 
 A mesma estratégia permite identificar cadeias que não pertencem à linguagem. Por exemplo, para a entrada
@@ -394,7 +390,7 @@ $$
 
 a máquina marca inicialmente o $a$ da primeira parte e procura um $a$ na segunda parte. Como o primeiro símbolo não marcado encontrado após o separador é $b$, ocorre uma incompatibilidade e a máquina entra no estado de rejeição.
 
-### Reconhecimento e decisão
+### Reconhecimento e decisão {#sec-reconhecimento-decisao}
 
 A possibilidade de uma máquina de Turing permanecer executando indefinidamente leva a uma distinção importante. Uma linguagem é denominada **Turing-reconhecível** quando existe uma máquina de Turing capaz de reconhecê-la. Isso significa que, para uma cadeia pertencente à linguagem, a máquina eventualmente entra no estado de aceitação. Para cadeias que não pertencem à linguagem, entretanto, a máquina pode rejeitar ou pode continuar executando indefinidamente.
 
@@ -451,11 +447,7 @@ A decidibilidade não exige que o algoritmo seja eficiente. Um decisor pode real
 
 ##### Linguagens reconhecíveis
 
-Uma linguagem $A$ é *Turing-reconhecível* se existe uma máquina de Turing que aceita toda cadeia pertencente a $A$. Para as cadeias que não pertencem a $A$, a máquina pode rejeitar ou executar indefinidamente.
-
-Portanto, toda linguagem decidível é Turing-reconhecível, mas a recíproca não é verdadeira.
-
-A diferença pode ser resumida da seguinte maneira:
+Como visto na @sec-reconhecimento-decisao, uma linguagem $A$ é *Turing-reconhecível* se existe uma máquina de Turing que aceita toda cadeia pertencente a $A$, podendo rejeitar ou executar indefinidamente para as demais. A diferença em relação às linguagens decidíveis pode ser resumida da seguinte maneira:
 
 | Tipo de máquina | Entrada pertencente à linguagem | Entrada não pertencente à linguagem |
 |---|---|---|
@@ -896,13 +888,11 @@ $$
 \text{Código-alvo}
 $$
 
-Quando o código-alvo é definido para uma arquitetura real, o compilador precisa considerar detalhes como registradores físicos, modos de endereçamento e conjunto de instruções. Para fins didáticos, podemos substituir essa arquitetura por uma máquina virtual com um conjunto pequeno e bem definido de operações.
-
-Nesse cenário, o compilador traduz o programa-fonte para uma sequência de instruções da MVS. Um interpretador ou simulador da máquina virtual executa essas instruções, atualizando a memória e os registradores de acordo com a semântica de cada operação.
+No caso da MVS, o compilador traduz o programa-fonte para uma sequência de instruções da MVS. Um interpretador ou simulador da máquina virtual executa essas instruções, atualizando a memória e os registradores de acordo com a semântica de cada operação.
 
 A utilização de uma máquina virtual separa duas preocupações: a tradução da linguagem de programação e a execução do código gerado. Essa separação facilita o desenvolvimento e a compreensão de um compilador, pois não exige a implementação imediata de código de máquina para um processador específico.
 
-### Organização da Máquina Virtual Simples
+### Organização da Máquina Virtual Simples {#sec-organizacao-mvs}
 
 A memória da MVS é dividida em duas regiões principais:
 
@@ -943,7 +933,7 @@ A pilha simplifica a geração de código. Para calcular uma expressão, o compi
 
 #### Registrador de base
 
-O registrador $d$ contém um endereço de base utilizado no endereçamento de variáveis. Nos exemplos apresentados, os endereços das variáveis são fornecidos como operandos das instruções, e o registrador de base permite generalizar o endereçamento de variáveis globais e locais.
+O registrador $d$ contém um endereço de base utilizado no endereçamento de variáveis. Nos exemplos apresentados, os endereços das variáveis são fornecidos como operandos das instruções, e o registrador de base permite generalizar o endereçamento de variáveis globais e locais. Seu papel principal aparece na implementação de subprogramas, no @sec-execucao, em que $d$ passa a indicar o endereço-base do registro de ativação corrente.
 
 Essa organização está relacionada à necessidade de distinguir as posições de memória associadas às variáveis. Durante a tradução, o compilador atribui endereços às variáveis e utiliza esses endereços nas instruções que leem ou armazenam seus valores.
 
@@ -961,7 +951,7 @@ A execução de uma instrução modifica um ou mais componentes de $C$. Por exem
 
 Essa visão é semelhante à utilizada para descrever configurações instantâneas em outros modelos de computação: o comportamento da máquina pode ser compreendido como uma sequência de configurações produzidas pela aplicação das regras de execução.
 
-### Conjunto de instruções da MVS
+### Conjunto de instruções da MVS {#sec-instrucoes-mvs}
 
 As instruções da MVS são operações elementares que o compilador combina para representar construções da linguagem-fonte. A seguir, elas são organizadas por finalidade.
 
@@ -1409,20 +1399,6 @@ No laço interno, o programa calcula e exibe `i + j`. Depois, incrementa `j` e r
 Quando `i < 10` deixa de ser verdadeira, a execução prossegue para `L2` e alcança `FIMP`, encerrando o programa.
 
 O exemplo reúne os principais mecanismos da MVS: manipulação da pilha, leitura e armazenamento de variáveis, operações aritméticas, comparação, desvios condicionais e desvios incondicionais. Ele mostra como estruturas de alto nível podem ser representadas por uma sequência de instruções simples.
-
-### Relação entre a máquina de Turing, a máquina virtual e o compilador
-
-A máquina de Turing e a MVS são modelos abstratos de computação, mas foram concebidos para finalidades diferentes.
-
-A máquina de Turing é utilizada para estudar formalmente a computabilidade e os limites dos algoritmos. Sua descrição concentra-se nos estados, na fita, no cabeçote e na função de transição. Ela permite investigar se um problema admite um procedimento algorítmico, independentemente de detalhes de implementação.
-
-A MVS, por sua vez, foi projetada para facilitar o estudo da execução de programas compilados. Sua organização em memória de programa, pilha de dados e registradores torna explícitos os mecanismos utilizados para avaliar expressões e controlar o fluxo de execução.
-
-O compilador conecta a linguagem de alto nível à representação executável pela máquina virtual. Ele traduz as construções da linguagem-fonte em sequências de instruções da MVS, procurando preservar o significado do programa original. A máquina virtual executa o código gerado segundo as regras definidas para cada instrução.
-
-É importante distinguir a tradução da execução. O compilador produz uma representação do programa; o interpretador ou simulador da MVS executa essa representação. Em uma implementação didática, ambos podem ser desenvolvidos como programas separados, o que facilita testar a correção da tradução e a semântica das instruções.
-
-A MVS não é necessariamente uma máquina virtual de um produto comercial nem depende de um sistema operacional específico. Trata-se de uma arquitetura didática definida para tornar visíveis os princípios fundamentais da geração e execução de código.
 
 ### Simulador da Máquina Virtual Simples
 

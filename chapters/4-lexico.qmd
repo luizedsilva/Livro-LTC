@@ -624,30 +624,9 @@ $$
 
 A primeira possui zero cadeias, enquanto a segunda possui exatamente uma cadeia.
 
-### Operações sobre linguagens
+### Operações sobre linguagens {#sec-operacoes-linguagens}
 
-Como linguagens são conjuntos de cadeias, podemos aplicar a elas operações de conjuntos. Além disso, podemos definir operações específicas utilizando as operações sobre cadeias.
-
-Se $L_1$ e $L_2$ são linguagens sobre um mesmo alfabeto $\Sigma$, a **união** das linguagens é definida por
-
-$$
-L_1\cup L_2=
-\{w\mid w\in L_1\text{ ou }w\in L_2\}.
-$$
-
-A **interseção** é definida por
-
-$$
-L_1\cap L_2=
-\{w\mid w\in L_1\text{ e }w\in L_2\}.
-$$
-
-A **diferença** entre duas linguagens é dada por
-
-$$
-L_1\setminus L_2=
-\{w\mid w\in L_1\text{ e }w\notin L_2\}.
-$$
+Como linguagens são conjuntos de cadeias, as operações de conjuntos apresentadas no @sec-fundamentos aplicam-se diretamente a elas: se $L_1$ e $L_2$ são linguagens sobre um mesmo alfabeto $\Sigma$, então $L_1\cup L_2$ (**união**), $L_1\cap L_2$ (**interseção**) e $L_1\setminus L_2$ (**diferença**) também são linguagens sobre $\Sigma$. Além dessas, podemos definir operações específicas a partir das operações sobre cadeias, como a concatenação, a potência e o fecho de Kleene, apresentadas a seguir.
 
 O **complemento** de uma linguagem $L$ em relação a $\Sigma^*$ é
 
@@ -766,22 +745,7 @@ L^3=
 \{aaa,aab,aba,abb,baa,bab,bba,bbb\}.
 $$
 
-A partir dessas definições, podemos caracterizar $\Sigma^*$ como
-
-$$
-\Sigma^*
-=
-\{\varepsilon\}
-\cup
-\Sigma
-\cup
-\Sigma^2
-\cup
-\Sigma^3
-\cup\cdots.
-$$
-
-Isso mostra que $\Sigma^*$ pode ser interpretado como o conjunto de todas as concatenações finitas de símbolos do alfabeto.
+Quando $L=\Sigma$, as potências $\Sigma^n$ coincidem com os conjuntos de cadeias de comprimento $n$ definidos anteriormente.
 
 ### Fecho de Kleene
 
@@ -807,21 +771,7 @@ $$
 L^*=L^+\cup\{\varepsilon\}.
 $$
 
-Quando $L=\Sigma$, temos
-
-$$
-\Sigma^*=
-\{\varepsilon\}
-\cup
-\Sigma
-\cup
-\Sigma^2
-\cup
-\Sigma^3
-\cup\cdots,
-$$
-
-que corresponde exatamente ao conjunto de todas as cadeias finitas construídas a partir dos símbolos de $\Sigma$.
+Quando $L=\Sigma$, o fecho de Kleene $\Sigma^*$ é exatamente o conjunto de todas as cadeias sobre $\Sigma$, definido anteriormente; daí a notação.
 
 O fecho de Kleene é uma operação fundamental para descrever conjuntos potencialmente infinitos de cadeias de maneira compacta.
 
@@ -853,27 +803,7 @@ As diferentes formas de representação tornam-se especialmente importantes quan
 
 ### Linguagens como conjuntos
 
-A definição
-
-$$
-L\subseteq\Sigma^*
-$$
-
-é particularmente importante porque estabelece que uma linguagem é, essencialmente, um **conjunto de cadeias**. Consequentemente, todas as propriedades fundamentais dos conjuntos podem ser utilizadas no estudo das linguagens.
-
-Para uma cadeia $w$, podemos perguntar se
-
-$$
-w\in L
-$$
-
-ou se
-
-$$
-w\notin L.
-$$
-
-Também podemos comparar linguagens utilizando igualdade. Duas linguagens $L_1$ e $L_2$ são iguais quando possuem exatamente as mesmas cadeias:
+Como $L\subseteq\Sigma^*$, todas as propriedades dos conjuntos valem para as linguagens. Em particular, o problema central deste capítulo, decidir se $w\in L$ ou $w\notin L$, é um problema de pertinência a um conjunto. Duas linguagens $L_1$ e $L_2$ são iguais quando possuem exatamente as mesmas cadeias:
 
 $$
 L_1=L_2
@@ -969,20 +899,6 @@ No segundo passo, o autômato lê novamente o símbolo $0$ e permanece em $q_0$.
 
 Finalmente, o autômato lê o símbolo $1$ e realiza a transição para o estado $q_1$. Nesse momento, todos os símbolos da cadeia foram processados.
 
-Os símbolos $\lambda$ ou $\varepsilon$ são utilizados para representar a **cadeia vazia**. Neste livro, será utilizada preferencialmente a notação $\varepsilon$, embora $\lambda$ também seja encontrada na literatura.
-
-Assim,
-
-$$
-\lambda=\varepsilon
-$$
-
-e
-
-$$
-|\varepsilon|=0.
-$$
-
 Quando a computação termina, a configuração
 
 $$
@@ -1042,29 +958,13 @@ L(M)=
 \}.
 $$
 
-Nessa definição:
-
--   $L(M)$ é a linguagem reconhecida pelo autômato $M$;
--   $w$ é uma cadeia pertencente ao alfabeto $\Sigma^*$;
--   $q_0$ é o estado inicial do autômato;
--   $F$ é o conjunto de estados finais;
--   $f$ é um estado final, isto é, $f\in F$;
--   $\varepsilon$ representa a cadeia vazia;
--   $\vdash^*$ representa zero ou mais passos da computação.
-
-A expressão
-
-$$
-[q_0,w]\vdash^*[f,\varepsilon]
-$$
-
-significa, portanto, que o autômato começa no estado inicial $q_0$, processa completamente a cadeia $w$ e termina em algum estado final $f$.
+em que $F$ é o conjunto de estados finais. A condição $[q_0,w]\vdash^*[f,\varepsilon]$ é exatamente o critério de aceitação: o autômato começa no estado inicial, processa completamente a cadeia $w$ e termina em algum estado final $f$.
 
 ### Autômatos finitos determinísticos
 
 Os **Autômatos Finitos Determinísticos (AFDs)** constituem um dos modelos mais simples de máquinas abstratas utilizadas para reconhecer linguagens formais. Um AFD processa uma cadeia símbolo por símbolo, mantendo, a cada instante, um único estado corrente. Para cada combinação de estado e símbolo de entrada existe **exatamente uma transição possível**.
 
-A cadeia *determinístico* está relacionada justamente a essa característica. Dado o estado atual do autômato e o próximo símbolo da cadeia, o próximo estado é determinado de maneira única. Portanto, não existe escolha entre diferentes caminhos possíveis durante a computação.
+O termo *determinístico* está relacionado justamente a essa característica. Dado o estado atual do autômato e o próximo símbolo da cadeia, o próximo estado é determinado de maneira única. Portanto, não existe escolha entre diferentes caminhos possíveis durante a computação.
 
 Essa propriedade torna os AFDs particularmente adequados para implementação em programas de computador. O processamento de uma cadeia pode ser realizado simplesmente consultando uma tabela que associa cada par formado por um estado e um símbolo de entrada ao próximo estado.
 
@@ -1145,11 +1045,7 @@ $$
 
 é o alfabeto de entrada;
 
-$$
-i=q_0
-$$
-
-é o estado inicial; e
+$q_0$ é o estado inicial; e
 
 $$
 F=\{q_1\}
@@ -1273,21 +1169,7 @@ $$
 \boxed{\hat{\delta}(q_0,001)=q_1}.
 $$
 
-Como $q_1\in F$, concluímos que a cadeia $001$ é aceita pelo autômato $A_1$.
-
-Esse resultado também pode ser expresso utilizando a relação entre configurações instantâneas:
-
-$$
-[q_0,001]
-\vdash
-[q_0,01]
-\vdash
-[q_0,1]
-\vdash
-[q_1,\varepsilon].
-$$
-
-As duas formas de representação descrevem a mesma computação. A primeira utiliza a função de transição estendida e a segunda explicita cada configuração intermediária do autômato.
+Essa é a mesma computação descrita anteriormente por meio de configurações instantâneas, $[q_0,001]\vdash^*[q_1,\varepsilon]$: a função de transição estendida fornece diretamente o estado alcançado, sem explicitar as configurações intermediárias.
 
 #### Critério de aceitação
 
@@ -1317,41 +1199,7 @@ $$
 
 Essa definição é equivalente à definição baseada nas configurações instantâneas apresentada anteriormente. A diferença está apenas na forma de representar a computação.
 
-Para o autômato $A_1$, por exemplo,
-
-$$
-\hat{\delta}(q_0,001)=q_1
-$$
-
-e
-
-$$
-q_1\in F.
-$$
-
-Logo,
-
-$$
-001\in L(A_1).
-$$
-
-Por outro lado, para a cadeia $000$ temos
-
-$$
-\hat{\delta}(q_0,000)=q_0.
-$$
-
-Como
-
-$$
-q_0\notin F,
-$$
-
-temos
-
-$$
-000\notin L(A_1).
-$$
+Para o autômato $A_1$, por exemplo, $\hat{\delta}(q_0,001)=q_1\in F$ e, portanto, $001\in L(A_1)$. Por outro lado, $\hat{\delta}(q_0,000)=q_0\notin F$ e, portanto, $000\notin L(A_1)$.
 
 #### Implementação da computação
 
@@ -1550,7 +1398,7 @@ F =
 \mid r_1 \in F_1 \text{ ou } r_2 \in F_2\}.
 $$
 
-A cadeia *ou* nessa definição representa a disjunção lógica inclusiva: basta que pelo menos uma das componentes do par seja um estado final do respectivo autômato original.
+O termo *ou* nessa definição representa a disjunção lógica inclusiva: basta que pelo menos uma das componentes do par seja um estado final do respectivo autômato original.
 
 Equivalentemente, podemos escrever
 
@@ -2193,11 +2041,9 @@ Um AFN é uma 5-upla $(Q,\Sigma,\delta,q_0,F)$, onde:
 
 A computação de um Autômato Finito Não Determinístico (AFN) consiste em
 acompanhar os possíveis estados em que o autômato pode se encontrar à
-medida que os símbolos da cadeia de entrada são processados. Diferentemente
-de um AFD, para um determinado estado e símbolo pode existir mais de um
-estado possível para o próximo passo. Além disso, o AFN pode realizar
-transições espontâneas, representadas por $\varepsilon$, sem consumir
-nenhum símbolo da cadeia de entrada.
+medida que os símbolos da cadeia de entrada são processados, levando em
+conta tanto as múltiplas transições para um mesmo símbolo quanto as
+transições $\varepsilon$.
 
 Considere o AFN apresentado anteriormente, cuja tabela de transição é:
 
@@ -2369,17 +2215,8 @@ Nesse sentido, quando consideramos apenas as transições explicitamente
 representadas no diagrama, podemos dizer que a função de transição é
 **parcial**: alguns pares $(q,x)$ não possuem uma transição associada.
 
-Entretanto, existe uma importante observação formal. A função de transição
-de um AFN pode ser definida como
-
-$$
-\delta:Q\times\Sigma_\varepsilon
-\longrightarrow\mathcal{P}(Q),
-$$
-
-onde $\mathcal{P}(Q)$ é o conjunto das partes de $Q$.
-
-Nessa definição, $\delta$ é uma função **total**, pois todo par
+Entretanto, na @def-afn, o contradomínio da função de transição é
+$\mathcal{P}(Q)$. Nessa definição, $\delta$ é uma função **total**, pois todo par
 $(q,x)$ possui um resultado. Quando não existe uma transição, o resultado
 é simplesmente o conjunto vazio:
 
@@ -2396,14 +2233,7 @@ $$
 não significa que a função deixou de estar definida. Significa que, a
 partir de $q_0$, não existe nenhum estado possível ao consumir $a$.
 
-Assim, é possível adotar duas formas de interpretação:
-
-- **representação gráfica:** apenas as transições existentes são
-  representadas, podendo-se dizer que a relação de transição é parcial;
-- **definição formal:** a função $\delta$ é total e retorna
-  $\emptyset$ para os pares para os quais não existe uma transição.
-
-Essa segunda definição é particularmente conveniente porque permite tratar
+A definição formal, com $\delta$ total, é particularmente conveniente porque permite tratar
 uniformemente todos os pares estado/símbolo e será utilizada na construção
 de algoritmos para AFNs e na conversão de AFNs em AFDs.
 
@@ -2411,15 +2241,7 @@ de algoritmos para AFNs e na conversão de AFNs em AFDs.
 
 Um outro formalismo que pode ser utilizado para definição de linguagens são as Expressões Regulares (ER). Assim como as expressões aritméticas tem operadores (soma, multiplicação, divisão, ...) que são utilizados para expressar valores numéricos, as **expressões regulares** usam os operadores de concatenação, união (representado pelo símbolo +) e fecho de Kleene (representado pelo símbolo \*) para definir linguagens regulares.
 
-::: {#def-operacoes-regulares}
-Sejam $A$ e $B$ linguagens. As operações regulares de União, Concatenação e Fecho de Kleene são definidas da seguinte forma:
-
--   União: $A \cup B = \{x | x \in A$ ou $x \in B\}$.
-
--   Concatenação: $AB = \{xy | x \in A$ e $y \in B\}$.
-
--   Fecho de Kleene: $A^*= \{x_1x_2...x_k | k \geq 0$ e $x_i \in A\}$.
-:::
+As três **operações regulares** (união, concatenação e fecho de Kleene) foram definidas na @sec-operacoes-linguagens.
 
 ::: {#def-expressao-regular}
 Uma ER sobre uma alfabeto $\Sigma$ é definida recursivamente como:
@@ -2442,8 +2264,10 @@ Alguns exemplos de ER considerando o alfabeto $\Sigma = \{a, b\}$:
 ### Conversão de ER para AFN
 
 :::{#thm-fecho-regular}
-A classe de Linguagens Regulares é fechada com relação as operações de União, Concatenação e fecho de Kleene. 
+A classe das linguagens regulares é fechada em relação às operações de união, concatenação e fecho de Kleene.
 :::
+
+O fechamento sob a união já foi demonstrado na @sec-fechamento-uniao, por meio do produto de AFDs. As construções a seguir fornecem uma demonstração alternativa, com AFNs, que se estende naturalmente à concatenação e ao fecho de Kleene.
 
 A construção de autômatos finitos não determinísticos (AFNs) a partir de expressões regulares pode ser realizada de forma incremental, combinando autômatos menores por meio de operações sobre linguagens. Neste processo, cada operação é representada por uma estrutura de estados e transições que permite construir um AFN equivalente à expressão regular considerada [@vieira; @sipser].
 
@@ -2453,51 +2277,33 @@ As construções a seguir correspondem ao **método de Thompson**, que traduz si
 
 #### Operação de união
 
-A operação de união entre duas linguagens $L(A)$ e $L(B)$ produz uma linguagem que contém todas as cadeias reconhecidas por pelo menos um dos dois autômatos. Sua definição é:
-
-$$
-L(A)\cup L(B)=\{w\mid w\in L(A)\text{ ou }w\in L(B)\}
-$$
-
-Para construir um AFN que reconheça essa linguagem, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado, por transições $\varepsilon$, aos estados iniciais dos autômatos $A$ e $B$. Dessa forma, o processamento pode começar em qualquer um dos dois autômatos, sem consumir símbolos da entrada.
+A união $L(A)\cup L(B)$ contém todas as cadeias reconhecidas por pelo menos um dos dois autômatos. Para construir um AFN que reconheça essa linguagem, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado, por transições $\varepsilon$, aos estados iniciais dos autômatos $A$ e $B$. Dessa forma, o processamento pode começar em qualquer um dos dois autômatos.
 
 Em seguida, todos os estados finais originais de $A$ e $B$ deixam de ser finais e recebem transições $\varepsilon$ para o novo estado final $q_f$. Assim, quando o processamento de qualquer um dos autômatos alcança um de seus estados finais originais, ele pode realizar uma transição vazia para o novo estado final.
 
 O novo estado final passa a ser o único estado final do autômato resultante. Portanto, uma cadeia será aceita se puder ser reconhecida integralmente pelo autômato $A$ ou pelo autômato $B$.
 
-A demonstração da construção de AFNs para união está ilustrado na @fig-uniao-vieira.
+A demonstração da construção de AFNs para união está ilustrada na @fig-uniao-vieira.
 
 ![Construção de uma AFN $A$ para reconhecer $A \cup B$](/chapters/images/uniao-vieira.png){#fig-uniao-vieira width="60%"}
 
 #### Operação de concatenação
 
-A concatenação de duas linguagens $L(A)$ e $L(B)$ corresponde ao conjunto de cadeias que podem ser formadas pela justaposição de uma cadeia de $L(A)$ com uma cadeia de $L(B)$. Formalmente:
+A concatenação $L(A)L(B)$ é formada pela justaposição de uma cadeia de $L(A)$ com uma cadeia de $L(B)$. Para construir o AFN correspondente, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado ao estado inicial de $A$ por uma transição $\varepsilon$.
 
-$$
-L(A)L(B)=\{xy\mid x\in L(A)\text{ e }y\in L(B)\}
-$$
-
-Para construir o AFN correspondente, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado ao estado inicial de $A$ por uma transição $\varepsilon$. Essa transição permite iniciar o processamento de $A$ sem consumir nenhum símbolo da entrada.
-
-Todos os estados finais originais de $A$ deixam de ser finais e são conectados, por transições $\varepsilon$, ao estado inicial de $B$. Essas transições permitem que, após reconhecer uma cadeia pertencente a $L(A)$, o processamento continue em $B$, sem consumir símbolos adicionais.
+Todos os estados finais originais de $A$ deixam de ser finais e são conectados, por transições $\varepsilon$, ao estado inicial de $B$. Essas transições permitem que, após reconhecer uma cadeia pertencente a $L(A)$, o processamento continue em $B$.
 
 Por fim, todos os estados finais originais de $B$ deixam de ser finais e são conectados ao novo estado final $q_f$ por transições $\varepsilon$. O novo estado final passa a ser o único estado final do autômato resultante.
 
 Dessa maneira, uma cadeia será aceita somente se puder ser dividida em duas partes: a primeira reconhecida por $A$ e a segunda reconhecida por $B$, respeitando a ordem da concatenação.
 
-A demonstração da construção de AFNs para concatenação está ilustrado na @fig-concatena-vieira.
+A demonstração da construção de AFNs para concatenação está ilustrada na @fig-concatena-vieira.
 
 ![Construção de uma AFN $A$ para reconhecer $AB$](/chapters/images/concatena-vieira.png){#fig-concatena-vieira width="60%"}
 
 #### Fecho de Kleene
 
-O fecho de Kleene de uma linguagem $L(A)$ corresponde ao conjunto de todas as concatenações de zero ou mais cadeias pertencentes a essa linguagem. Sua definição é:
-
-$$
-L(A)^*=\bigcup_{n\geq 0}L(A)^n
-$$
-
-Em particular, a linguagem resultante sempre contém a cadeia vazia $\varepsilon$, correspondente à concatenação de zero cadeias.
+O fecho de Kleene $L(A)^*$ é formado pelas concatenações de zero ou mais cadeias de $L(A)$; em particular, a linguagem resultante sempre contém a cadeia vazia $\varepsilon$, correspondente à concatenação de zero cadeias.
 
 Para construir o AFN correspondente, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado ao estado inicial de $A$ por uma transição $\varepsilon$, permitindo iniciar o reconhecimento de uma cadeia pertencente a $L(A)$.
 
@@ -2509,7 +2315,7 @@ Para permitir a repetição, o novo estado final também é conectado ao novo es
 
 O novo estado final passa a ser o único estado final do autômato resultante. A combinação dessas transições garante que o AFN reconheça exatamente o fecho de Kleene da linguagem original.
 
-A demonstração da construção de AFNs para a operação de fecho de Kleene está ilustrado na @fig-kleene-vieira.
+A demonstração da construção de AFNs para a operação de fecho de Kleene está ilustrada na @fig-kleene-vieira.
 
 ![Construção de uma AFN $A$ para reconhecer $A^*$](/chapters/images/kleene-vieira.png){#fig-kleene-vieira width="60%"}
 
@@ -2517,45 +2323,15 @@ A demonstração da construção de AFNs para a operação de fecho de Kleene es
 
 Uma variante das construções anteriores, apresentada por @sipser, cria novos estados apenas quando necessário e preserva os estados finais dos autômatos originais. O autômato resultante reconhece a mesma linguagem, mas costuma ter menos estados e menos transições $\varepsilon$. Essa é a variante utilizada no simulador apresentado adiante.
 
-Considere novamente que $A$ e $B$ são AFNs que reconhecem as linguagens $L(A)$ e $L(B)$, respectivamente.
-
-#### União de duas linguagens
-
-Para construir um AFN que reconheça essa linguagem, cria-se um novo estado inicial $q_i$. Esse estado é conectado, por transições $\varepsilon$, aos estados iniciais de $A$ e $B$.
-
-Os estados finais dos dois autômatos são preservados como estados finais. Não é necessário criar um novo estado final, pois o autômato resultante aceita uma cadeia quando o processamento alcança um estado final de qualquer um dos dois autômatos originais.
-
-A partir do novo estado inicial, o AFN pode escolher, de maneira não determinística, entre iniciar o processamento em $A$ ou em $B$. Como as transições que realizam essa escolha são transições $\varepsilon$, nenhum símbolo da entrada é consumido nessa etapa.
-
-A demonstração da construção de AFNs para a operação de união está ilustrado na @fig-uniao-sipser.
+Na **união**, cria-se apenas um novo estado inicial, ligado por transições $\varepsilon$ aos estados iniciais de $A$ e $B$; os estados finais dos dois autômatos permanecem finais (@fig-uniao-sipser).
 
 ![Construção de uma AFN $A$ para reconhecer $A \cup B$](/chapters/images/uniao-sipser.png){#fig-uniao-sipser width="60%"}
 
-#### Concatenação de duas linguagens
-
-Para construir o AFN correspondente à concatenação, não é necessário criar novos estados. A construção é realizada conectando os estados finais de $A$ ao estado inicial de $B$.
-
-Cada estado final de $A$ recebe uma transição $\varepsilon$ para o estado inicial de $B$ e deixa de ser final. Os estados finais de $B$ permanecem finais no autômato resultante.
-
-Essas transições permitem que o processamento, após reconhecer uma cadeia pertencente a $L(A)$, continue pelo autômato $B$ sem consumir nenhum símbolo adicional. Como os estados finais de $A$ deixam de ser finais, a aceitação somente ocorre quando o processamento alcança um estado final de $B$.
-
-O estado inicial do autômato resultante é o estado inicial de $A$, enquanto os estados finais são aqueles que já eram finais em $B$. Dessa forma, o autômato reconhece as cadeias que podem ser divididas em duas partes consecutivas: uma reconhecida por $A$ e outra reconhecida por $B$.
-
-A demonstração da construção de AFNs para a operação de concatenação está ilustrado na @fig-concatena-sipser.
+Na **concatenação**, nenhum estado é criado: cada estado final de $A$ recebe uma transição $\varepsilon$ para o estado inicial de $B$ e deixa de ser final. O estado inicial do resultado é o de $A$, e os estados finais são os de $B$ (@fig-concatena-sipser).
 
 ![Construção de uma AFN $A$ para reconhecer $AB$](/chapters/images/concatena-sipser.png){#fig-concatena-sipser width="60%"}
 
-#### Fecho de Kleene
-
-Para construir o AFN que reconhece $L(A)^*$, cria-se um novo estado $q_i$ que será simultaneamente inicial e final. O novo estado é conectado, por uma transição $\varepsilon$, ao estado inicial do autômato $A$.
-
-O fato de $q_i$ ser final permite aceitar imediatamente a cadeia vazia, sem percorrer nenhuma transição do autômato original.
-
-Além disso, cada estado final de $A$ recebe uma transição $\varepsilon$ de volta ao estado inicial de $A$. Essas transições permitem reiniciar o processamento do autômato original, possibilitando o reconhecimento de novas ocorrências de cadeias pertencentes a $L(A)$.
-
-Os estados que já eram finais em $A$ permanecem finais. Assim, após reconhecer uma cadeia de $L(A)$, o processamento pode terminar em um desses estados ou continuar para reconhecer outra ocorrência da linguagem. O novo estado inicial também permanece final, garantindo a aceitação de zero ocorrências.
-
-A demonstração da construção de AFNs para a operação de fecho de Kleene está ilustrado na @fig-kleene-sipser.
+No **fecho de Kleene**, cria-se um novo estado inicial que também é final, o que garante a aceitação de $\varepsilon$, ligado por $\varepsilon$ ao estado inicial de $A$. Cada estado final de $A$ recebe uma transição $\varepsilon$ de volta ao estado inicial de $A$, permitindo reconhecer várias ocorrências de cadeias de $L(A)$; os estados finais de $A$ permanecem finais (@fig-kleene-sipser).
 
 ![Construção de uma AFN $A$ para reconhecer $A^*$](/chapters/images/kleene-sipser.png){#fig-kleene-sipser width="60%"}
 
@@ -2599,7 +2375,7 @@ Embora esse número possa parecer elevado, na prática nem todos os subconjuntos
 
 #### $\varepsilon$-fecho
 
-As transições $\varepsilon$ permitem que um AFN mude de estado sem consumir um símbolo da cadeia de entrada. Para determinar todos os estados que podem ser alcançados dessa maneira, utiliza-se o conceito de **$\varepsilon$-fecho**.
+Para determinar todos os estados que podem ser alcançados apenas por transições $\varepsilon$, utiliza-se o conceito de **$\varepsilon$-fecho**.
 
 Seja
 

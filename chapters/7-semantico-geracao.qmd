@@ -111,8 +111,6 @@ O processo pode ser sintetizado da seguinte maneira:
 
 A @fig-semantico apresenta uma visão simplificada do fluxo de compilação. Implementações reais podem incluir etapas adicionais, como otimização, análise de fluxo de dados, alocação de registradores e geração de código específico para a arquitetura de destino.
 
-Também é importante distinguir a geração de código da execução. Em um processo de compilação tradicional, o compilador produz um programa executável ou um código intermediário que será executado posteriormente. Em outras implementações, o código pode ser interpretado ou compilado durante a própria execução. Essas diferenças dependem da arquitetura da linguagem e do ambiente de execução.
-
 ### A necessidade de uma representação intermediária
 
 Uma questão importante no desenvolvimento de compiladores é como separar as características da linguagem de origem das particularidades da plataforma de destino. Uma tradução direta entre cada linguagem de programação e cada arquitetura pode exigir a implementação de muitos tradutores diferentes.
@@ -142,7 +140,7 @@ Existem diferentes formas de representação intermediária. Entre elas, destaca
 
 Essas representações não são necessariamente alternativas excludentes. Um compilador pode utilizar uma árvore sintática abstrata, convertê-la em código de três endereços, aplicar otimizações e, posteriormente, produzir instruções para uma máquina virtual ou para um processador específico.
 
-Neste livro, utilizaremos uma abordagem gradual para estudar essas transformações. A análise semântica permitirá compreender como o compilador valida as construções de um programa, que pode ser feito através de uma representação da árvore sintátia, por exemplo. Em seguida, a geração de código para a Máquina Virtual Simples (MVS) permitirá relacionar cada operação do programa às instruções executadas pela máquina abstrata.
+Neste livro, utilizaremos uma abordagem gradual para estudar essas transformações. A análise semântica permitirá compreender como o compilador valida as construções de um programa, o que pode ser feito, por exemplo, sobre uma árvore sintática. Em seguida, a geração de código para a Máquina Virtual Simples (MVS) permitirá relacionar cada operação do programa às instruções executadas pela máquina abstrata.
 
 Dessa forma, será possível acompanhar o percurso completo de um programa: da estrutura sintática construída pelo analisador até o código gerado e seu comportamento durante a execução. Essa perspectiva integra os conceitos teóricos de compilação à observação prática dos algoritmos e das estruturas utilizadas em sua implementação.
 
@@ -338,9 +336,7 @@ O **Bison** recebe `calc.y` e gera o arquivo **`calc.c`**, que implementa o anal
 
 O arquivo **`calc.h`** desempenha um papel importante na integração entre o analisador léxico e o analisador sintático. Ele contém as definições dos tokens gerados pelo Bison. Na figura, por exemplo, aparecem códigos como `MAIS = 258` e `MENOS = 259`. Dessa forma, tanto o código gerado pelo Flex quanto o código gerado pelo Bison utilizam a mesma representação numérica para os tokens.
 
-A comunicação entre os dois analisadores ocorre principalmente por meio da função **`yylex()`**. Quando o analisador sintático necessita de um novo token, ele solicita esse token ao analisador léxico. O `yylex()` examina a entrada, reconhece o próximo lexema e retorna o código correspondente ao token. Por exemplo, ao encontrar o caractere `+`, o analisador léxico pode retornar `MAIS`; ao encontrar `-`, pode retornar `MENOS`.
-
-Além do código do token, o analisador léxico pode fornecer um **valor semântico** associado ao token. Esse mecanismo é utilizado, por exemplo, quando um número inteiro é reconhecido. Nesse caso, o texto identificado pelo Flex pode ser convertido para um valor numérico e armazenado em `yylval`, permitindo que o analisador sintático e suas ações semânticas tenham acesso ao valor reconhecido.
+A comunicação entre os dois analisadores, por meio da função `yylex()` e da variável `yylval`, é detalhada na seção seguinte.
 
 A figura também mostra o arquivo **`calc.output`**, produzido quando o Bison é executado com a opção `-v`. Esse arquivo é particularmente útil para compreender o funcionamento interno do analisador. Ele apresenta informações sobre os **estados do autômato LR**, os itens que compõem cada estado e as ações de deslocamento e redução associadas aos símbolos da gramática. O trecho apresentado na figura, por exemplo, mostra o estado inicial contendo um item semelhante a:
 
@@ -590,7 +586,7 @@ $
 
 A tradução dirigida por sintaxe permite integrar a geração de código ao analisador sintático. Quando uma produção é reconhecida, sua ação semântica pode emitir as instruções necessárias para representar a construção correspondente.
 
-Neste capítulo, utilizaremos a Máquina Virtual Simples (MVS) como destino para exemplificar esse processo. A MVS possui instruções para carregar constantes, acessar variáveis, realizar operações aritméticas e armazenar resultados. Sua arquitetura baseada em pilha permite compreender como as expressões são traduzidas sem exigir, inicialmente, o estudo de registradores de uma arquitetura real.
+Neste capítulo, a Máquina Virtual Simples (MVS), apresentada no @sec-maquinas, será utilizada como destino para exemplificar esse processo.
 
 Considere o seguinte fragmento de gramática, escrito no estilo do Bison:
 
@@ -622,13 +618,7 @@ expr :
 
 Nesse fragmento, `cmd` representa um comando, enquanto `expr` representa uma expressão aritmética. Os nomes `NUM`, `VAR`, `ATRIBUI`, `MAIS`, `MENOS`, `BARRA`, `VEZES`, `ABRE` e `FECHA` representam tokens definidos pelo analisador léxico.
 
-As ações semânticas produzem instruções da MVS conforme as construções reconhecidas:
-
-- `CRCT` carrega uma constante na pilha.
-- `CRVG` carrega na pilha o valor de uma variável.
-- `SOMA` remove os dois operandos do topo da pilha, soma seus valores e empilha o resultado.
-- `SUBT`, `MULT` e `DIVI` realizam as operações aritméticas correspondentes.
-- `ARZG` armazena o valor do topo da pilha no endereço da variável indicada.
+As ações semânticas emitem as instruções da MVS (@sec-instrucoes-mvs) correspondentes às construções reconhecidas: `CRCT` e `CRVG` para os operandos, `SOMA`, `SUBT`, `MULT` e `DIVI` para as operações e `ARZG` para a atribuição.
 
 As instruções emitidas para uma expressão devem respeitar a ordem de execução da máquina. Primeiro são carregados os operandos; depois, a instrução correspondente à operação é executada. Dessa forma, a avaliação de uma expressão deixa de depender de uma ação direta sobre os valores durante a compilação e passa a ser representada por instruções que serão executadas posteriormente.
 
@@ -706,8 +696,6 @@ As ações semânticas são executadas durante o processo de análise sintática
 Além das verificações semânticas, as ações associadas às regras gramaticais são responsáveis por produzir as instruções correspondentes às construções da linguagem Simples. Esse processo realiza a tradução do programa-fonte para um código intermediário destinado à Máquina Virtual Simples (MVS), cuja arquitetura e conjunto de instruções são definidos no projeto.
 
 O compilador recebe como entrada um programa escrito na linguagem Simples, realiza as análises léxica, sintática e semântica e, caso não sejam identificados erros, gera um arquivo contendo o código de máquina virtual correspondente. Esse código poderá ser posteriormente executado no ambiente de execução da MVS.
-
-Dessa forma, esta etapa integra os diferentes componentes desenvolvidos ao longo do projeto, permitindo construir um compilador capaz não apenas de reconhecer e verificar programas escritos na linguagem Simples, mas também de traduzi-los para uma representação executável pela máquina virtual.
 
 A implementação está distribuída em dois arquivos principais:
 
@@ -976,9 +964,7 @@ Essa organização modular permite implementar a tradução de cada comando sepa
 
 ### Tradução dos comandos
 
-Na MVS, as operações de leitura e escrita são implementadas diretamente como instruções da máquina, conforme discutido anteriormente. Entretanto, em um ambiente de execução real, as operações de entrada e saída (E/S) não são, em geral, executadas diretamente pelo processador. Elas são realizadas por meio de chamadas de sistema (*system calls*), que transferem o controle ao Sistema Operacional, responsável por gerenciar essas operações. Esse mecanismo permite, entre outras coisas, que, em sistemas multitarefa, o processo seja suspenso enquanto aguarda a conclusão de uma operação de E/S, liberando o processador para executar outros processos.
-
-Para simplificar o projeto da máquina virtual e concentrar a discussão nos mecanismos de execução de programas, adotamos a abstração de que as operações de entrada e saída estão implementadas diretamente como instruções da MVS. Assim, não é necessário tratar dos mecanismos de comunicação entre o programa e o Sistema Operacional.
+As ações semânticas a seguir emitem as instruções da MVS segundo os padrões de tradução apresentados no @sec-maquinas. Lembre-se de que, na MVS, as operações de leitura e escrita são instruções nativas da máquina, uma simplificação discutida naquele capítulo.
 
 #### Leitura de dados
 

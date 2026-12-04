@@ -268,7 +268,7 @@ A simulação seguinte ilustra o processo de acompanhamento das chamadas recursi
 ::: {.simulacao url="/p5js/ativTree/" height="400" image="/printscreen/ativTree.png" qrcode="/qrcode/ativTree.png"}
 :::
 
-## Registro de ativação
+## Registro de ativação {#sec-registro-ativacao}
 
 Quando uma função ou procedimento é chamado, o ambiente de execução precisa preservar as informações necessárias para que a rotina seja executada corretamente e, ao terminar, retorne ao ponto de chamada. O conjunto dessas informações constitui o registro de ativação, também denominado *frame* [@aho].
 
@@ -318,14 +318,7 @@ Os conceitos apresentados fornecem a base para ampliar o compilador desenvolvido
 
 No projeto atual, a tabela de símbolos armazena informações sobre os identificadores, incluindo seu nome, endereço e tipo. Para incorporar subprogramas, será necessário acrescentar informações sobre parâmetros formais, tipo de retorno e localização do código correspondente. Também será preciso estabelecer como os parâmetros e as variáveis locais serão armazenados durante cada ativação.
 
-A implementação pode seguir uma sequência incremental:
-
-1. Definir a convenção de chamada e retorno da MVS.
-2. Implementar chamadas de procedimentos sem parâmetros.
-3. Introduzir parâmetros por valor e verificar quantidade e tipos dos argumentos.
-4. Implementar o retorno de valores das funções.
-5. Organizar variáveis locais e registros de ativação para permitir chamadas recursivas.
-6. Incorporar passagem por referência e, se necessário, mecanismos de acesso a escopos externos.
+A implementação pode ser feita de forma incremental, seguindo o roteiro apresentado na @sec-modificacoes-projeto.
 
 A MVS precisa oferecer instruções para preservar o endereço de retorno, transferir o controle para o subprograma e restaurar a execução do chamador. Como o conjunto de instruções apresentado no @sec-maquinas não oferece esses recursos, a máquina virtual é ampliada na seção seguinte com as instruções necessárias.
 
@@ -359,19 +352,13 @@ A tradução de programas que utilizam funções e procedimentos exige que a má
 
 Para implementar essas funcionalidades, a MVS é estendida com um conjunto de instruções específicas para manipulação de variáveis locais, acesso indireto à memória, gerenciamento dos registros de ativação e controle da execução de subprogramas.
 
-A implementação utiliza a pilha de execução para armazenar informações necessárias às chamadas de funções e procedimentos. Cada chamada estabelece um novo contexto de execução, denominado **registro de ativação**, que contém informações associadas à execução da rotina, como parâmetros, variáveis locais e informações de controle.
+A implementação utiliza a pilha de execução para armazenar informações necessárias às chamadas de funções e procedimentos. Cada chamada estabelece um novo registro de ativação (@sec-registro-ativacao) nessa pilha.
 
-Nesse mecanismo, três registradores desempenham papel fundamental:
-
-- `s`: indica o topo da pilha de execução;
-- `d`: contém o endereço-base do registro de ativação corrente;
-- `i`: indica a posição da próxima instrução a ser executada no programa.
-
-A memória da máquina virtual é representada por `M`, sendo `M[x]` o conteúdo da posição de memória `x`.
+Nesse mecanismo, os registradores `i`, `s` e `d` e a memória `M`, apresentados na @sec-organizacao-mvs, mantêm seus papéis, e o registrador `d` passa a conter o endereço-base do registro de ativação corrente.
 
 #### Novas instruções da MVS
 
-A Tabela apresenta as instruções acrescentadas à máquina virtual para permitir a tradução de funções e procedimentos.
+A tabela a seguir apresenta as instruções acrescentadas à máquina virtual para permitir a tradução de funções e procedimentos.
 
 | Instrução | Descrição | Microcódigo |
 |:---|:---|:---|
@@ -751,15 +738,7 @@ Essa organização evita que parâmetros e variáveis locais sejam confundidos c
 
 Durante a execução, cada chamada de função ou procedimento cria uma nova ativação do subprograma. Essa ativação reúne as informações necessárias para executar o corpo do subprograma e retornar ao ponto de chamada.
 
-Uma implementação convencional utiliza um registro de ativação, também conhecido como quadro de ativação (*activation record*). Ele pode conter:
-
-- parâmetros recebidos;
-- variáveis locais;
-- endereço de retorno;
-- informações de controle da chamada;
-- espaço para o resultado da função, quando necessário.
-
-A organização exata depende da máquina virtual e da convenção de chamada adotada. Em uma máquina baseada em pilha, os registros de ativação podem ser organizados em uma pilha de chamadas, permitindo que uma função invoque outra e que chamadas recursivas mantenham dados independentes para cada ativação.
+Essas informações formam o registro de ativação, descrito na @sec-registro-ativacao. Em uma máquina baseada em pilha, os registros de ativação são organizados em uma pilha de chamadas, permitindo que uma função invoque outra e que chamadas recursivas mantenham dados independentes para cada ativação.
 
 Considere:
 
@@ -1457,7 +1436,7 @@ Além disso, a utilização de endereços relativos, como `-3` e `-4`, permite q
 Por fim, observa-se que a tradução de uma função recursiva exige que o compilador trate adequadamente a reserva de memória, a passagem de parâmetros, o armazenamento do resultado e o retorno ao ponto de chamada. Esses mecanismos permitem implementar funções recursivas sem que seja necessário conhecer antecipadamente a quantidade de chamadas que ocorrerão durante a execução do programa.
 
 
-### Modificações no projeto de compilador
+### Modificações no projeto de compilador {#sec-modificacoes-projeto}
 
 A ampliação do compilador existente exige alterações coordenadas na gramática, na análise semântica, na tabela de símbolos e na geração de código.
 
