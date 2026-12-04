@@ -2267,103 +2267,6 @@ Alguns exemplos de ER considerando o alfabeto $\Sigma = \{a, b\}$:
 
 4.  a(a+b)\*a+a = {$w \in \Sigma^* | w$ começa e termina com a}
 
-### Conversão de ER para AFN
-
-::: {#thm-fecho-regular}
-A classe das linguagens regulares é fechada em relação às operações de união, concatenação e fecho de Kleene.
-:::
-
-::: {.proof}
-Sejam $L(A)$ e $L(B)$ linguagens regulares, reconhecidas pelos AFNs $A$ e $B$ (todo AFD é, em particular, um AFN), cujos conjuntos de estados são disjuntos. Basta construir AFNs para $L(A)\cup L(B)$, $L(A)L(B)$ e $L(A)^*$, pois, pelo @thm-afn-afd, demonstrado na próxima seção, todo AFN possui um AFD equivalente. Em cada construção, criam-se um novo estado inicial $q_i$ e um novo estado final $q_f$, único estado final do resultado, e os estados finais originais deixam de ser finais.
-
-- **União** (@fig-uniao-vieira): $q_i$ tem transições $\varepsilon$ para os estados iniciais de $A$ e de $B$, e os antigos estados finais de ambos têm transições $\varepsilon$ para $q_f$. Toda computação que aceita $w$ escolhe, na primeira transição, um dos dois autômatos e o percorre de seu estado inicial até um de seus estados finais. Assim, $w$ é aceita se, e somente se, $w\in L(A)$ ou $w\in L(B)$.
-
-- **Concatenação** (@fig-concatena-vieira): $q_i$ tem uma transição $\varepsilon$ para o estado inicial de $A$; os antigos estados finais de $A$ têm transições $\varepsilon$ para o estado inicial de $B$; e os antigos estados finais de $B$ têm transições $\varepsilon$ para $q_f$. Como a única passagem de $A$ para $B$ ocorre a partir de um estado final de $A$, toda computação que aceita $w$ lê um prefixo $x$ percorrendo $A$ até um estado final e o sufixo restante $y$ percorrendo $B$ até um estado final. Logo, $w$ é aceita se, e somente se, $w=xy$ com $x\in L(A)$ e $y\in L(B)$.
-
-- **Fecho de Kleene** (@fig-kleene-vieira): $q_i$ tem transições $\varepsilon$ para o estado inicial de $A$ e para $q_f$; os antigos estados finais de $A$ têm transições $\varepsilon$ para $q_f$; e $q_f$ tem uma transição $\varepsilon$ de volta para $q_i$. A transição de $q_i$ para $q_f$ garante a aceitação de $\varepsilon$. Cada volta pelo ciclo $q_i\to A\to q_f\to q_i$ lê uma cadeia de $L(A)$. Portanto, $w$ é aceita se, e somente se, $w=w_1w_2\cdots w_k$, com $k\geq0$ e cada $w_i\in L(A)$, isto é, $w\in L(A)^*$.
-
-Em cada caso, obtém-se um AFN que reconhece a linguagem desejada. Logo, as três linguagens são regulares.
-:::
-
-O fechamento sob a união já foi demonstrado na @sec-fechamento-uniao, por meio do produto de AFDs. As construções usadas na demonstração acima, que se estendem naturalmente à concatenação e ao fecho de Kleene, são detalhadas a seguir.
-
-A construção de autômatos finitos não determinísticos (AFNs) a partir de expressões regulares pode ser realizada de forma incremental, combinando autômatos menores por meio de operações sobre linguagens. Neste processo, cada operação é representada por uma estrutura de estados e transições que permite construir um AFN equivalente à expressão regular considerada [@vieira; @sipser].
-
-Considere que $A$ e $B$ são AFNs que reconhecem, respectivamente, as linguagens $L(A)$ e $L(B)$. As construções apresentadas permitem obter novos autômatos que reconhecem a união, a concatenação e o fecho de Kleene dessas linguagens.
-
-As construções a seguir correspondem ao **método de Thompson**, que traduz sistematicamente uma expressão regular em um AFN: constroem-se autômatos para as expressões menores e combinam-se esses autômatos de acordo com as operações presentes na expressão regular [@thompson]. Em cada operação são criados um novo estado inicial e um novo estado final, ligados ao restante do autômato por transições $\varepsilon$, de modo que todo autômato construído possui um único estado final.
-
-#### Operação de união
-
-A união $L(A)\cup L(B)$ contém todas as cadeias reconhecidas por pelo menos um dos dois autômatos. Para construir um AFN que reconheça essa linguagem, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado, por transições $\varepsilon$, aos estados iniciais dos autômatos $A$ e $B$. Dessa forma, o processamento pode começar em qualquer um dos dois autômatos.
-
-Em seguida, todos os estados finais originais de $A$ e $B$ deixam de ser finais e recebem transições $\varepsilon$ para o novo estado final $q_f$. Assim, quando o processamento de qualquer um dos autômatos alcança um de seus estados finais originais, ele pode realizar uma transição vazia para o novo estado final.
-
-O novo estado final passa a ser o único estado final do autômato resultante. Portanto, uma cadeia será aceita se puder ser reconhecida integralmente pelo autômato $A$ ou pelo autômato $B$.
-
-A demonstração da construção de AFNs para união está ilustrada na @fig-uniao-vieira.
-
-![Construção de um AFN $A$ para reconhecer $A \cup B$](/chapters/images/uniao-vieira.png){#fig-uniao-vieira width="60%"}
-
-#### Operação de concatenação
-
-A concatenação $L(A)L(B)$ é formada pela justaposição de uma cadeia de $L(A)$ com uma cadeia de $L(B)$. Para construir o AFN correspondente, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado ao estado inicial de $A$ por uma transição $\varepsilon$.
-
-Todos os estados finais originais de $A$ deixam de ser finais e são conectados, por transições $\varepsilon$, ao estado inicial de $B$. Essas transições permitem que, após reconhecer uma cadeia pertencente a $L(A)$, o processamento continue em $B$.
-
-Por fim, todos os estados finais originais de $B$ deixam de ser finais e são conectados ao novo estado final $q_f$ por transições $\varepsilon$. O novo estado final passa a ser o único estado final do autômato resultante.
-
-Dessa maneira, uma cadeia será aceita somente se puder ser dividida em duas partes: a primeira reconhecida por $A$ e a segunda reconhecida por $B$, respeitando a ordem da concatenação.
-
-A demonstração da construção de AFNs para concatenação está ilustrada na @fig-concatena-vieira.
-
-![Construção de um AFN $A$ para reconhecer $AB$](/chapters/images/concatena-vieira.png){#fig-concatena-vieira width="60%"}
-
-#### Fecho de Kleene
-
-O fecho de Kleene $L(A)^*$ é formado pelas concatenações de zero ou mais cadeias de $L(A)$; em particular, a linguagem resultante sempre contém a cadeia vazia $\varepsilon$, correspondente à concatenação de zero cadeias.
-
-Para construir o AFN correspondente, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado ao estado inicial de $A$ por uma transição $\varepsilon$, permitindo iniciar o reconhecimento de uma cadeia pertencente a $L(A)$.
-
-Além disso, o novo estado inicial é conectado diretamente ao novo estado final por uma transição $\varepsilon$. Essa ligação permite aceitar a cadeia vazia, sem executar o autômato $A$.
-
-Todos os estados finais originais de $A$ deixam de ser finais e recebem transições $\varepsilon$ para o novo estado final $q_f$. Dessa forma, o processamento pode terminar após reconhecer uma cadeia de $L(A)$.
-
-Para permitir a repetição, o novo estado final também é conectado ao novo estado inicial por uma transição $\varepsilon$. Essa ligação possibilita retornar ao início da construção e processar outra ocorrência de uma cadeia de $L(A)$. Assim, o autômato pode reconhecer zero, uma ou várias ocorrências de cadeias da linguagem original.
-
-O novo estado final passa a ser o único estado final do autômato resultante. A combinação dessas transições garante que o AFN reconheça exatamente o fecho de Kleene da linguagem original.
-
-A demonstração da construção de AFNs para a operação de fecho de Kleene está ilustrada na @fig-kleene-vieira.
-
-![Construção de um AFN $A$ para reconhecer $A^*$](/chapters/images/kleene-vieira.png){#fig-kleene-vieira width="60%"}
-
-#### Variante com menos estados
-
-Uma variante das construções anteriores, apresentada por @sipser, cria novos estados apenas quando necessário e preserva os estados finais dos autômatos originais. O autômato resultante reconhece a mesma linguagem, mas costuma ter menos estados e menos transições $\varepsilon$. Essa é a variante utilizada no simulador apresentado adiante.
-
-Na **união**, cria-se apenas um novo estado inicial, ligado por transições $\varepsilon$ aos estados iniciais de $A$ e $B$; os estados finais dos dois autômatos permanecem finais (@fig-uniao-sipser).
-
-![Construção de um AFN $A$ para reconhecer $A \cup B$](/chapters/images/uniao-sipser.png){#fig-uniao-sipser width="60%"}
-
-Na **concatenação**, nenhum estado é criado: cada estado final de $A$ recebe uma transição $\varepsilon$ para o estado inicial de $B$ e deixa de ser final. O estado inicial do resultado é o de $A$, e os estados finais são os de $B$ (@fig-concatena-sipser).
-
-![Construção de um AFN $A$ para reconhecer $AB$](/chapters/images/concatena-sipser.png){#fig-concatena-sipser width="60%"}
-
-No **fecho de Kleene**, cria-se um novo estado inicial que também é final, o que garante a aceitação de $\varepsilon$, ligado por $\varepsilon$ ao estado inicial de $A$. Cada estado final de $A$ recebe uma transição $\varepsilon$ de volta ao estado inicial de $A$, permitindo reconhecer várias ocorrências de cadeias de $L(A)$; os estados finais de $A$ permanecem finais (@fig-kleene-sipser).
-
-![Construção de um AFN $A$ para reconhecer $A^*$](/chapters/images/kleene-sipser.png){#fig-kleene-sipser width="60%"}
-
-#### Resumo das operações
-
-A tabela a seguir resume as construções da variante com menos estados.
-
-| Operação | Modificações no AFN | Estados finais do resultado |
-|---|---|---|
-| União $A\cup B$ | Cria um novo estado inicial, conectado por $\varepsilon$ aos estados iniciais de $A$ e $B$. | Os estados finais de $A$ e $B$ permanecem finais. |
-| Concatenação $AB$ | Cada estado final de $A$ recebe uma transição $\varepsilon$ para o estado inicial de $B$ e deixa de ser final. | Os estados finais de $B$ permanecem finais. |
-| Fecho de Kleene $A^*$ | Cria um novo estado inicial e final; adiciona uma transição $\varepsilon$ para o início de $A$ e transições de retorno dos finais de $A$ ao início de $A$. | Os estados finais de $A$ permanecem finais, e o novo estado também é final. |
-
-
 ### Conversão de AFN para AFD
 
 ::: {#thm-afn-afd}
@@ -2465,6 +2368,103 @@ $$
 
 Assim, $N$ aceita $w$ se, e somente se, algum estado em que $N$ pode estar após ler $w$ é final, isto é, se, e somente se, $\hat{\delta}'(q_0',w)\cap F\neq\emptyset$, o que equivale a $\hat{\delta}'(q_0',w)\in F'$. Logo, $L(M)=L(N)$. Como $Q'\subseteq\mathcal{P}(Q)$ é finito e $\delta'$ associa a cada par $(R,a)$ um único estado, $M$ é um AFD.
 :::
+
+### Conversão de ER para AFN
+
+::: {#thm-fecho-regular}
+A classe das linguagens regulares é fechada em relação às operações de união, concatenação e fecho de Kleene.
+:::
+
+::: {.proof}
+Sejam $L(A)$ e $L(B)$ linguagens regulares, reconhecidas pelos AFNs $A$ e $B$ (todo AFD é, em particular, um AFN), cujos conjuntos de estados são disjuntos. Basta construir AFNs para $L(A)\cup L(B)$, $L(A)L(B)$ e $L(A)^*$, pois, pelo @thm-afn-afd, demonstrado na seção anterior, todo AFN possui um AFD equivalente. Em cada construção, criam-se um novo estado inicial $q_i$ e um novo estado final $q_f$, único estado final do resultado, e os estados finais originais deixam de ser finais.
+
+- **União** (@fig-uniao-vieira): $q_i$ tem transições $\varepsilon$ para os estados iniciais de $A$ e de $B$, e os antigos estados finais de ambos têm transições $\varepsilon$ para $q_f$. Toda computação que aceita $w$ escolhe, na primeira transição, um dos dois autômatos e o percorre de seu estado inicial até um de seus estados finais. Assim, $w$ é aceita se, e somente se, $w\in L(A)$ ou $w\in L(B)$.
+
+- **Concatenação** (@fig-concatena-vieira): $q_i$ tem uma transição $\varepsilon$ para o estado inicial de $A$; os antigos estados finais de $A$ têm transições $\varepsilon$ para o estado inicial de $B$; e os antigos estados finais de $B$ têm transições $\varepsilon$ para $q_f$. Como a única passagem de $A$ para $B$ ocorre a partir de um estado final de $A$, toda computação que aceita $w$ lê um prefixo $x$ percorrendo $A$ até um estado final e o sufixo restante $y$ percorrendo $B$ até um estado final. Logo, $w$ é aceita se, e somente se, $w=xy$ com $x\in L(A)$ e $y\in L(B)$.
+
+- **Fecho de Kleene** (@fig-kleene-vieira): $q_i$ tem transições $\varepsilon$ para o estado inicial de $A$ e para $q_f$; os antigos estados finais de $A$ têm transições $\varepsilon$ para $q_f$; e $q_f$ tem uma transição $\varepsilon$ de volta para $q_i$. A transição de $q_i$ para $q_f$ garante a aceitação de $\varepsilon$. Cada volta pelo ciclo $q_i\to A\to q_f\to q_i$ lê uma cadeia de $L(A)$. Portanto, $w$ é aceita se, e somente se, $w=w_1w_2\cdots w_k$, com $k\geq0$ e cada $w_i\in L(A)$, isto é, $w\in L(A)^*$.
+
+Em cada caso, obtém-se um AFN que reconhece a linguagem desejada. Logo, as três linguagens são regulares.
+:::
+
+O fechamento sob a união já foi demonstrado na @sec-fechamento-uniao, por meio do produto de AFDs. As construções usadas na demonstração acima, que se estendem naturalmente à concatenação e ao fecho de Kleene, são detalhadas a seguir.
+
+A construção de autômatos finitos não determinísticos (AFNs) a partir de expressões regulares pode ser realizada de forma incremental, combinando autômatos menores por meio de operações sobre linguagens. Neste processo, cada operação é representada por uma estrutura de estados e transições que permite construir um AFN equivalente à expressão regular considerada [@vieira; @sipser].
+
+Considere que $A$ e $B$ são AFNs que reconhecem, respectivamente, as linguagens $L(A)$ e $L(B)$. As construções apresentadas permitem obter novos autômatos que reconhecem a união, a concatenação e o fecho de Kleene dessas linguagens.
+
+As construções a seguir correspondem ao **método de Thompson**, que traduz sistematicamente uma expressão regular em um AFN: constroem-se autômatos para as expressões menores e combinam-se esses autômatos de acordo com as operações presentes na expressão regular [@thompson]. Em cada operação são criados um novo estado inicial e um novo estado final, ligados ao restante do autômato por transições $\varepsilon$, de modo que todo autômato construído possui um único estado final.
+
+#### Operação de união
+
+A união $L(A)\cup L(B)$ contém todas as cadeias reconhecidas por pelo menos um dos dois autômatos. Para construir um AFN que reconheça essa linguagem, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado, por transições $\varepsilon$, aos estados iniciais dos autômatos $A$ e $B$. Dessa forma, o processamento pode começar em qualquer um dos dois autômatos.
+
+Em seguida, todos os estados finais originais de $A$ e $B$ deixam de ser finais e recebem transições $\varepsilon$ para o novo estado final $q_f$. Assim, quando o processamento de qualquer um dos autômatos alcança um de seus estados finais originais, ele pode realizar uma transição vazia para o novo estado final.
+
+O novo estado final passa a ser o único estado final do autômato resultante. Portanto, uma cadeia será aceita se puder ser reconhecida integralmente pelo autômato $A$ ou pelo autômato $B$.
+
+A demonstração da construção de AFNs para união está ilustrada na @fig-uniao-vieira.
+
+![Construção de um AFN $A$ para reconhecer $A \cup B$](/chapters/images/uniao-vieira.png){#fig-uniao-vieira width="60%"}
+
+#### Operação de concatenação
+
+A concatenação $L(A)L(B)$ é formada pela justaposição de uma cadeia de $L(A)$ com uma cadeia de $L(B)$. Para construir o AFN correspondente, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado ao estado inicial de $A$ por uma transição $\varepsilon$.
+
+Todos os estados finais originais de $A$ deixam de ser finais e são conectados, por transições $\varepsilon$, ao estado inicial de $B$. Essas transições permitem que, após reconhecer uma cadeia pertencente a $L(A)$, o processamento continue em $B$.
+
+Por fim, todos os estados finais originais de $B$ deixam de ser finais e são conectados ao novo estado final $q_f$ por transições $\varepsilon$. O novo estado final passa a ser o único estado final do autômato resultante.
+
+Dessa maneira, uma cadeia será aceita somente se puder ser dividida em duas partes: a primeira reconhecida por $A$ e a segunda reconhecida por $B$, respeitando a ordem da concatenação.
+
+A demonstração da construção de AFNs para concatenação está ilustrada na @fig-concatena-vieira.
+
+![Construção de um AFN $A$ para reconhecer $AB$](/chapters/images/concatena-vieira.png){#fig-concatena-vieira width="60%"}
+
+#### Fecho de Kleene
+
+O fecho de Kleene $L(A)^*$ é formado pelas concatenações de zero ou mais cadeias de $L(A)$; em particular, a linguagem resultante sempre contém a cadeia vazia $\varepsilon$, correspondente à concatenação de zero cadeias.
+
+Para construir o AFN correspondente, são criados um novo estado inicial $q_i$ e um novo estado final $q_f$. O novo estado inicial é conectado ao estado inicial de $A$ por uma transição $\varepsilon$, permitindo iniciar o reconhecimento de uma cadeia pertencente a $L(A)$.
+
+Além disso, o novo estado inicial é conectado diretamente ao novo estado final por uma transição $\varepsilon$. Essa ligação permite aceitar a cadeia vazia, sem executar o autômato $A$.
+
+Todos os estados finais originais de $A$ deixam de ser finais e recebem transições $\varepsilon$ para o novo estado final $q_f$. Dessa forma, o processamento pode terminar após reconhecer uma cadeia de $L(A)$.
+
+Para permitir a repetição, o novo estado final também é conectado ao novo estado inicial por uma transição $\varepsilon$. Essa ligação possibilita retornar ao início da construção e processar outra ocorrência de uma cadeia de $L(A)$. Assim, o autômato pode reconhecer zero, uma ou várias ocorrências de cadeias da linguagem original.
+
+O novo estado final passa a ser o único estado final do autômato resultante. A combinação dessas transições garante que o AFN reconheça exatamente o fecho de Kleene da linguagem original.
+
+A demonstração da construção de AFNs para a operação de fecho de Kleene está ilustrada na @fig-kleene-vieira.
+
+![Construção de um AFN $A$ para reconhecer $A^*$](/chapters/images/kleene-vieira.png){#fig-kleene-vieira width="60%"}
+
+#### Variante com menos estados
+
+Uma variante das construções anteriores, apresentada por @sipser, cria novos estados apenas quando necessário e preserva os estados finais dos autômatos originais. O autômato resultante reconhece a mesma linguagem, mas costuma ter menos estados e menos transições $\varepsilon$. Essa é a variante utilizada no simulador apresentado adiante.
+
+Na **união**, cria-se apenas um novo estado inicial, ligado por transições $\varepsilon$ aos estados iniciais de $A$ e $B$; os estados finais dos dois autômatos permanecem finais (@fig-uniao-sipser).
+
+![Construção de um AFN $A$ para reconhecer $A \cup B$](/chapters/images/uniao-sipser.png){#fig-uniao-sipser width="60%"}
+
+Na **concatenação**, nenhum estado é criado: cada estado final de $A$ recebe uma transição $\varepsilon$ para o estado inicial de $B$ e deixa de ser final. O estado inicial do resultado é o de $A$, e os estados finais são os de $B$ (@fig-concatena-sipser).
+
+![Construção de um AFN $A$ para reconhecer $AB$](/chapters/images/concatena-sipser.png){#fig-concatena-sipser width="60%"}
+
+No **fecho de Kleene**, cria-se um novo estado inicial que também é final, o que garante a aceitação de $\varepsilon$, ligado por $\varepsilon$ ao estado inicial de $A$. Cada estado final de $A$ recebe uma transição $\varepsilon$ de volta ao estado inicial de $A$, permitindo reconhecer várias ocorrências de cadeias de $L(A)$; os estados finais de $A$ permanecem finais (@fig-kleene-sipser).
+
+![Construção de um AFN $A$ para reconhecer $A^*$](/chapters/images/kleene-sipser.png){#fig-kleene-sipser width="60%"}
+
+#### Resumo das operações
+
+A tabela a seguir resume as construções da variante com menos estados.
+
+| Operação | Modificações no AFN | Estados finais do resultado |
+|---|---|---|
+| União $A\cup B$ | Cria um novo estado inicial, conectado por $\varepsilon$ aos estados iniciais de $A$ e $B$. | Os estados finais de $A$ e $B$ permanecem finais. |
+| Concatenação $AB$ | Cada estado final de $A$ recebe uma transição $\varepsilon$ para o estado inicial de $B$ e deixa de ser final. | Os estados finais de $B$ permanecem finais. |
+| Fecho de Kleene $A^*$ | Cria um novo estado inicial e final; adiciona uma transição $\varepsilon$ para o início de $A$ e transições de retorno dos finais de $A$ ao início de $A$. | Os estados finais de $A$ permanecem finais, e o novo estado também é final. |
+
 
 #### Exemplo de conversão de uma expressão regular para um AFD correspondente
 
