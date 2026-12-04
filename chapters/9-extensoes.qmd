@@ -1,8 +1,10 @@
 # Projetos de extensão do compilador {#sec-extensoes}
 
+![](/chapters/images/projetos.png){fig-align="center" width=70%}
+
 Ao longo dos capítulos anteriores, foi construído um compilador completo para a linguagem Simples: o analisador léxico, no @sec-lexico; o analisador sintático, no @sec-analise-sintatica; a análise semântica e a geração de código para a Máquina Virtual Simples, no @sec-semantico; e o suporte a subprogramas, no @sec-execucao. Esse compilador é deliberadamente pequeno, o que o torna um ponto de partida adequado para experimentar novas construções de linguagem e novas técnicas de tradução.
 
-Este capítulo reúne cinco projetos de extensão desse compilador, propostos como trabalhos práticos em diferentes edições da disciplina de Teoria de Linguagens e Compiladores. Cada projeto acrescenta ao compilador uma característica encontrada em linguagens e compiladores reais: a construção de uma árvore sintática, os tipos vetor e registro, funções com retorno no estilo da linguagem C e a geração de código para uma arquitetura real, o MIPS. Os projetos podem ser desenvolvidos de forma independente e são apresentados com objetivo, descrição do problema, roteiro de implementação e exemplos da tradução esperada, que servem como casos de teste.
+Este capítulo reúne cinco projetos de extensão desse compilador, propostos como trabalhos práticos em diferentes edições da disciplina de Teoria de Linguagens e Compiladores. Cada projeto acrescenta ao compilador uma característica encontrada em linguagens e compiladores reais: a construção de uma árvore sintática, o tipo vetor, o tipo registro, funções com retorno no estilo da linguagem C e a geração de código para uma arquitetura real, o MIPS. Os projetos podem ser desenvolvidos de forma independente e são apresentados com objetivo, descrição do problema, roteiro de implementação e exemplos da tradução esperada, que servem como casos de teste.
 
 ## Organização dos projetos
 
@@ -22,7 +24,7 @@ Todos os projetos partem do compilador desenvolvido na terceira parte do projeto
 
 1.  O compilador deve ser gerado por um arquivo `Makefile` semelhante ao seguinte, acrescentando os arquivos específicos de cada projeto, quando houver:
 
-    ```makefile
+    ```{.makefile}
     simples: lexico.l sintatico.y utils.c
     	flex -o lexico.c lexico.l
     	bison -o sintatico.c sintatico.y -v -d
@@ -34,7 +36,7 @@ Todos os projetos partem do compilador desenvolvido na terceira parte do projeto
 
 2.  O executável deve se chamar `simples` e ser executado pela linha de comando
 
-    ```
+    ```{.bash}
     ./simples nomeprograma[.simples]
     ```
 
@@ -89,7 +91,7 @@ A análise sintática verifica se a sequência de *tokens* produzida pelo analis
 
 2.  Utilize uma árvore n-ária representada pelos ponteiros `filho` (primeiro filho) e `irmao` (próximo irmão), conforme as declarações a seguir.
 
-    ```c
+    ```{.c}
     typedef struct no *ptno;
 
     struct no {
@@ -119,7 +121,7 @@ A análise sintática verifica se a sequência de *tokens* produzida pelo analis
 
 3.  A saída dessa etapa deve ser uma descrição da árvore na linguagem DOT, utilizada pela ferramenta Graphviz. Para o programa `dobro`, a descrição gerada é semelhante à seguinte:
 
-    ```
+    ```{.dot}
     digraph {
       node [shape=record, height=.1];
       n0x600086260 [label="programa | "];
@@ -158,7 +160,7 @@ A análise sintática verifica se a sequência de *tokens* produzida pelo analis
 
 1.  A partir da árvore construída na primeira etapa, gere o código da MVS correspondente ao programa-fonte. Para isso, implemente uma rotina recursiva `geracod`, que recebe um ponteiro para um nó da árvore e, de acordo com o tipo do nó, emite as instruções correspondentes e realiza as chamadas recursivas para seus filhos. O trecho a seguir apresenta o tratamento do nó raiz (`PRG`) e do nó de repetição (`REP`).
 
-    ```c
+    ```{.c}
     void geracod(ptno p) {
         if (p == NULL) return;
         ptno p1, p2, p3;
@@ -368,7 +370,7 @@ O registro é uma estrutura de dados heterogênea, formada por um conjunto de va
 
 1.  Modifique as regras de declaração para permitir a definição de tipos registro com `def ... fimdef nome-do-tipo` e a declaração de variáveis desses tipos com `registro nome-do-tipo variáveis`. O programa a seguir define os tipos `c` e `d` e declara variáveis que os utilizam; os comentários à direita mostram a estrutura da variável `y` e a ocupação da memória.
 
-    ```
+    ```{.simples}
     programa registro1
     def                       //  Representacao      Memoria
       inteiro a               //   y               +-------+
@@ -396,7 +398,7 @@ O registro é uma estrutura de dados heterogênea, formada por um conjunto de va
 
     Para o programa do item anterior, a tabela de símbolos deve conter os seguintes valores:
 
-    ```
+    ```{.text}
             ID | END | TIP | TAM | POS | CAMPOS
     ===============================================================
        inteiro |  -1 | INT |   1 |   0 |
@@ -410,8 +412,8 @@ O registro é uma estrutura de dados heterogênea, formada por um conjunto de va
 
     Nessa representação, `(x,REG,2,0,2)` indica o campo de nome `x`, do tipo registro, cuja definição está na posição `2` da tabela de símbolos, com deslocamento `0` a partir do endereço inicial do registro e tamanho de `2` posições de memória. Observe que:
 
-    -   os tipos pré-definidos (`inteiro` e `logico`) são cadastrados previamente na tabela, o que generaliza o tratamento dos tipos;
-    -   os identificadores que representam tipos, pré-definidos ou definidos pelo usuário, não possuem endereço (`END = -1`); apenas as variáveis possuem endereço;
+    -   os tipos predefinidos (`inteiro` e `logico`) são cadastrados previamente na tabela, o que generaliza o tratamento dos tipos;
+    -   os identificadores que representam tipos, predefinidos ou definidos pelo usuário, não possuem endereço (`END = -1`); apenas as variáveis possuem endereço;
     -   os campos não aparecem como variáveis na tabela de símbolos, mas apenas nas listas de campos dos tipos registro.
 
 3.  Modifique as regras em que podem aparecer expressões de acesso a registros e campos (leitura, escrita, atribuição e expressões em geral), traduzindo cada expressão de acesso para o endereço de memória correspondente. A atribuição entre duas variáveis do mesmo tipo registro deve copiar todos os seus campos.
@@ -444,7 +446,7 @@ programa registro9
 fimprograma
 ```
 
-```
+```{.text}
         ID | END | TIP | TAM | POS | CAMPOS
 ===============================================================
    inteiro |  -1 | INT |   1 |   0 |
@@ -506,7 +508,7 @@ Uma função é um trecho de código que pode ser chamado em qualquer ponto do p
 
 As linguagens semelhantes a C adotam um mecanismo diferente: o comando `return expressão` pode aparecer em qualquer ponto da função e encerra sua execução, devolvendo o valor da expressão. Dessa forma, uma função pode ter vários pontos de saída, como no exemplo a seguir.
 
-```c
+```{.c}
 int f(int a, int b) {
     if (a > b)
         return a;
@@ -774,7 +776,7 @@ As instruções MIPS utilizadas na tradução estão resumidas na @tbl-mips-inst
 | `mflo` | `mflo rd` | Copia o conteúdo de `LO` para `rd` |
 | `slt` | `slt rd, rs, rt` | `rd` recebe 1 se `rs < rt` e 0 caso contrário |
 | `beq` | `beq rs, rt, rótulo` | Desvia para o rótulo se `rs = rt` |
-| `beqz`, `bnez` | `beqz rs, rótulo` | Desvia para o rótulo se `rs` for igual (ou diferente) de zero |
+| `beqz`, `bnez` | `beqz rs, rótulo` | Desvia para o rótulo se `rs` for igual a (ou diferente de) zero |
 | `j` | `j rótulo` | Desvia incondicionalmente para o rótulo |
 | `syscall` | `syscall` | Executa o serviço do sistema indicado em `$v0` |
 
@@ -821,7 +823,7 @@ Os serviços do sistema utilizados são selecionados pelo valor de `$v0` antes d
 
 3.  Na tradução de uma operação binária, o primeiro operando é avaliado e empilhado; em seguida, o segundo operando é avaliado, o primeiro é desempilhado em `$t1` e a operação é realizada. O algoritmo geral é:
 
-    ```
+    ```{.text}
     geracod("e1 OP e2"):
         geracod(e1)
         print "sw $a0, 0($sp)"
@@ -834,7 +836,7 @@ Os serviços do sistema utilizados são selecionados pelo valor de `$v0` antes d
 
     Para a soma, por exemplo, as ações semânticas podem ser escritas da seguinte forma:
 
-    ```c
+    ```{.yacc}
     expressao
         : expressao T_MAIS
             {
@@ -860,7 +862,7 @@ Os serviços do sistema utilizados são selecionados pelo valor de `$v0` antes d
 
 7.  Para testar o código gerado, utilize o simulador MARS, disponível em <https://dpetersanderson.github.io/download.html>, com o comando
 
-    ```
+    ```{.bash}
     java -jar Mars4_5.jar fatorial.asm
     ```
 
@@ -879,7 +881,7 @@ fimprograma
 
 a tradução para MIPS deve ser:
 
-```
+```{.mips}
 .text
         .globl main
 main:   nop
@@ -929,7 +931,7 @@ fimprograma
 
 a tradução para MIPS deve ser:
 
-```
+```{.mips}
 .text
         .globl main
 main:   nop
@@ -1007,7 +1009,7 @@ Cada projeto pode ser desenvolvido de forma independente, mas eles também podem
 
 2.  Escreva o trecho da rotina `geracod` que traduz um nó de seleção (`se ... entao ... senao ... fimse`), seguindo o padrão utilizado para o nó de repetição.
 
-3.  Para a declaração `inteiro A[10] i j`, `logico B[5]` e `inteiro x y`, escreva a tradução de `A[i+1] <- A[i] * 2` para a MVS, utilizando as instruções `ARZV` e `CRVV`.
+3.  Para as declarações `inteiro A[10] i j`, `logico B[5]` e `inteiro x y`, escreva a tradução de `A[i+1] <- A[i] * 2` para a MVS, utilizando as instruções `ARZV` e `CRVV`.
 
 4.  Um vetor declarado como `inteiro M[3][4]` pode ser armazenado linha por linha na memória. Escreva a expressão que calcula o endereço do elemento `M[i][j]` a partir do endereço base e proponha a tradução de uma atribuição a esse elemento.
 

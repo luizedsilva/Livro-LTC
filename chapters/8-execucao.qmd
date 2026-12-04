@@ -1,12 +1,12 @@
 # O ambiente de execução e a implementação de subprogramas {#sec-execucao}
 
-![](/chapters/images/projetos.png){fig-align="center" width=70%}
+![](/chapters/images/execucao.png){fig-align="center" width=70%}
 
 O capítulo apresenta os conceitos fundamentais envolvidos na implementação de rotinas em linguagens de programação e sua relação com a estrutura de um compilador e com o ambiente de execução de um programa. Inicialmente, são discutidos os aspectos que caracterizam um ambiente de execução (*runtime environment*), com ênfase na organização da memória durante a execução de um programa e na forma como são gerenciadas as informações necessárias à execução de procedimentos e funções.
 
 Nesse contexto, são estudadas as pilhas de execução, os registros de ativação (*activation records*) e as árvores de ativação, estruturas fundamentais para compreender como as chamadas de rotinas são realizadas, como as informações de cada chamada são armazenadas e como ocorre o retorno ao ponto de execução anterior. Também são analisadas as relações entre essas estruturas e os mecanismos utilizados para controlar o fluxo de execução de programas que envolvem chamadas aninhadas e recursividade.
 
-A partir desses conceitos, são apresentadas as extensões necessárias ao compilador desenvolvido ao longo do livro e à Máquina Virtual Simples (MVS), de modo a permitir a implementação de rotinas e a passagem de parâmetros. São discutidas as modificações nas etapas de análise e geração de código do compilador, bem como a inclusão de novas instruções e mecanismos na máquina virtual para gerenciar chamadas, registros de ativação, parâmetros e retornos de execução.
+A partir desses conceitos, são apresentadas as extensões necessárias ao compilador desenvolvido ao longo do livro e à MVS, de modo a permitir a implementação de rotinas e a passagem de parâmetros. São discutidas as modificações nas etapas de análise e geração de código do compilador, bem como a inclusão de novas instruções e mecanismos na máquina virtual para gerenciar chamadas, registros de ativação, parâmetros e retornos de execução.
 
 Ao longo do capítulo, exemplos de programas e suas respectivas traduções para o código da MVS são utilizados para ilustrar o funcionamento dessas estruturas e mecanismos. Dessa forma, o capítulo estabelece uma conexão entre os conceitos de organização de linguagens de programação, a implementação de compiladores e os mecanismos de execução efetivamente utilizados por uma máquina virtual.
 
@@ -16,7 +16,7 @@ A geração de código não encerra o processo de implementação de uma linguag
 
 Essas decisões envolvem um compromisso entre o compilador, o sistema operacional, a arquitetura da máquina de destino e, quando existente, o ambiente de execução da linguagem. O compilador precisa produzir código que respeite as convenções adotadas por esses componentes, de modo que as instruções geradas possam ser executadas corretamente.
 
-Para isso, considera-se um modelo denominado ambiente de execução (runtime environment). Esse modelo define as estruturas e os mecanismos utilizados durante a execução do programa, incluindo:
+Para isso, considera-se um modelo denominado ambiente de execução (*runtime environment*). Esse modelo define as estruturas e os mecanismos utilizados durante a execução do programa, incluindo:
 
 - a localização e a alocação do código e dos dados;
 - o acesso a variáveis globais, locais e parâmetros;
@@ -35,7 +35,7 @@ No caso de uma máquina virtual didática, como a MVS utilizada neste livro, ess
 
 ### Organização da memória
 
-Durante a execução, um programa utiliza diferentes regiões de memória, cada uma destinada a finalidades específicas. Uma organização conceitual comum distingue a área de código, a área de dados globais ou estáticos, a pilha de execução e a área de alocação dinâmica, denominada heap.
+Durante a execução, um programa utiliza diferentes regiões de memória, cada uma destinada a finalidades específicas. Uma organização conceitual comum distingue a área de código, a área de dados globais ou estáticos, a pilha de execução e a área de alocação dinâmica, denominada *heap*.
 
 ![Representação conceitual das regiões de memória](/chapters/images/organizacao-memoria.png){#fig-organizacao width="30%"}
 
@@ -47,9 +47,9 @@ A área global ou estática armazena dados cuja duração não depende de uma ch
 
 A pilha de execução armazena informações relacionadas às chamadas de funções e procedimentos. Cada chamada pode exigir espaço para os parâmetros, as variáveis locais, os valores temporários e o endereço de retorno. Esse espaço é organizado em registros de ativação, que serão estudados adiante.
 
-A heap é utilizada para dados cuja alocação e duração são controladas durante a execução. Por exemplo, um programa pode solicitar memória dinamicamente para armazenar uma estrutura de dados cujo tamanho só é conhecido em tempo de execução. A liberação desse espaço pode ser explícita, como em `free` e `delete`, ou automática, por meio de mecanismos de gerenciamento e coleta de lixo.
+O *heap* é utilizado para dados cuja alocação e duração são controladas durante a execução. Por exemplo, um programa pode solicitar memória dinamicamente para armazenar uma estrutura de dados cujo tamanho só é conhecido em tempo de execução. A liberação desse espaço pode ser explícita, como em `free` e `delete`, ou automática, por meio de mecanismos de gerenciamento e coleta de lixo.
 
-É importante distinguir a heap da pilha de execução. A pilha organiza principalmente as informações associadas às chamadas de rotinas, enquanto a heap permite manter objetos e estruturas de dados que precisam existir independentemente do término de uma chamada específica.
+É importante distinguir o *heap* da pilha de execução. A pilha organiza principalmente as informações associadas às chamadas de rotinas, enquanto o *heap* permite manter objetos e estruturas de dados que precisam existir independentemente do término de uma chamada específica.
 
 Essa divisão é conceitual: sistemas operacionais e arquiteturas reais podem utilizar outras regiões, como áreas de memória mapeadas, bibliotecas compartilhadas e pilhas específicas para diferentes threads.
 
@@ -59,7 +59,7 @@ A localização dos dados e sua duração são aspectos fundamentais para o gere
 
 A alocação estática ocorre quando o espaço necessário para determinados dados é estabelecido antes da execução, geralmente durante a compilação ou a ligação. Variáveis globais e variáveis estáticas são exemplos comuns. Como sua localização é conhecida pelo ambiente de execução, o acesso a esses dados pode ser realizado por endereços previamente determinados.
 
-A alocação dinâmica ocorre durante a execução. O espaço necessário é obtido conforme as operações realizadas pelo programa. A pilha de execução é utilizada para gerenciar as ativações de funções e procedimentos, enquanto a heap é utilizada para objetos e estruturas cuja duração não precisa acompanhar a sequência de chamadas.
+A alocação dinâmica ocorre durante a execução. O espaço necessário é obtido conforme as operações realizadas pelo programa. A pilha de execução é utilizada para gerenciar as ativações de funções e procedimentos, enquanto o *heap* é utilizado para objetos e estruturas cuja duração não precisa acompanhar a sequência de chamadas.
 
 Considere o seguinte programa:
 
@@ -76,7 +76,7 @@ A variável global `total` possui duração estática. Já o parâmetro `n` e a 
 
 Se a função for chamada várias vezes, cada ativação poderá possuir seus próprios valores para `n` e `parcial`. Essa característica é indispensável para que chamadas sucessivas ou recursivas não compartilhem indevidamente as variáveis locais.
 
-A distinção entre alocação estática e dinâmica não deve ser confundida com a distinção entre pilha e heap. A primeira diz respeito ao momento e à duração da alocação; a segunda identifica regiões e mecanismos de gerenciamento de memória. A pilha, por exemplo, realiza alocação dinâmica em tempo de execução, mesmo que o tamanho de cada registro de ativação possa ser calculado pelo compilador.
+A distinção entre alocação estática e dinâmica não deve ser confundida com a distinção entre pilha e *heap*. A primeira diz respeito ao momento e à duração da alocação; a segunda identifica regiões e mecanismos de gerenciamento de memória. A pilha, por exemplo, realiza alocação dinâmica em tempo de execução, mesmo que o tamanho de cada registro de ativação possa ser calculado pelo compilador.
 
 ## Pilha de execução
 
@@ -199,9 +199,9 @@ int main()
 
 O programa principal chama `qSort`. Durante a execução de `qSort`, ocorre uma chamada a `partition` e, posteriormente, duas chamadas recursivas a `qSort`.
 
-Uma possível sequência simplificada de execução, sem as chamadas a `partition` é:
+Uma possível sequência simplificada de execução, sem as chamadas a `partition`, é:
 
-```
+```{.text}
 Entra no main()
 ...Entra no qSort(0,10)
 ......Entra no qSort(0,4)
@@ -241,7 +241,7 @@ A árvore de ativação correspondente pode ser representada da seguinte maneira
 
 ![Árvore de ativação completa](/chapters/images/qsort1.png){#fig-qsort1 width="80%"}
 
-Na árvore de ativação da @fig-qsort1 cada nó representa uma chamada específica, e os filhos são as ativações iniciadas durante a execução do nó pai.
+Na árvore de ativação da @fig-qsort1, cada nó representa uma chamada específica, e os filhos são as ativações iniciadas durante a execução do nó pai.
 
 Na árvore completa, as chamadas recursivas de `qSort` também podem originar outras chamadas a `partition` e novas ativações de `qSort`, até que os subvetores tenham tamanho suficiente para encerrar a recursão.
 
@@ -255,11 +255,11 @@ De maneira análoga, a sequência de retornos corresponde a um percurso em pós-
 
 Em qualquer instante, as ativações vivas formam o caminho entre a raiz da árvore e o nó correspondente à rotina que está em execução. A pilha contém os registros dessas ativações, com o registro da rotina atual no topo.
 
-A @fig-qsort2 apresenta as ativações já finalizadas (na cor verde), as ativações suspensas na pilha de execução (na cor azul), para a chamada ativa `qSort(3,2)`. As ativações que ainda não foram realizadas até este instantes estão representadas com linhas pontilhadas.
+A @fig-qsort2 apresenta as ativações já finalizadas (na cor verde) e as ativações suspensas na pilha de execução (na cor azul) para a chamada ativa `qSort(3,2)`. As ativações que ainda não foram realizadas até este instante estão representadas com linhas pontilhadas.
 
 ![Árvore de ativação até a chamada `qSort(3,2)` e a pilha de ativação correspondente](/chapters/images/qsort2.png){#fig-qsort2 width="90%"}
 
-A pilha contém os registros correspondentes a cinco ativações até a chamada  `qSort(3,2)`. Quando `partition(3,4)` termina, seu registro é removido, e a execução retorna a `qSort(3,4)` que então inicia a primeira chamada `qSort(3,2)`. A pilha de ativação passa então a conter as chamadas `qSort(3,2)`, `qSort(3,4)`, `qSort(0,4)`, `qSort(0,10)` e `main`.
+A pilha contém os registros correspondentes a cinco ativações até a chamada `qSort(3,2)`. Quando `partition(3,4)` termina, seu registro é removido, e a execução retorna a `qSort(3,4)`, que então inicia a primeira chamada `qSort(3,2)`. A pilha de ativação passa então a conter as chamadas `qSort(3,2)`, `qSort(3,4)`, `qSort(0,4)`, `qSort(0,10)` e `main`.
 
 A árvore de ativação oferece, portanto, uma visão global da estrutura de chamadas, enquanto a pilha de execução representa o estado ativo dessa estrutura em um momento específico. Essa relação é fundamental para compreender o gerenciamento de funções, procedimentos e recursão.
 
@@ -342,7 +342,7 @@ Após salvar essas informações, o registrador `d` é atualizado para apontar p
 
 Ao final da execução da rotina, o processo de encerramento recupera as informações preservadas durante a chamada. O valor do registrador `d` correspondente ao contexto anterior pode ser recuperado da posição `M[d-1]`, enquanto o endereço de retorno do programa é recuperado da posição `M[d-2]`. Em seguida, a pilha é ajustada para remover os elementos utilizados pelo registro de ativação, incluindo os dados de controle e os demais valores associados à execução da rotina.
 
-Considerando que esses elementos ocupam as posições previstas pela convenção de chamada da MVS, a remoção dos  `n` valores dos parâmetros mais as duas posições (`d` anterior e `i+2`), isto é `n+2` valores, permite descartar os elementos do registro de ativação sem eliminar o valor de retorno, quando houver. Assim, se a rotina for uma função, o resultado permanece no topo da pilha, disponível para ser utilizado pela expressão que contém a chamada. Se a rotina for um procedimento, não há valor de retorno a preservar.
+Considerando que esses elementos ocupam as posições previstas pela convenção de chamada da MVS, a remoção dos `n` valores dos parâmetros mais as duas posições (`d` anterior e `i+2`), isto é, `n+2` valores, permite descartar os elementos do registro de ativação sem eliminar o valor de retorno, quando houver. Assim, se a rotina for uma função, o resultado permanece no topo da pilha, disponível para ser utilizado pela expressão que contém a chamada. Se a rotina for um procedimento, não há valor de retorno a preservar.
 
 Esse mecanismo permite que chamadas de rotinas sejam executadas de maneira aninhada e recursiva. Cada chamada estabelece um novo contexto de execução, preservando as informações necessárias para que, ao terminar, o controle retorne corretamente à rotina chamadora.
 
@@ -431,7 +431,7 @@ As instruções `SVCP`, `ENSP` e `RTSP` implementam o mecanismo de chamada e ret
 
 Salva na pilha o endereço da instrução que deverá ser executada após o retorno do subprograma.
 
-A operação utiliza `i+2`, considerando que a instrução consecutiva é o desvio para o rótulo de entrada no subprograma, desta forma o endereço de retorno do contador de programa é o endereço atual `i` mais duas posições.
+A operação utiliza `i+2`, considerando que a instrução consecutiva é o desvio para o rótulo de entrada no subprograma; desta forma, o endereço de retorno do contador de programa é o endereço atual `i` mais duas posições.
 
 Esse endereço permite que a execução retorne ao ponto imediatamente posterior à chamada.
 
@@ -472,7 +472,7 @@ A utilização de registros de ativação na pilha permite que uma mesma rotina 
 
 ## Projeto, parte 4: funções, procedimentos e passagem de parâmetros
 
-Nos capítulos anteriores, desenvolvemos os principais componentes de um compilador para uma linguagem de programação simples: análise léxica, análise sintática, análise semântica e geração de código para a Máquina Virtual Simples (MVS). A linguagem implementada permite declarar variáveis, realizar operações aritméticas e lógicas, executar comandos de atribuição e utilizar estruturas de controle, como seleção e repetição.
+Nos capítulos anteriores, desenvolvemos os principais componentes de um compilador para uma linguagem de programação simples: análise léxica, análise sintática, análise semântica e geração de código para a MVS. A linguagem implementada permite declarar variáveis, realizar operações aritméticas e lógicas, executar comandos de atribuição e utilizar estruturas de controle, como seleção e repetição.
 
 Embora esses recursos sejam suficientes para implementar algoritmos de pequena complexidade, programas maiores exigem mecanismos que favoreçam a modularização e o reaproveitamento de código. As funções e os procedimentos atendem a essa necessidade ao permitir que um programa seja dividido em unidades menores, cada uma responsável por realizar uma tarefa específica.
 
@@ -627,9 +627,9 @@ A linguagem implementada no projeto poderá adotar apenas passagem por valor ini
 
 ### Modificações na gramática
 
-As regras para declaração de funções e procedimentos pode ser incluído da seguinte forma na gramática:
+As regras para declaração de funções e procedimentos podem ser incluídas da seguinte forma na gramática:
 
-```c
+```{.yacc}
 programa 
   : cabecalho 
     variaveis 
@@ -680,7 +680,7 @@ mecanismo
 
 As chamadas de funções e procedimentos também são diferentes. As funções são chamadas nas expressões e o procedimento é chamado como um comando. As modificações na gramática então ficam:
 
-```c
+```{.yacc}
 (...)
 comando 
   : entrada_saida 
@@ -832,7 +832,7 @@ fimprograma
 ```
 A @fig-exemplo1 ilustra o comportamento da tabela de símbolos durante a compilação da declaração do procedimento `somatudo`. Inicialmente, ao identificar a declaração da rotina, o compilador registra uma entrada correspondente ao procedimento e, em seguida, inclui os seus quatro parâmetros (`a`, `b`, `c` e `d`). Para cada parâmetro, são armazenadas informações como nome, tipo, endereço relativo, escopo, categoria e mecanismo de passagem. Nesse exemplo, todos os parâmetros são do tipo inteiro e são passados por valor (`val`).
 
-Durante a compilação do corpo do procedimento, os parâmetros permanecem registrados na tabela de símbolos e associados ao escopo local da rotina (`L`). Os endereços relativos atribuídos aos parâmetros são utilizados pelo compilador para orientar o acesso aos respectivos valores durante a execução. Além disso, a entrada do procedimento contém informações sobre sua identificação, seu rótulo (`L1`) para onde deve ser desviada a execução na chamada da rotina, a quantidade de parâmetros (`npar = 4`) e suas respectivas características de passagem, representadas na coluna lista de parâmetros `lpar` (onde `i` ou `l` indica o tipo do parâmetro, inteiro ou lógico, respectivamente e `v` ou `r`, indica o tipo de passagem, valor ou referência, respectivamente).
+Durante a compilação do corpo do procedimento, os parâmetros permanecem registrados na tabela de símbolos e associados ao escopo local da rotina (`L`). Os endereços relativos atribuídos aos parâmetros são utilizados pelo compilador para orientar o acesso aos respectivos valores durante a execução. Além disso, a entrada do procedimento contém informações sobre sua identificação, seu rótulo (`L1`) para onde deve ser desviada a execução na chamada da rotina, a quantidade de parâmetros (`npar = 4`) e suas respectivas características de passagem, representadas na coluna lista de parâmetros `lpar` (onde `i` ou `l` indica o tipo do parâmetro, inteiro ou lógico, respectivamente, e `v` ou `r` indica o tipo de passagem, valor ou referência, respectivamente).
 
 Após a compilação do procedimento, ao encontrar a instrução `fimproc`, o compilador encerra o escopo local e remove da tabela de símbolos as entradas correspondentes aos parâmetros. Entretanto, a entrada do procedimento é preservada no escopo global (`G`), mantendo as informações necessárias para sua identificação e posterior utilização no restante do programa. Dessa forma, quando o compilador encontra a chamada `somatudo(10 3 4 8)`, pode consultar a tabela de símbolos para verificar a existência da rotina, a quantidade de argumentos esperados e as características de passagem dos parâmetros, orientando a geração do código correspondente à chamada.
 
@@ -895,7 +895,7 @@ As instruções `CRVL` recuperam os valores dos parâmetros armazenados na memó
 
 A instrução `SOMA` realiza a adição dos dois valores disponíveis no topo da pilha. Dessa maneira, o código executa sucessivamente as operações necessárias para calcular:
 
-```{.msv} 
+```{.mvs}
 a+b+c+d
 ```
 
@@ -916,7 +916,7 @@ L0  NADA
 
 O rótulo `L0` marca o início do programa principal. A instrução `NADA` não realiza nenhuma operação, sendo utilizada apenas como referência para o desvio efetuado anteriormente.
 
-As quatro instruções `CRCT` empilham os valores constantes `10`, `3`, `4` e `8`, que serão utilizados como argumentos na chamada do procedimento. Em seguida, `SVCP` salva o endereço da instrução que deverá ser executada quando a chamada do procedimento for encerrado e a execução retornar para o programa principal, de acordo com a convenção de passagem de parâmetros adotada pela máquina.
+As quatro instruções `CRCT` empilham os valores constantes `10`, `3`, `4` e `8`, que serão utilizados como argumentos na chamada do procedimento. Em seguida, `SVCP` salva o endereço da instrução que deverá ser executada quando a chamada do procedimento for encerrada e a execução retornar para o programa principal, de acordo com a convenção de passagem de parâmetros adotada pela máquina.
 
 A instrução `DSVS L1` transfere o fluxo de execução para o endereço identificado pelo rótulo `L1`, iniciando a execução do procedimento `somatudo`. Após a conclusão da rotina, a instrução `RTSP 4` realiza o retorno ao programa principal, permitindo que a execução prossiga na instrução seguinte à chamada, que, nesse caso, é `FIMP`.
 
@@ -991,7 +991,7 @@ A segunda tabela apresenta a situação após a compilação da declaração do 
 
 Nesse momento, as entradas correspondentes ao parâmetro `s` e à variável local `z` são removidas, pois pertencem ao escopo local da rotina, que foi encerrado.
 
-Entretanto, permanecem na tabela as entradas referentes às variáveis globais `x` e `y` e ao procedimento `p`. A entrada do procedimento conserva suas informações de identificação, seu rótulo de código (`L1`), a quantidade de parâmetros (`npar = 1`) e suas características de passagem (`par = (i,r)`).
+Entretanto, permanecem na tabela as entradas referentes às variáveis globais `x` e `y` e ao procedimento `p`. A entrada do procedimento conserva suas informações de identificação, seu rótulo de código (`L1`), a quantidade de parâmetros (`npar = 1`) e suas características de passagem (`lpar = (i,r)`).
 
 Essa preservação é necessária porque o procedimento poderá ser chamado em diferentes pontos do programa, e o compilador precisa consultar suas informações para verificar a quantidade, os tipos e os mecanismos de passagem dos argumentos utilizados nas chamadas.
 
@@ -1007,7 +1007,7 @@ Observação sobre o exemplo: na chamada `p(x)`, o parâmetro formal `s` recebe 
 
 ![Exemplo de compilação de rotina com passagem de parâmetro por referência](/chapters/images/exemplo2.png){#fig-exemplo2 width="90%"}
 
-E o resultado do código compilado para MVS é:
+E o resultado do código compilado para a MVS é:
 
 ```{.mvs}
 	INPP
@@ -1220,7 +1220,7 @@ Resultado da execução para `x <- 4`:
 
 ##### Saída do programa
 
-```
+```{.text}
 4
 24
 ```
@@ -1248,11 +1248,11 @@ inicio
 fimprograma
 ```
 
-A construção da tabela de símbolo será realizada conforme ilustrada na @fig-exemplo3
+A construção da tabela de símbolos será realizada conforme ilustrado na @fig-exemplo3.
 
 ![Exemplo de compilação de função com recursão](/chapters/images/exemplo3.png){#fig-exemplo3 width="90%"}
 
-E o resultado do código compilado para MVS é:
+E o resultado do código compilado para a MVS é:
 
 ```{.mvs}
 	INPP

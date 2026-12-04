@@ -4,7 +4,7 @@
 
 Este capítulo apresenta uma visão geral dos compiladores e do processo de compilação. Antes de estudar em detalhes os formalismos e as técnicas utilizadas em cada etapa, é importante compreender o papel de um compilador, como ele se diferencia de um interpretador e quais são as principais tarefas executadas durante a tradução de um programa.
 
-Inicialmente, discute-se a origem das linguagens de programação e dos programas tradutores, distinguindo compilação e interpretação. Em seguida, são apresentadas as fases da compilação (análise léxica, análise sintática, análise semântica, geração de código intermediário, otimização e geração de código objeto), juntamente com a tabela de símbolos e o tratamento de erros. Por fim, são introduzidas as ferramentas *flex* e *bison*, que serão utilizadas na construção do compilador desenvolvido ao longo do livro.
+Inicialmente, discute-se a origem das linguagens de programação e dos programas tradutores, distinguindo compilação e interpretação. Em seguida, são apresentadas as fases da compilação (análise léxica, análise sintática, análise semântica, geração de código intermediário, otimização e geração de código-objeto), juntamente com a tabela de símbolos e o tratamento de erros. Por fim, são introduzidas as ferramentas Flex e Bison, que serão utilizadas na construção do compilador desenvolvido ao longo do livro.
 
 ## Linguagens de programação e tradutores
 
@@ -24,7 +24,7 @@ De maneira geral, podemos representar esse processo na @fig-compiler-process.
 
 O programa recebido pelo tradutor é denominado **programa-fonte** (*source program*) e a representação produzida é denominada **programa-alvo** (*target program*) ou, em determinados contextos, **programa-objeto** (*object program*).
 
-O programa-fonte é escrito em uma linguagem de programação, como C, C++, Java, Rust ou outra linguagem de alto nível. O programa-alvo pode ser código de máquina, código objeto, código intermediário, *bytecode* ou alguma outra representação adequada ao sistema que realizará a execução.
+O programa-fonte é escrito em uma linguagem de programação, como C, C++, Java, Rust ou outra linguagem de alto nível. O programa-alvo pode ser código de máquina, código-objeto, código intermediário, *bytecode* ou alguma outra representação adequada ao sistema que realizará a execução.
 
 O desenvolvimento de um programa, portanto, envolve mais do que simplesmente escrever uma sequência de instruções. É necessário que exista um mecanismo capaz de analisar o programa escrito pelo programador, verificar se sua estrutura está de acordo com as regras da linguagem e produzir uma representação que possa ser utilizada posteriormente para execução.
 
@@ -32,7 +32,7 @@ O desenvolvimento de um programa, portanto, envolve mais do que simplesmente esc
 
 Um **compilador** é um programa tradutor que recebe um programa escrito em uma linguagem-fonte e produz uma representação em uma linguagem-alvo.
 
-Um exemplo tradicional é um compilador que recebe um programa escrito em C e produz código objeto ou código de máquina para uma determinada arquitetura.
+Um exemplo tradicional é um compilador que recebe um programa escrito em C e produz código-objeto ou código de máquina para uma determinada arquitetura.
 
 O compilador não precisa necessariamente produzir diretamente código de máquina. Em muitos sistemas, o resultado da compilação é uma representação intermediária que será posteriormente transformada em código de máquina ou executada por uma máquina virtual.
 
@@ -82,7 +82,7 @@ O ponto fundamental é que programas escritos em linguagens de alto nível preci
 
 Um programa-fonte é uma sequência de caracteres que segue as regras de uma determinada linguagem de programação. Por exemplo, considere o seguinte programa em uma linguagem semelhante a C:
 
-```c
+```{.c}
 int soma(int a, int b) {
     return a + b;
 }
@@ -132,15 +132,15 @@ A @fig-fases apresenta uma visão geral dessas fases.
 
 O processo apresentado na @fig-fases deve ser entendido como uma organização conceitual. Em um compilador real, algumas dessas fases podem ser combinadas, executadas mais de uma vez ou implementadas de maneira integrada. Além disso, informações produzidas em uma determinada fase podem ser utilizadas por diversas outras fases.
 
-As fases de compilação podem ser organizadas de diferentes maneiras. Em uma **compilação em múltiplos passos**, cada fase pode produzir uma representação intermediária que será utilizada pela fase seguinte. Essa organização favorece a separação das responsabilidades e pode facilitar a construção e a manutenção do compilador.
+As fases de compilação podem ser organizadas de diferentes maneiras. Em uma **compilação em múltiplas passagens**, cada fase pode produzir uma representação intermediária que será utilizada pela fase seguinte. Essa organização favorece a separação das responsabilidades e pode facilitar a construção e a manutenção do compilador.
 
 Em uma **compilação em uma única passagem**, por outro lado, as diferentes atividades podem ser combinadas de modo que o programa seja processado e traduzido de maneira mais integrada. Historicamente, essa estratégia foi importante em ambientes nos quais os recursos computacionais eram limitados. Atualmente, a distinção entre compiladores de uma e de várias passagens é menos rígida, pois compiladores modernos utilizam diferentes formas de organização interna e múltiplas representações intermediárias.
 
-Uma estratégia particularmente importante para a implementação de compiladores é a **tradução dirigida pela sintaxe**. Nesse modelo, as ações responsáveis pelo processamento semântico e pela geração de código são associadas às regras da gramática utilizada pelo analisador sintático. Assim, à medida que uma construção sintática é reconhecida, podem ser executadas ações associadas àquela construção.
+Uma estratégia particularmente importante para a implementação de compiladores é a **tradução dirigida por sintaxe**. Nesse modelo, as ações responsáveis pelo processamento semântico e pela geração de código são associadas às regras da gramática utilizada pelo analisador sintático. Assim, à medida que uma construção sintática é reconhecida, podem ser executadas ações associadas àquela construção.
 
 As ações semânticas podem, por exemplo, atualizar a tabela de símbolos, realizar verificações de tipos, calcular atributos de uma construção ou produzir instruções para uma representação intermediária. Dessa maneira, a análise sintática passa a desempenhar um papel central na coordenação das demais atividades de tradução.
 
-No projeto de compilador desenvolvido neste livro, será utilizada essa abordagem, com o auxílio das ferramentas *flex* e *bison*, apresentadas na @sec-ferramentas-compilador.
+No projeto de compilador desenvolvido neste livro, será utilizada essa abordagem, com o auxílio das ferramentas Flex e Bison, apresentadas na @sec-ferramentas-compilador.
 
 ### Construção do analisador léxico
 
@@ -150,7 +150,7 @@ Durante a análise, o *scanner* percorre normalmente o texto da esquerda para a 
 
 Entre as unidades reconhecidas pelo analisador léxico estão as palavras reservadas, os identificadores, os números, os literais, os operadores e os delimitadores. Por exemplo, em uma linguagem semelhante ao Pascal, a sequência
 
-```pascal
+```{.pascal}
 A := B + 10;
 ```
 
@@ -185,7 +185,7 @@ O analisador léxico percorre o programa caractere por caractere e identifica as
 |    5 |    `A`    | T_IDENTIF | identificador           |
 |    6 |    `,`    | T_VIRGULA | símbolo vírgula         |
 |    7 |    `B`    | T_IDENTIF | identificador           |
-|    8 |    `:`    | T_DOISPTO | símbolo dois pontos     |
+|    8 |    `:`    | T_DOISPTO | símbolo dois-pontos     |
 |    9 |   `byte`  | T_IDENTIF | identificador           |
 |   10 |    `;`    | T_PTOVIRG | símbolo ponto e vírgula |
 |   11 |  `begin`  | T_BEGIN   | palavra reservada       |
@@ -239,7 +239,7 @@ De forma simplificada, um programa está sintaticamente correto quando a sequên
 
 Considere, por exemplo, o programa em linguagem Simples (que será descrita formalmente no @sec-analise-sintatica), representado na @fig-program.
 
-![Programa exemplo em linguagens simples](/chapters/images/program.png){#fig-program width=50%}
+![Programa de exemplo em linguagem Simples](/chapters/images/program.png){#fig-program width=50%}
 
 A estrutura hierárquica correspondente pode ser representada por uma árvore sintática, como ilustrado na @fig-syntaxtree.
 
@@ -255,7 +255,7 @@ A **análise semântica** é a fase na qual o compilador verifica propriedades r
 
 Considere, por exemplo, uma atribuição:
 
-```pascal
+```{.pascal}
 A := B + C;
 ```
 
@@ -291,13 +291,13 @@ A recuperação de erros é importante porque permite identificar vários proble
 
 ### Geração de código intermediário
 
-Entre a análise do programa-fonte e a geração do código para a máquina-alvo, o compilador pode utilizar uma representação intermediária. Essa representação facilita a separação entre as características da linguagem fonte e as características da plataforma de execução.
+Entre a análise do programa-fonte e a geração do código para a máquina-alvo, o compilador pode utilizar uma representação intermediária. Essa representação facilita a separação entre as características da linguagem-fonte e as características da plataforma de execução.
 
 Uma representação intermediária deve ser suficientemente expressiva para representar as construções da linguagem, mas, ao mesmo tempo, suficientemente simples para permitir sua análise e transformação. Existem diversas formas de representação intermediária, como árvores, grafos e representações baseadas em instruções de três endereços.
 
 Uma representação simples para expressões aritméticas é a utilização de **quádruplas**. Considere a atribuição:
 
-```pascal
+```{.pascal}
 A := (B + C) * (D + E);
 ```
 
@@ -319,13 +319,13 @@ A **otimização de código** consiste na aplicação de transformações que pr
 
 Uma otimização importante é a **eliminação de subexpressões comuns**. Considere, por exemplo:
 
-```pascal
+```{.pascal}
 C := (A + B) * (A + B);
 ```
 
 A expressão `A + B` aparece duas vezes, mas seu valor pode ser calculado uma única vez e reutilizado:
 
-```text
+```{.text}
 T1 := A + B
 C := T1 * T1
 ```
@@ -338,7 +338,7 @@ Também é possível realizar a **movimentação de código invariante de laço*
 
 Considere:
 
-```pascal
+```{.pascal}
 i := 1;
 repeat
     J := X;
@@ -348,7 +348,7 @@ until i >= 100;
 
 Se a expressão `J := X` não depender de valores modificados durante a repetição e não possuir efeitos colaterais que impeçam a transformação, ela poderá ser deslocada para antes do laço:
 
-```pascal
+```{.pascal}
 J := X;
 i := 1;
 repeat
@@ -368,37 +368,37 @@ Por exemplo, uma sequência de operações da representação intermediária pod
 
 Esse tipo de otimização é, portanto, fortemente dependente da arquitetura para a qual o código está sendo gerado. Essa característica estabelece uma separação importante entre as otimizações independentes da máquina e aquelas que exploram características específicas do ambiente de execução.
 
-### Geração de código objeto
+### Geração de código-objeto
 
 A **geração de código** é a etapa responsável por transformar a representação intermediária em uma representação adequada à máquina-alvo. O gerador de código precisa escolher instruções e formas de representação que implementem corretamente as operações identificadas nas fases anteriores.
 
 Entre suas responsabilidades estão a seleção de instruções, a utilização dos registradores, o cálculo de endereços e a organização das operações de acordo com as características da arquitetura-alvo.
 
-O resultado dessa etapa pode ser um arquivo contendo código objeto, código de máquina ou outra forma de representação que será posteriormente utilizada pelo sistema de execução. Em muitos ambientes, o código produzido pelo compilador ainda precisa passar por etapas adicionais, como a ligação com bibliotecas e outros módulos, antes que seja obtido um programa executável.
+O resultado dessa etapa pode ser um arquivo contendo código-objeto, código de máquina ou outra forma de representação que será posteriormente utilizada pelo sistema de execução. Em muitos ambientes, o código produzido pelo compilador ainda precisa passar por etapas adicionais, como a ligação com bibliotecas e outros módulos, antes que seja obtido um programa executável.
 
-Essa organização permite separar os problemas relacionados ao reconhecimento e à compreensão do programa daqueles relacionados à sua implementação em uma determinada plataforma. Ao longo deste livro, essas etapas serão estudadas individualmente, com ênfase na construção dos analisadores léxico e sintático e na utilização das ferramentas *flex* e *bison*.
+Essa organização permite separar os problemas relacionados ao reconhecimento e à compreensão do programa daqueles relacionados à sua implementação em uma determinada plataforma. Ao longo deste livro, essas etapas serão estudadas individualmente, com ênfase na construção dos analisadores léxico e sintático e na utilização das ferramentas Flex e Bison.
 
 ## Ferramentas para construção do compilador {#sec-ferramentas-compilador}
 
 A construção manual de todas as etapas de um compilador é uma tarefa extensa. Por isso, ferramentas especializadas podem ser utilizadas para automatizar partes do processo [@levine; @delamaro].
 
-Neste livro, o *flex* será utilizado para a construção do analisador léxico. A especificação fornecida ao *flex* descreve padrões que correspondem às unidades léxicas da linguagem. Esses padrões são normalmente expressos por meio de expressões regulares. A partir deles, a ferramenta gera código para reconhecer as sequências de caracteres correspondentes.
+Neste livro, o Flex será utilizado para a construção do analisador léxico. A especificação fornecida ao Flex descreve padrões que correspondem às unidades léxicas da linguagem. Esses padrões são normalmente expressos por meio de expressões regulares. A partir deles, a ferramenta gera código para reconhecer as sequências de caracteres correspondentes.
 
-O funcionamento do *flex* pode ser compreendido a partir do conceito de autômatos finitos. Os padrões especificados pelo programador são convertidos em uma estrutura capaz de reconhecer as cadeias pertencentes às linguagens regulares correspondentes. O código gerado realiza, então, a varredura do programa-fonte e produz os *tokens* que serão utilizados pelo analisador sintático.
+O funcionamento do Flex pode ser compreendido a partir do conceito de autômatos finitos. Os padrões especificados pelo programador são convertidos em uma estrutura capaz de reconhecer as cadeias pertencentes às linguagens regulares correspondentes. O código gerado realiza, então, a varredura do programa-fonte e produz os *tokens* que serão utilizados pelo analisador sintático.
 
-Para a construção do analisador sintático será utilizado o *bison*. Nele, o programador especifica a gramática da linguagem por meio de produções e pode associar ações semânticas às regras. A ferramenta gera o código necessário para realizar o processo de análise sintática.
+Para a construção do analisador sintático será utilizado o Bison. Nele, o programador especifica a gramática da linguagem por meio de produções e pode associar ações semânticas às regras. A ferramenta gera o código necessário para realizar o processo de análise sintática.
 
-O analisador gerado pelo *bison* utiliza uma estratégia de análise baseada em uma pilha e em uma tabela de decisões. Assim, a construção do analisador pode ser relacionada aos conceitos de gramáticas livres de contexto e autômatos com pilha.
+O analisador gerado pelo Bison utiliza uma estratégia de análise baseada em uma pilha e em uma tabela de decisões. Assim, a construção do analisador pode ser relacionada aos conceitos de gramáticas livres de contexto e autômatos com pilha.
 
-A combinação dessas duas ferramentas estabelece uma arquitetura na qual o *flex* é responsável pelo reconhecimento das unidades léxicas e o *bison* pela análise da organização dessas unidades segundo a gramática da linguagem. O resultado é uma cadeia de processamento na qual o analisador léxico fornece os *tokens* ao analisador sintático, que, por sua vez, coordena as ações necessárias para a construção e o processamento das estruturas do programa.
+A combinação dessas duas ferramentas estabelece uma arquitetura na qual o Flex é responsável pelo reconhecimento das unidades léxicas e o Bison pela análise da organização dessas unidades segundo a gramática da linguagem. O resultado é uma cadeia de processamento na qual o analisador léxico fornece os *tokens* ao analisador sintático, que, por sua vez, coordena as ações necessárias para a construção e o processamento das estruturas do programa.
 
 ## Considerações finais
 
 Neste capítulo, vimos que um compilador é um programa tradutor que transforma um programa-fonte em uma representação equivalente, adequada à execução, e que a compilação e a interpretação representam estratégias diferentes, e muitas vezes complementares, para executar programas escritos em linguagens de alto nível.
 
-O processo de compilação foi apresentado como uma sequência de fases. As fases de análise (léxica, sintática e semântica) reconhecem a estrutura e verificam o significado do programa, apoiadas pela tabela de símbolos e pelo tratamento de erros. As fases de síntese (geração de código intermediário, otimização e geração de código objeto) produzem a representação a ser executada. Essa divisão permite estudar e implementar cada etapa separadamente.
+O processo de compilação foi apresentado como uma sequência de fases. As fases de análise (léxica, sintática e semântica) reconhecem a estrutura e verificam o significado do programa, apoiadas pela tabela de símbolos e pelo tratamento de erros. As fases de síntese (geração de código intermediário, otimização e geração de código-objeto) produzem a representação a ser executada. Essa divisão permite estudar e implementar cada etapa separadamente.
 
-Cada fase de análise está associada a um formalismo da teoria de linguagens: as expressões regulares e os autômatos finitos descrevem os *tokens*, enquanto as gramáticas livres de contexto e os autômatos com pilha descrevem a estrutura sintática. São esses formalismos que permitem que ferramentas como *flex* e *bison* gerem automaticamente os analisadores a partir de especificações.
+Cada fase de análise está associada a um formalismo da teoria de linguagens: as expressões regulares e os autômatos finitos descrevem os *tokens*, enquanto as gramáticas livres de contexto e os autômatos com pilha descrevem a estrutura sintática. São esses formalismos que permitem que ferramentas como Flex e Bison gerem automaticamente os analisadores a partir de especificações.
 
 Para estudar esses formalismos com precisão, é necessário um vocabulário matemático comum. O próximo capítulo reúne os fundamentos matemáticos (conjuntos, funções, relações, grafos, lógica booleana e técnicas de demonstração) utilizados nas definições e demonstrações do restante do livro.
 
@@ -432,4 +432,4 @@ Para estudar esses formalismos com precisão, é necessário um vocabulário mat
 
 8.  Desenhe um diagrama com as fases da compilação, indicando a entrada e a saída de cada uma delas.
 
-9.  Que tarefas do compilador são automatizadas pelo *flex* e pelo *bison*? Que formalismo da teoria de linguagens fundamenta cada uma dessas ferramentas?
+9.  Que tarefas do compilador são automatizadas pelo Flex e pelo Bison? Que formalismo da teoria de linguagens fundamenta cada uma dessas ferramentas?

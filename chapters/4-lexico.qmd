@@ -1318,8 +1318,7 @@ A cada símbolo lido, o novo autômato atualiza o estado correspondente de cada 
 
 Para reconhecer a união, basta definir que o novo autômato aceita uma cadeia quando **pelo menos um dos autômatos originais aceita essa cadeia**.
 
-**Prova por construção**
-
+::: {.proof}
 Sejam
 
 $$
@@ -1441,6 +1440,7 @@ Como construímos um autômato finito determinístico que reconhece $A_1 \cup A_
 $$
 \boxed{L(M) = A_1 \cup A_2}
 $$
+:::
 
 **Observação: união e interseção**
 
@@ -1612,7 +1612,12 @@ Esse exemplo ilustra a ideia central da prova de fechamento: como os dois autôm
 
 #### Complemento de uma linguagem regular
 
-A operação de complemento também preserva a regularidade das linguagens. Seja $A$ uma linguagem regular sobre o alfabeto $\Sigma$, reconhecida por um autômato finito determinístico
+::: {#thm-fechamento-complemento}
+A classe das linguagens regulares é **fechada sob a operação de complemento**.
+:::
+
+::: {.proof}
+Seja $A$ uma linguagem regular sobre o alfabeto $\Sigma$, reconhecida por um autômato finito determinístico
 
 $$
 M = (Q,\Sigma,\delta,q_0,F).
@@ -1642,7 +1647,8 @@ $$
 L(M') = \Sigma^* \setminus L(M) = \overline{A}.
 $$
 
-Como $M'$ é um autômato finito determinístico, concluímos que $\overline{A}$ também é regular. Logo, **a classe das linguagens regulares é fechada sob a operação de complemento**.
+Como $M'$ é um autômato finito determinístico, concluímos que $\overline{A}$ também é regular, o que demonstra o @thm-fechamento-complemento.
+:::
 
 **Atenção:** essa construção exige um autômato determinístico completo. Se houver transições ausentes, será necessário completá-lo, normalmente acrescentando um estado não final de erro (*estado poço*), antes de inverter os estados finais. Para um autômato finito não determinístico, a simples troca dos estados finais pelos não finais não produz, em geral, o complemento da linguagem reconhecida.
 
@@ -1774,7 +1780,7 @@ Neste exemplo, são considerados seis estados, identificados de 0 a 5, e um alfa
 
 A declaração:
 
-```c
+```{.c}
 #define NSTATES 6
 #define NSYMBOLS 2
 int finals[NSTATES] = {0, 0, 0, 1, 1, 1};
@@ -1784,7 +1790,7 @@ define o número de estados, a quantidade de símbolos do alfabeto e os estados 
 
 A matriz de transições é definida por:
 
-```c
+```{.c}
 int afd[NSTATES][NSYMBOLS] =
    {{1, 2},
     {3, 4},
@@ -1798,7 +1804,7 @@ Cada elemento `afd[p][k]` representa o estado alcançado a partir do estado `p`,
 
 A primeira etapa do programa inicializa a tabela de marcação. Para cada par de estados distintos, verifica-se se um deles é final e o outro não final. Quando isso ocorre, o par é marcado:
 
-```c
+```{.c}
 for (int q = 1; q < NSTATES; q++)
     for (int p = 0; p < q; p++)
         if ((finals[p] && !finals[q]) ||
@@ -1820,7 +1826,7 @@ A função `show()` apresenta a tabela de marcação durante a execução. Um s�
 
 Na segunda etapa, o programa realiza a propagação das marcações. O laço `do-while` garante que o procedimento seja repetido enquanto houver novas marcações:
 
-```c
+```{.c}
 do
 {
     changed = false;
@@ -1852,7 +1858,7 @@ A variável `changed` controla a repetição do processo. Ela recebe o valor `fa
 
 Finalmente, o programa percorre os estados e agrupa aqueles que permanecem não distinguíveis. Para isso, utiliza o vetor `grouped`, evitando que um mesmo estado seja apresentado mais de uma vez:
 
-```c
+```{.c}
 for (int i = 0; i < NSTATES; i++)
     grouped[i] = 0;
 
@@ -2263,7 +2269,7 @@ Alguns exemplos de ER considerando o alfabeto $\Sigma = \{a, b\}$:
 
 ### Conversão de ER para AFN
 
-:::{#thm-fecho-regular}
+::: {#thm-fecho-regular}
 A classe das linguagens regulares é fechada em relação às operações de união, concatenação e fecho de Kleene.
 :::
 
@@ -2348,7 +2354,7 @@ A tabela a seguir resume as construções da variante com menos estados.
 
 ### Conversão de AFN para AFD
 
-:::{#thm-afn-afd}
+::: {#thm-afn-afd}
 Para todo Autômato Finito Não Determinístico existe um Autômato Finito Determinístico correspondente.
 :::
 
@@ -2550,8 +2556,9 @@ Cada condição possui um papel específico:
 
 Observe a ordem dos quantificadores no enunciado: **existe** um $p$ tal que, **para toda** cadeia $s\in A$ com $|s|\geq p$, **existe** uma decomposição $s=xyz$ tal que, **para todo** $i\geq0$, $xy^iz\in A$. O lema não informa qual é o valor de $p$, nem qual é a decomposição; ele apenas garante que esses objetos existem.
 
-#### Ideia da demonstração
+#### Demonstração do lema
 
+::: {.proof}
 Seja $M=(Q,\Sigma,\delta,q_0,F)$ um AFD que reconhece $A$. Tomamos como comprimento de bombeamento o número de estados de $M$, isto é, $p=|Q|$.
 
 Considere uma cadeia $s=s_1s_2\cdots s_n\in A$, com $n\geq p$. Ao processar $s$, o autômato passa pela sequência de estados
@@ -2602,6 +2609,7 @@ $$
 e, portanto, $xy^iz\in A$, o que estabelece a condição 1. Como $j<l$, temos $|y|=l-j>0$, o que estabelece a condição 2. Finalmente, como $l\leq p+1$, temos $|xy|=l-1\leq p$, o que estabelece a condição 3.
 
 Se $A$ não possui cadeias de comprimento maior ou igual a $p$, o lema vale trivialmente, pois não há cadeia a ser considerada. É o que ocorre, por exemplo, com toda linguagem finita, desde que se escolha $p$ maior que o comprimento da maior cadeia da linguagem.
+:::
 
 #### Exemplo de uma linguagem regular que satisfaz o lema
 
@@ -2890,9 +2898,9 @@ Na próxima seção será apresentada a ferramenta `Flex`, amplamente utilizada 
 
 ## Lex/Flex - geradores de analisadores léxicos
 
-A primeira fase do compilador deve ler o arquivo fonte e converter a sequência de caracteres em *tokens*. A construção dessa rotina não é tão complicada de se implementar, no entanto, existem ferramentas que podem ser utilizadas para automatizar essa fase da tradução. Lex é uma ferramenta usada para geração de analisadores léxicos. Os padrões léxicos são especificados para o Lex por meio de expressões regulares. E para cada símbolo encontrado associa-se uma ação que pode ser, por exemplo, retornar a codificação numérica (*token*) do símbolo encontrado [@levine].
+A primeira fase do compilador deve ler o arquivo fonte e converter a sequência de caracteres em *tokens*. A construção dessa rotina não é complicada; no entanto, existem ferramentas que podem ser utilizadas para automatizar essa fase da tradução. Lex é uma ferramenta usada para geração de analisadores léxicos. Os padrões léxicos são especificados para o Lex por meio de expressões regulares e, para cada símbolo encontrado, associa-se uma ação que pode ser, por exemplo, retornar a codificação numérica (*token*) do símbolo encontrado [@levine].
 
-A ferramenta lex funciona basicamente implementando os algoritmos de Conversão de Expressões Regulares em autômatos finitos não determinísticos e destes para autômatos finitos determinísticos, conforme apresentado anteriormente. Essa tradução transforma as expressões regulares num código em linguagem C que implementa um autômato de estados finitos para reconhecimento dos símbolos léxicos. O próximo estado é determinado pela indexação numa tabela de estados gerada pelo computador usando o próximo caractere de entrada e o estado corrente.
+A ferramenta Lex funciona basicamente implementando os algoritmos de conversão de expressões regulares em autômatos finitos não determinísticos e destes para autômatos finitos determinísticos, conforme apresentado anteriormente. Essa tradução transforma as expressões regulares num código em linguagem C que implementa um autômato de estados finitos para reconhecimento dos símbolos léxicos. O próximo estado é determinado pela indexação numa tabela de estados gerada pelo Lex, usando o próximo caractere de entrada e o estado corrente.
 
 ### Metacaracteres Lex
 
@@ -2938,11 +2946,11 @@ Alguns exemplos de correspondências entre expressões regulares para Lex e os s
 : Exemplos de Expressões Regulares para Lex
 :::
 
-As expressões regulares em lex são compostas de metacaracteres (@tbl-metacaracteres). Os exemplos de casamento de padrões são mostrados na @tbl-exemplosLex. Dentro de uma classe de caracteres, os operadores perdem seu significado especial. Os dois caracteres usados em classes de caracteres (entre colchetes) são o hífen ("-") e o circunflexo ("\^"). Quando usado entre dois caracteres o hífen significa o intervalo de caracteres. O circunflexo, quando usado como o primeiro caractere, nega a expressão. Se dois padrões reconhecem a mesma cadeia, o casamento mais longo é utilizado. No caso de dois casamentos de padrões com o mesmo comprimento, então o primeiro padrão listado é usado.
+As expressões regulares em Lex são compostas de metacaracteres (@tbl-metacaracteres). Os exemplos de casamento de padrões são mostrados na @tbl-exemplosLex. Dentro de uma classe de caracteres, os operadores perdem seu significado especial. Os dois caracteres usados em classes de caracteres (entre colchetes) são o hífen ("-") e o circunflexo ("\^"). Quando usado entre dois caracteres, o hífen significa o intervalo de caracteres. O circunflexo, quando usado como o primeiro caractere, nega a expressão. Se dois padrões reconhecem a mesma cadeia, o casamento mais longo é utilizado. No caso de dois casamentos de padrões com o mesmo comprimento, o primeiro padrão listado é usado.
 
 O arquivo de entrada para Lex tem o seguinte formato:
 
-```         
+```{.lex}
 ... definicoes ...
 %%
 ... regras ...
@@ -2952,13 +2960,13 @@ O arquivo de entrada para Lex tem o seguinte formato:
 
 O arquivo de entrada Lex é dividido em três seções, com %% dividindo as seções. Vamos ilustrar isto com um exemplo. O primeiro exemplo é o menor arquivo de entrada Lex possível:
 
-```         
+```{.lex}
 %%
 ```
 
-A entrada é copiada para a saída, um caractere por vez. O primeiro %% é obrigatório, iniciando a seção de regras. Se nenhuma regra é especificada então a ação padrão é reconhecer tudo e copiar para a saída. Os arquivos de entrada e saída padrão são stdin e stdout, respectivamente. Aqui o mesmo exemplo, com os valores default explicitamente codificados:
+A entrada é copiada para a saída, um caractere por vez. O primeiro `%%` é obrigatório e inicia a seção de regras. Se nenhuma regra for especificada, a ação padrão é reconhecer tudo e copiar para a saída. Os arquivos de entrada e saída padrão são `stdin` e `stdout`, respectivamente. A seguir, o mesmo exemplo, com os valores padrão explicitamente codificados:
 
-```         
+```{.lex}
 %%
     /* match everything except newline */
 .   ECHO;
@@ -2977,13 +2985,13 @@ int main(void) {
 }
 ```
 
-Dois padrões foram especificados na seção de regras. Cada padrão tem que começar na primeira coluna do arquivo texto. Estes são seguidos por caractere em branco (espaço, tabulação ou nova linha) e uma ação opcional associada com o padrão. A ação pode ser um único comando C ou múltiplos comandos delimitados por chaves. Qualquer comando que não começa na primeira coluna é copiado como está para o arquivo C gerado. Podemos usar comentários no arquivo lex. Neste exemplo há dois padrões "." e "\\n", com a ação ECHO associada com cada padrão. Várias macros e variáveis são predefinidas por lex. ECHO é uma macro que escreve o código reconhecido pelo padrão léxico. Esta é a ação default para qualquer cadeia não reconhecida. Normalmente, ECHO é definida como:
+Dois padrões foram especificados na seção de regras. Cada padrão tem que começar na primeira coluna do arquivo texto. Estes são seguidos por caractere em branco (espaço, tabulação ou nova linha) e uma ação opcional associada com o padrão. A ação pode ser um único comando C ou múltiplos comandos delimitados por chaves. Qualquer comando que não começa na primeira coluna é copiado como está para o arquivo C gerado. Podemos usar comentários no arquivo Lex. Neste exemplo há dois padrões "." e "\\n", com a ação `ECHO` associada a cada padrão. Várias macros e variáveis são predefinidas pelo Lex. `ECHO` é uma macro que escreve o código reconhecido pelo padrão léxico. Esta é a ação padrão para qualquer cadeia não reconhecida. Normalmente, `ECHO` é definida como:
 
-```         
+```{.c}
 #define ECHO fwrite(yytext, yyleng, 1, yyout)
 ```
 
-A variável `yytext` é um ponteiro para a cadeia reconhecida (terminada pelo caractere nulo `'\0'`), e `yyleng` é o tamanho dessa cadeia. A variável yyout é o arquivo de saída, e o default é stdout. A função yywrap é chamada por lex quando a entrada é esgotada. Retorna um se terminou, ou 0 se mais processamento é necessário. Todo programa C completo precisa de uma função main. Neste exemplo, nós simplesmente chamamos yylex, o ponto de entrada principal para lex. Algumas implementações de lex incluem cópias de main e yywrap na biblioteca, eliminando a necessidade de codificá-las explicitamente.
+A variável `yytext` é um ponteiro para a cadeia reconhecida (terminada pelo caractere nulo `'\0'`), e `yyleng` é o tamanho dessa cadeia. A variável `yyout` é o arquivo de saída, cujo padrão é `stdout`. A função `yywrap` é chamada pelo Lex quando a entrada se esgota e retorna 1 se o processamento terminou ou 0 se ainda há entrada a processar. Todo programa C completo precisa de uma função `main`. Neste exemplo, nós simplesmente chamamos `yylex`, o ponto de entrada principal do Lex. Algumas implementações de Lex incluem cópias de `main` e `yywrap` na biblioteca, eliminando a necessidade de codificá-las explicitamente.
 
 Algumas das funções, macros e variáveis predefinidas no arquivo gerado por Lex estão listadas na @tbl-variaveisLex.
 
@@ -3006,17 +3014,17 @@ Algumas das funções, macros e variáveis predefinidas no arquivo gerado por Le
 
 ### Alguns exemplos de Lex
 
-O primeiro exemplo apresenta um arquivo de especificação lex que gera um programa que não faz nada. Todas as entradas são reconhecidas mas não existe nenhuma ação associada com qualquer padrão, tal que nada será apresentado na saída.
+O primeiro exemplo apresenta um arquivo de especificação Lex que gera um programa que não faz nada. Todas as entradas são reconhecidas, mas não há nenhuma ação associada aos padrões, de modo que nada será apresentado na saída.
 
-```         
+```{.lex}
 %%
 .
 \n
 ```
 
-O seguinte exemplo numera cada linha do arquivo. Algumas implementações de lex predefinem e calculam a variável yylineno. O arquivo de entrada para lex é yyin, e o arquivo de entrada default é stdin.
+O seguinte exemplo numera cada linha do arquivo. Algumas implementações de Lex predefinem e calculam a variável `yylineno`. O arquivo de entrada do Lex é `yyin`, cujo padrão é `stdin`.
 
-```         
+```{.lex}
 %{
     int yylineno;
 %}
@@ -3032,7 +3040,7 @@ int main(int argc, char *argv[]) {
 
 A seção de definições é composta de substituições, códigos e estados iniciais. O código na seção de definições é copiado como está para o topo do arquivo C gerado e precisa ser delimitado com os marcadores "%{" e "%}". As substituições simplificam as regras para casamento de padrões. Por exemplo, podemos definir dígitos e letras como segue:
 
-```         
+```{.lex}
 digit     [0-9]
 letter    [A-Za-z]
 %{
@@ -3051,7 +3059,7 @@ int main(void) {
 
 Espaços em branco precisam separar o termo definido e a expressão associada. As referências para as substituições nas regras devem estar delimitadas por chaves ({letter}) para diferenciá-las de literais. Quando o padrão léxico é reconhecido nas regras, o código C associado é executado. Aqui um exemplo de analisador que conta o número de caracteres, palavras e linhas no arquivo (similar ao comando Unix wc):
 
-```         
+```{.lex}
 %{
     int nchar, nword, nline;
 %}
@@ -3111,7 +3119,7 @@ Como resultado do processamento, o classificador apresenta uma tabela contendo o
 Considere, como exemplo, o seguinte código-fonte escrito na linguagem Simples:
 
 
-```{.simples}         
+```{.simples}
 programa teste
   inteiro A B
 inicio
@@ -3124,7 +3132,7 @@ fimprograma
 
 Obtém-se como saída a seguinte tabela:
 
-```         
+```{.text}
    programa: palavra reservada
       teste: identificador
     inteiro: palavra reservada
@@ -3148,7 +3156,7 @@ fimprograma: palavra reservada
 
 O arquivo de especificação Lex que implementa esse classificador de símbolos da linguagem Simples é:
 
-```{.c}         
+```{.lex}
 identificador  [a-zA-Z]([a-zA-Z0-9])*
 numero         [0-9]+
 espaco         [ \t]+
@@ -3216,7 +3224,7 @@ A exclusão dos comentários tem um tratamento especial na sintaxe Lex/Flex. A m
 
 O novo arquivo de especificação Flex que inclui o tratamento para comentário de linha (//), comentário de múltiplas linhas (/\* ... \*/) e a contagem do número das linhas no arquivo fonte é:
 
-```{.c}         
+```{.lex}
 identificador [a-zA-Z]([a-zA-Z0-9])*
 numero [0-9]+
 espaco [ \t]+
@@ -3282,7 +3290,7 @@ int main () {
 
 Para o arquivo Simples de entrada:
 
-```{.simples}         
+```{.simples}
 /*----------------------
 Programa exemplo em linguagem Simples
 --------------------*/
@@ -3300,7 +3308,7 @@ fimprograma
 
 A saída produzida como resultado do classificador de símbolos (analisador léxico simplificado) é:
 
-```         
+```{.text}
   4|   programa: reservada
   4|         um: identificador
   5|    inteiro: reservada (tipo)

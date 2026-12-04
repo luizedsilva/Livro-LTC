@@ -452,14 +452,14 @@ A **simetria** estabelece que, se um elemento está relacionado a outro, então 
 
 $$
 \forall x,y\in A,\quad
-xRy\Rightarrow yRx.
+xRy\rightarrow yRx.
 $$
 
 Finalmente, a **transitividade** estabelece que, se um elemento está relacionado a um segundo e este está relacionado a um terceiro, então o primeiro está relacionado ao terceiro:
 
 $$
 \forall x,y,z\in A,\quad
-(xRy\land yRz)\Rightarrow xRz.
+(xRy\land yRz)\rightarrow xRz.
 $$
 
 A igualdade entre números é um exemplo conhecido de relação de equivalência. Se $x=y$, então naturalmente $x=x$, $y=x$ e, se $x=y$ e $y=z$, então $x=z$.
@@ -502,7 +502,7 @@ $$
 \{a,b\}=\{b,a\}.
 $$
 
-Por exemplo, considere o grafo da
+Por exemplo, considere o grafo da @fig-grafo1,
 
 ![Um grafo](/chapters/images/g1.png){#fig-grafo1 width="20%"}
 
@@ -619,7 +619,7 @@ O conceito de subgrafo é útil quando estamos interessados apenas em uma parte 
 
 Um dos conceitos mais importantes em grafos é o de **caminho**. Intuitivamente, um caminho é uma sequência de vértices em que cada vértice consecutivo está conectado por uma aresta.
 
-Por exemplo, na @fig-grafo4
+Por exemplo, na @fig-grafo4,
 
 ![Caminho num grafo](/chapters/images/g4.png){#fig-grafo4 width="20%"}
 
@@ -643,7 +643,7 @@ A noção de caminho é fundamental para diversas operações sobre grafos. Ela 
 
 ### Ciclos
 
-Um **ciclo** é um caminho que começa e termina no mesmo vértice. Por exemplo, conforme ilustrado na @fig-grafo5
+Um **ciclo** é um caminho que começa e termina no mesmo vértice. Por exemplo, conforme ilustrado na @fig-grafo5,
 
 ![Ciclo num grafo](/chapters/images/g5.png){#fig-grafo5 width="20%"}
 
@@ -675,7 +675,7 @@ A conectividade é uma propriedade importante em diversas aplicações. Em uma r
 
 ### Árvores
 
-Uma **árvore** é um grafo não direcionado, conexo e sem ciclos, conforme ilustrado na @fig-grafo6
+Uma **árvore** é um grafo não direcionado, conexo e sem ciclos, conforme ilustrado na @fig-grafo6.
 
 ![Uma árvore](/chapters/images/g6.png){#fig-grafo6 width="30%"}
 
@@ -699,7 +699,7 @@ Essa aplicação será particularmente importante no estudo de **gramáticas liv
 
 ### Grafos direcionados
 
-Em muitas aplicações, a existência de uma conexão entre dois objetos não é suficiente; é necessário também indicar a direção da conexão. Nesse caso, utilizamos um **grafo direcionado**, também chamado de digrafo, conforme ilustrado na @fig-grafo7
+Em muitas aplicações, a existência de uma conexão entre dois objetos não é suficiente; é necessário também indicar a direção da conexão. Nesse caso, utilizamos um **grafo direcionado**, também chamado de digrafo, conforme ilustrado na @fig-grafo7.
 
 ![Grafo direcionado](/chapters/images/g7.png){#fig-grafo7 width="20%"}
 
@@ -825,331 +825,43 @@ Essa conexão entre relações e grafos é importante porque permite utilizar pr
 
 ## Lógica booleana
 
-A **Lógica Booleana** é um sistema matemático utilizado para representar e manipular informações que podem assumir dois valores distintos. Esses valores são normalmente denominados **verdadeiro** e **falso** e podem ser representados, respectivamente, pelos valores $1$ e $0$.
-
-A lógica booleana está presente em diversas áreas da Computação. Ela é utilizada na construção de circuitos digitais, na representação de condições em programas, na consulta a bancos de dados, na definição de propriedades matemáticas e na descrição de decisões tomadas por sistemas computacionais.
-
-O conjunto de valores booleanos pode ser representado por
+A **lógica booleana** é um sistema matemático para representar e manipular informações que assumem um de dois valores: **verdadeiro** ou **falso**, representados, respectivamente, por $1$ e $0$. O conjunto de valores booleanos é
 
 $$
-\mathbb{B}=\{0,1\},
+\mathbb{B}=\{0,1\}.
 $$
 
-em que $0$ representa falso e $1$ representa verdadeiro.
+Na Computação, a lógica booleana está presente nas condições dos comandos de seleção e repetição, nos circuitos digitais, nas consultas a bancos de dados e na formulação de propriedades matemáticas. Neste livro, ela aparece nas expressões lógicas da linguagem Simples, no tratamento de condições pela máquina virtual e nos enunciados e demonstrações dos capítulos teóricos.
 
-Uma expressão construída a partir de variáveis booleanas e operadores lógicos é denominada **expressão booleana**. Por exemplo,
+### Proposições e operadores lógicos
 
-$$
-P\wedge Q
-$$
+Uma **proposição** é uma afirmação que é verdadeira ou falsa, mas não ambas. Por exemplo, "$2+3=5$" é uma proposição verdadeira e "$2+3=6$" é uma proposição falsa. Já a expressão $x>5$ não é uma proposição enquanto o valor de $x$ não for conhecido. Proposições são representadas por letras como $P$, $Q$ e $R$, e escreve-se $P=1$ ou $P=0$ para indicar seu valor lógico.
 
-é uma expressão booleana formada pelas variáveis $P$ e $Q$ e pelo operador de conjunção.
+As proposições podem ser combinadas por meio de **operadores lógicos**:
 
-### Proposições
+- **negação** ($\neg P$, "não $P$"): inverte o valor de $P$;
+- **conjunção** ($P\wedge Q$, "$P$ e $Q$"): verdadeira somente quando $P$ e $Q$ são verdadeiras;
+- **disjunção** ($P\vee Q$, "$P$ ou $Q$"): verdadeira quando pelo menos uma delas é verdadeira (ou inclusivo);
+- **ou-exclusivo** ($P\oplus Q$): verdadeiro quando exatamente uma delas é verdadeira;
+- **implicação** ($P\rightarrow Q$, "se $P$, então $Q$"): falsa somente quando $P$ é verdadeira e $Q$ é falsa;
+- **bicondicional** ($P\leftrightarrow Q$, "$P$ se, e somente se, $Q$"): verdadeira quando $P$ e $Q$ têm o mesmo valor.
 
-Uma **proposição** é uma afirmação que pode ser classificada como verdadeira ou falsa, mas não pode assumir simultaneamente os dois valores.
+A @tbl-operadores-logicos reúne o comportamento desses operadores.
 
-Por exemplo, a afirmação
+| $P$ | $Q$ | $\neg P$ | $P\wedge Q$ | $P\vee Q$ | $P\oplus Q$ | $P\rightarrow Q$ | $P\leftrightarrow Q$ |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 0 | 0 | 1 | 0 | 0 | 0 | 1 | 1 |
+| 0 | 1 | 1 | 0 | 1 | 1 | 1 | 0 |
+| 1 | 0 | 0 | 0 | 1 | 1 | 0 | 0 |
+| 1 | 1 | 0 | 1 | 1 | 0 | 1 | 1 |
 
-> $2+3=5$
+: Tabela-verdade dos operadores lógicos {#tbl-operadores-logicos}
 
-é uma proposição verdadeira, enquanto
+O caso da implicação merece atenção: quando $P$ é falsa, $P\rightarrow Q$ é verdadeira, qualquer que seja o valor de $Q$. Uma implicação só é violada quando a hipótese é verdadeira e a conclusão é falsa.
 
-> $2+3=6$
+### Expressões e tabelas-verdade
 
-é uma proposição falsa.
-
-Podemos representar proposições por letras, como $P$, $Q$ e $R$. Assim, podemos escrever
-
-$$
-P=1
-$$
-
-para indicar que a proposição $P$ é verdadeira, ou
-
-$$
-P=0
-$$
-
-para indicar que $P$ é falsa.
-
-É importante distinguir uma proposição de uma expressão que contém variáveis não determinadas. Por exemplo,
-
-$$
-x>5
-$$
-
-não possui um valor lógico definido enquanto o valor de $x$ não for conhecido. Entretanto, uma vez determinado $x$, a expressão poderá ser avaliada como verdadeira ou falsa.
-
-### Operações lógicas
-
-As proposições podem ser combinadas utilizando **operadores lógicos**. Os operadores básicos são a negação, a conjunção e a disjunção. Outros operadores, como o ou-exclusivo, a implicação e a equivalência, podem ser definidos a partir desses operadores.
-
-#### Negação
-
-A **negação**, representada pelo símbolo $\neg$, inverte o valor lógico de uma proposição.
-
-A tabela-verdade da negação é
-
-| $P$ | $\neg P$ |
-|:---:|:--------:|
-| $0$ |   $1$    |
-| $1$ |   $0$    |
-
-Assim, se $P$ é verdadeira, então $\neg P$ é falsa. Da mesma forma, se $P$ é falsa, então $\neg P$ é verdadeira.
-
-Podemos representar a operação por
-
-$$
-\neg 0=1
-$$
-
-e
-
-$$
-\neg 1=0.
-$$
-
-#### Conjunção
-
-A **conjunção**, representada por $\wedge$, corresponde ao operador lógico **E**. A expressão
-
-$$
-P\wedge Q
-$$
-
-é verdadeira somente quando $P$ e $Q$ são simultaneamente verdadeiras.
-
-Sua tabela-verdade é
-
-| $P$ | $Q$ | $P\wedge Q$ |
-|:---:|:---:|:-----------:|
-| $0$ | $0$ |     $0$     |
-| $0$ | $1$ |     $0$     |
-| $1$ | $0$ |     $0$     |
-| $1$ | $1$ |     $1$     |
-
-Por exemplo, considere as proposições:
-
-$$
-P=\text{``10 é maior que 5''}
-$$
-
-e
-
-$$
-Q=\text{``10 é par''}.
-$$
-
-As duas proposições são verdadeiras. Portanto,
-
-$$
-P\wedge Q=1.
-$$
-
-A conjunção exige que todas as proposições envolvidas sejam verdadeiras.
-
-#### Disjunção
-
-A **disjunção**, representada por $\vee$, corresponde ao operador lógico **OU**. A expressão
-
-$$
-P\vee Q
-$$
-
-é verdadeira quando pelo menos uma das proposições é verdadeira.
-
-Sua tabela-verdade é
-
-| $P$ | $Q$ | $P\vee Q$ |
-|:---:|:---:|:---------:|
-| $0$ | $0$ |    $0$    |
-| $0$ | $1$ |    $1$    |
-| $1$ | $0$ |    $1$    |
-| $1$ | $1$ |    $1$    |
-
-Portanto,
-
-$$
-0\vee0=0,
-$$
-
-enquanto
-
-$$
-0\vee1=1,
-$$
-
-$$
-1\vee0=1
-$$
-
-e
-
-$$
-1\vee1=1.
-$$
-
-Na lógica booleana, o operador $\vee$ corresponde ao **OU inclusivo**, pois o resultado também é verdadeiro quando ambas as proposições são verdadeiras.
-
-#### Ou-exclusivo
-
-O **ou-exclusivo**, representado por $\oplus$, é verdadeiro quando exatamente uma das duas proposições é verdadeira.
-
-Sua tabela-verdade é
-
-| $P$ | $Q$ | $P\oplus Q$ |
-|:---:|:---:|:-----------:|
-| $0$ | $0$ |     $0$     |
-| $0$ | $1$ |     $1$     |
-| $1$ | $0$ |     $1$     |
-| $1$ | $1$ |     $0$     |
-
-Assim,
-
-$$
-P\oplus Q
-$$
-
-é verdadeiro quando $P$ e $Q$ possuem valores diferentes.
-
-Uma forma de expressar o ou-exclusivo utilizando outros operadores é
-
-$$
-P\oplus Q
-\equiv
-(P\vee Q)\wedge\neg(P\wedge Q).
-$$
-
-Outra representação equivalente é
-
-$$
-P\oplus Q
-\equiv
-\neg(P\leftrightarrow Q).
-$$
-
-#### Implicação
-
-A **implicação**, representada por $\rightarrow$, é utilizada para expressar uma condição do tipo "se... então...".
-
-A expressão
-
-$$
-P\rightarrow Q
-$$
-
-é lida como:
-
-> Se $P$, então $Q$.
-
-Sua tabela-verdade é
-
-| $P$ | $Q$ | $P\rightarrow Q$ |
-|:---:|:---:|:----------------:|
-| $0$ | $0$ |       $1$        |
-| $0$ | $1$ |       $1$        |
-| $1$ | $0$ |       $0$        |
-| $1$ | $1$ |       $1$        |
-
-Observe que a implicação é falsa somente quando $P$ é verdadeira e $Q$ é falsa.
-
-Uma propriedade importante é que a implicação pode ser expressa utilizando apenas a negação e a disjunção:
-
-$$
-P\rightarrow Q
-\equiv
-\neg P\vee Q.
-$$
-
-Também pode ser expressa utilizando apenas a negação e a conjunção:
-
-$$
-P\rightarrow Q
-\equiv
-\neg(P\wedge\neg Q).
-$$
-
-Essa equivalência é útil porque mostra que a implicação não precisa necessariamente ser considerada um operador lógico básico.
-
-#### Equivalência lógica
-
-A **equivalência lógica**, representada por $\leftrightarrow$, estabelece que duas proposições possuem o mesmo valor lógico.
-
-A expressão
-
-$$
-P\leftrightarrow Q
-$$
-
-é verdadeira quando $P$ e $Q$ possuem o mesmo valor.
-
-Sua tabela-verdade é
-
-| $P$ | $Q$ | $P\leftrightarrow Q$ |
-|:---:|:---:|:--------------------:|
-| $0$ | $0$ |         $1$          |
-| $0$ | $1$ |         $0$          |
-| $1$ | $0$ |         $0$          |
-| $1$ | $1$ |         $1$          |
-
-A equivalência lógica pode ser expressa por duas implicações:
-
-$$
-P\leftrightarrow Q
-\equiv
-(P\rightarrow Q)\wedge(Q\rightarrow P).
-$$
-
-Também podemos escrevê-la como
-
-$$
-P\leftrightarrow Q
-\equiv
-(P\wedge Q)\vee(\neg P\wedge\neg Q).
-$$
-
-Essa última expressão evidencia que $P\leftrightarrow Q$ é verdadeira quando ambas são verdadeiras ou quando ambas são falsas.
-
-### Expressões booleanas
-
-Operadores lógicos podem ser combinados para formar expressões mais complexas. Por exemplo,
-
-$$
-(P\wedge Q)\vee\neg R
-$$
-
-é uma expressão booleana formada pelas variáveis $P$, $Q$ e $R$.
-
-O valor da expressão depende dos valores atribuídos às variáveis. Para determinar o resultado de uma expressão, podemos construir uma **tabela-verdade** contendo todas as combinações possíveis de valores das variáveis.
-
-Se uma expressão possui $n$ variáveis booleanas, existem
-
-$$
-2^n
-$$
-
-possíveis combinações de valores.
-
-Por exemplo, uma expressão com três variáveis $P$, $Q$ e $R$ possui
-
-$$
-2^3=8
-$$
-
-combinações possíveis.
-
-Uma tabela-verdade completa permite determinar o resultado de uma expressão para cada uma dessas combinações.
-
-### Tabelas-verdade
-
-Considere a expressão
-
-$$
-P\wedge(Q\vee R).
-$$
-
-Para construir sua tabela-verdade, começamos listando todas as combinações possíveis de $P$, $Q$ e $R$:
+Operadores podem ser combinados para formar **expressões booleanas**, como $(P\wedge Q)\vee\neg R$. O valor de uma expressão depende dos valores atribuídos às suas variáveis; como cada variável assume dois valores, uma expressão com $n$ variáveis admite $2^n$ atribuições. Uma **tabela-verdade** lista todas elas. Para $P\wedge(Q\vee R)$, por exemplo:
 
 | $P$ | $Q$ | $R$ | $Q\vee R$ | $P\wedge(Q\vee R)$ |
 |:---:|:---:|:---:|:---------:|:------------------:|
@@ -1162,89 +874,27 @@ Para construir sua tabela-verdade, começamos listando todas as combinações po
 |  1  |  1  |  0  |     1     |         1          |
 |  1  |  1  |  1  |     1     |         1          |
 
-A tabela-verdade permite verificar propriedades das expressões booleanas de maneira sistemática.
-
-Ela também fornece um método para verificar se duas expressões são logicamente equivalentes. Basta construir as respectivas tabelas-verdade e comparar suas colunas finais.
-
-### Tautologias e contradições
-
-Uma expressão booleana é uma **tautologia** quando seu resultado é verdadeiro para todas as possíveis atribuições de valores às suas variáveis.
-
-Um exemplo é
-
-$$
-P\vee\neg P.
-$$
-
-Independentemente do valor de $P$, uma das duas partes será verdadeira. Portanto,
-
-$$
-P\vee\neg P\equiv1.
-$$
-
-Uma expressão é uma **contradição** quando seu resultado é falso para todas as possíveis atribuições.
-
-Um exemplo é
-
-$$
-P\wedge\neg P.
-$$
-
-Nesse caso,
-
-$$
-P\wedge\neg P\equiv0.
-$$
-
-Também podemos ter expressões que são verdadeiras para algumas atribuições e falsas para outras. Essas expressões são denominadas **contingências**.
-
-Portanto, uma expressão booleana pode ser classificada, de acordo com seu comportamento, como tautologia, contradição ou contingência.
+De acordo com seu comportamento, uma expressão é uma **tautologia** quando é verdadeira para todas as atribuições (por exemplo, $P\vee\neg P$), uma **contradição** quando é falsa para todas (por exemplo, $P\wedge\neg P$) e uma **contingência** nos demais casos.
 
 ### Equivalências booleanas
 
-Duas expressões booleanas são **logicamente equivalentes** quando produzem o mesmo resultado para todas as possíveis atribuições de valores às suas variáveis.
+Duas expressões são **logicamente equivalentes**, o que se denota por $\equiv$, quando têm o mesmo valor para todas as atribuições de suas variáveis; em outras palavras, quando suas tabelas-verdade têm a mesma coluna final. Equivalências permitem transformar e simplificar expressões sem alterar seu significado. As mais utilizadas estão na @tbl-equivalencias.
 
-Podemos representar essa equivalência por
+| Lei | Forma com $\wedge$ | Forma com $\vee$ |
+|:------------------|:------------------------------|:------------------------------|
+| Identidade | $P\wedge1\equiv P$ | $P\vee0\equiv P$ |
+| Dominação | $P\wedge0\equiv0$ | $P\vee1\equiv1$ |
+| Idempotência | $P\wedge P\equiv P$ | $P\vee P\equiv P$ |
+| Complemento | $P\wedge\neg P\equiv0$ | $P\vee\neg P\equiv1$ |
+| Comutatividade | $P\wedge Q\equiv Q\wedge P$ | $P\vee Q\equiv Q\vee P$ |
+| Associatividade | $(P\wedge Q)\wedge R\equiv P\wedge(Q\wedge R)$ | $(P\vee Q)\vee R\equiv P\vee(Q\vee R)$ |
+| Distributividade | $P\wedge(Q\vee R)\equiv(P\wedge Q)\vee(P\wedge R)$ | $P\vee(Q\wedge R)\equiv(P\vee Q)\wedge(P\vee R)$ |
+| De Morgan | $\neg(P\wedge Q)\equiv\neg P\vee\neg Q$ | $\neg(P\vee Q)\equiv\neg P\wedge\neg Q$ |
+| Dupla negação | $\neg(\neg P)\equiv P$ | |
 
-$$
-P\equiv Q.
-$$
+: Principais equivalências booleanas {#tbl-equivalencias}
 
-Por exemplo,
-
-$$
-P\rightarrow Q
-\equiv
-\neg P\vee Q.
-$$
-
-As duas expressões possuem o mesmo valor para todas as combinações de $P$ e $Q$.
-
-As equivalências lógicas permitem transformar expressões sem alterar seu significado lógico. Essa propriedade é muito útil para simplificar expressões e demonstrar propriedades de sistemas que utilizam lógica booleana.
-
-### Leis de De Morgan
-
-Entre as equivalências mais importantes da lógica booleana estão as **Leis de De Morgan**:
-
-$$
-\neg(P\wedge Q)
-\equiv
-\neg P\vee\neg Q
-$$
-
-e
-
-$$
-\neg(P\vee Q)
-\equiv
-\neg P\wedge\neg Q.
-$$
-
-A primeira afirma que negar uma conjunção equivale a realizar a disjunção das negações. A segunda afirma que negar uma disjunção equivale a realizar a conjunção das negações.
-
-Essas leis podem ser verificadas diretamente por meio de tabelas-verdade.
-
-Por exemplo:
+As **leis de De Morgan** afirmam que negar uma conjunção equivale a tomar a disjunção das negações, e vice-versa. Como qualquer equivalência, elas podem ser verificadas por tabela-verdade:
 
 | $P$ | $Q$ | $\neg(P\wedge Q)$ | $\neg P\vee\neg Q$ |
 |:---:|:---:|:-----------------:|:------------------:|
@@ -1253,167 +903,25 @@ Por exemplo:
 |  1  |  0  |         1         |         1          |
 |  1  |  1  |         0         |         0          |
 
-As duas últimas colunas são iguais, confirmando a equivalência.
+Observe que, ao contrário da aritmética, em que apenas a multiplicação se distribui sobre a adição, na lógica booleana cada um dos operadores $\wedge$ e $\vee$ se distribui sobre o outro.
 
-### Leis distributivas
-
-A lógica booleana possui também leis distributivas. Para a conjunção e a disjunção temos
+Os operadores $\oplus$, $\rightarrow$ e $\leftrightarrow$ também podem ser expressos pelos demais:
 
 $$
-P\wedge(Q\vee R)
-\equiv
-(P\wedge Q)\vee(P\wedge R)
+P\rightarrow Q\equiv\neg P\vee Q,\qquad
+P\leftrightarrow Q\equiv(P\rightarrow Q)\wedge(Q\rightarrow P),\qquad
+P\oplus Q\equiv\neg(P\leftrightarrow Q).
 $$
-
-e
-
-$$
-P\vee(Q\wedge R)
-\equiv
-(P\vee Q)\wedge(P\vee R).
-$$
-
-Essas expressões possuem uma estrutura semelhante às leis distributivas conhecidas da aritmética. Entretanto, é importante observar que a álgebra booleana não é simplesmente a aritmética com os valores $0$ e $1$.
-
-Na aritmética usual,
-
-$$
-a(b+c)=ab+ac,
-$$
-
-enquanto na lógica booleana os operadores envolvidos são $\wedge$ e $\vee$.
-
-A existência das duas leis distributivas é uma das diferenças interessantes entre a álgebra booleana e a álgebra aritmética tradicional.
-
-### Outras leis importantes
-
-Diversas outras equivalências podem ser utilizadas para manipular expressões booleanas. Entre elas estão as leis de identidade:
-
-$$
-P\wedge1\equiv P
-$$
-
-e
-
-$$
-P\vee0\equiv P.
-$$
-
-As leis de dominação são
-
-$$
-P\vee1\equiv1
-$$
-
-e
-
-$$
-P\wedge0\equiv0.
-$$
-
-As leis de idempotência são
-
-$$
-P\vee P\equiv P
-$$
-
-e
-
-$$
-P\wedge P\equiv P.
-$$
-
-As leis de complemento são
-
-$$
-P\vee\neg P\equiv1
-$$
-
-e
-
-$$
-P\wedge\neg P\equiv0.
-$$
-
-Também temos as leis de dupla negação:
-
-$$
-\neg(\neg P)\equiv P.
-$$
-
-Essas leis fornecem regras para transformar e simplificar expressões booleanas.
 
 ### Conjuntos completos de operadores
 
-Embora vários operadores possam ser utilizados na construção de expressões booleanas, nem todos são necessários. Um conjunto de operadores é denominado **completo** quando qualquer função booleana pode ser expressa utilizando apenas os operadores desse conjunto.
+Um conjunto de operadores é **completo** quando qualquer função booleana pode ser expressa utilizando apenas os operadores desse conjunto. O conjunto $\{\neg,\wedge,\vee\}$ é completo e, pelas equivalências anteriores, $\{\neg,\vee\}$ também é: a conjunção pode ser obtida pela lei de De Morgan, $P\wedge Q\equiv\neg(\neg P\vee\neg Q)$, e os demais operadores podem ser escritos a partir de $\neg$, $\wedge$ e $\vee$.
 
-Por exemplo, $\{\neg,\wedge\}$ é um conjunto completo. A partir da negação e da conjunção podemos representar a disjunção utilizando a Lei de De Morgan:
-
-$$
-P\vee Q
-\equiv
-\neg(\neg P\wedge\neg Q).
-$$
-
-A implicação pode então ser representada por
-
-$$
-P\rightarrow Q
-\equiv
-\neg(P\wedge\neg Q).
-$$
-
-A equivalência pode ser construída como
-
-$$
-P\leftrightarrow Q
-\equiv
-\neg(P\wedge\neg Q)
-\wedge
-\neg(Q\wedge\neg P).
-$$
-
-E o ou-exclusivo pode ser representado por
-
-$$
-P\oplus Q
-\equiv
-\neg\left(
-\neg(P\wedge\neg Q)
-\wedge
-\neg(Q\wedge\neg P)
-\right).
-$$
-
-Dessa maneira, operações que inicialmente parecem diferentes podem ser construídas a partir de um conjunto menor de operações básicas.
-
-Outro exemplo importante é o operador **NAND**, definido por
-
-$$
-P\uparrow Q=\neg(P\wedge Q).
-$$
-
-O operador NAND, isoladamente, também forma um conjunto completo. Isso significa que qualquer função booleana pode ser construída utilizando exclusivamente operadores NAND. Essa propriedade possui aplicações importantes na construção de circuitos digitais.
+O operador **NAND**, definido por $P\uparrow Q=\neg(P\wedge Q)$, forma sozinho um conjunto completo. Por isso, qualquer função booleana pode ser implementada com uma única espécie de porta lógica, propriedade amplamente explorada no projeto de circuitos digitais.
 
 ### Álgebra booleana
 
-A lógica booleana pode ser estudada também por meio de uma estrutura algébrica. As operações $\wedge$, $\vee$ e $\neg$, juntamente com os valores $0$ e $1$, obedecem a um conjunto de leis que permite manipular expressões formalmente.
-
-Essa estrutura é denominada **álgebra booleana**.
-
-Uma maneira de visualizar a correspondência entre a lógica e a álgebra é observar que:
-
-| Lógica     | Álgebra Booleana |
-|------------|------------------|
-| verdadeiro | $1$              |
-| falso      | $0$              |
-| E          | $\wedge$         |
-| OU         | $\vee$           |
-| NÃO        | $\neg$           |
-
-Essa correspondência permite utilizar técnicas algébricas para transformar expressões lógicas.
-
-É importante, entretanto, lembrar que os símbolos $\wedge$ e $\vee$ representam operações específicas e não devem ser confundidos diretamente com a multiplicação e a adição convencionais. Embora existam algumas semelhanças formais, as estruturas matemáticas possuem propriedades próprias.
+As operações $\wedge$, $\vee$ e $\neg$, com os valores $0$ e $1$ e as leis da @tbl-equivalencias, formam uma estrutura denominada **álgebra booleana**. Nela, a conjunção e a disjunção desempenham papéis semelhantes aos da multiplicação e da adição, o que permite manipular expressões lógicas por meio de técnicas algébricas. Essa semelhança, porém, é apenas formal: por exemplo, $1\vee1=1$, enquanto $1+1=2$ na aritmética usual.
 
 ## Definições, teoremas e provas
 
@@ -1473,7 +981,7 @@ Por exemplo, considere o enunciado:
 
 $$
 \text{Para todo }n\in\mathbb{Z},\quad
-n\text{ par}\Rightarrow n^2\text{ par}.
+n\text{ par}\rightarrow n^2\text{ par}.
 $$
 
 Podemos verificar que isso acontece para alguns valores:
@@ -1556,15 +1064,17 @@ $$
 
 $$
 P
-\rightarrow
+\Rightarrow
 P_1
-\rightarrow
+\Rightarrow
 P_2
-\rightarrow
+\Rightarrow
 \cdots
-\rightarrow
+\Rightarrow
 Q.
 $$
+
+O símbolo $\Rightarrow$ indica que cada afirmação é deduzida da anterior. Ele pertence à linguagem em que escrevemos a demonstração e não deve ser confundido com o conectivo $\rightarrow$, que faz parte da própria proposição.
 
 ### Prova por construção
 
@@ -1574,11 +1084,14 @@ Esse método é particularmente útil quando o enunciado afirma que determinado 
 
 Considere o seguinte resultado sobre grafos.
 
-Teorema: Para todo número par $n>2$, existe um grafo 3-regular com $n$ vértices.
+::: {#thm-grafo-3-regular}
+Para todo número par $n>2$, existe um grafo 3-regular com $n$ vértices.
+:::
 
 Um grafo é denominado 3-regular quando todos os seus vértices possuem grau $3$.
 
-Para demonstrar o resultado, podemos construir explicitamente o grafo. Seja
+::: {.proof}
+Construímos explicitamente o grafo. Seja
 
 $$
 n>2
@@ -1617,6 +1130,7 @@ $$
 $$
 
 O grafo construído é, consequentemente, 3-regular e possui $n$ vértices.
+:::
 
 O aspecto fundamental dessa prova é que não nos limitamos a afirmar que o grafo existe. Nós apresentamos um procedimento que permite construí-lo para qualquer número par $n>2$.
 
@@ -1628,9 +1142,12 @@ Na prova por contradição, assumimos inicialmente que o enunciado que queremos 
 
 Considere o conhecido resultado:
 
-Teorema: $\sqrt{2}$ é irracional.
+::: {#thm-raiz-dois}
+$\sqrt{2}$ é irracional.
+:::
 
-Para demonstrá-lo, suponha, por contradição, que $\sqrt{2}$ seja racional. Nesse caso, podemos escrever
+::: {.proof}
+Suponha, por contradição, que $\sqrt{2}$ seja racional. Nesse caso, podemos escrever
 
 $$
 \sqrt{2}=\frac{m}{n},
@@ -1685,12 +1202,13 @@ A hipótese de que $\sqrt{2}$ é racional levou a uma contradição. Portanto,
 $$
 \boxed{\sqrt{2}\text{ é irracional}.}
 $$
+:::
 
 A estrutura geral de uma prova por contradição pode ser representada por
 
 $$
 \neg P
-\rightarrow
+\Rightarrow
 \text{contradição}.
 $$
 
@@ -1710,17 +1228,19 @@ A ideia fundamental é semelhante à de uma sequência de dominós. Primeiro dem
 
 Considere o teorema:
 
-Teorema:
+::: {#thm-soma-naturais}
+Para todo $n\geq0$,
 
 $$
 \sum_{i = 0}^n i = 
-\frac{n(n+1)}{2},
-\qquad n\geq0.
+\frac{n(n+1)}{2}.
 $$
+:::
 
-A demonstração possui duas etapas principais: o passo base e o passo indutivo.
+::: {.proof}
+Usamos indução em $n$, com duas etapas principais: o passo base e o passo indutivo.
 
-#### Passo base
+**Passo base.**
 
 Verificamos inicialmente o caso $n=0$:
 
@@ -1736,7 +1256,7 @@ $$
 
 Portanto, a propriedade é verdadeira para $n=0$.
 
-#### Hipótese de indução
+**Hipótese de indução.**
 
 Agora assumimos que a propriedade é verdadeira para um número natural arbitrário $n$. Ou seja, assumimos que
 
@@ -1749,7 +1269,7 @@ Essa afirmação é denominada hipótese de indução.
 
 É importante observar que, nesse ponto, não estamos assumindo aquilo que queremos provar para todos os valores. Estamos assumindo a propriedade para um valor arbitrário $n$ com o objetivo de demonstrá-la para $n+1$.
 
-#### Passo indutivo
+**Passo indutivo.**
 
 Queremos demonstrar que
 
@@ -1805,8 +1325,8 @@ $$
 \sum_{i = 0}^n i = 
 \frac{n(n+1)}{2}.
 $$
-
 para todo $n\geq0$.
+:::
 
 #### Estrutura da indução
 
@@ -1907,7 +1427,7 @@ Neste capítulo, foram reunidos os conceitos matemáticos utilizados ao longo do
 
 As **funções**, os **predicados** e as **relações** descrevem associações entre elementos; em particular, a função de transição de um autômato é uma função definida sobre um produto cartesiano. Os **grafos**, direcionados ou não, oferecem uma representação estrutural e visual para autômatos, árvores de derivação e dependências entre os elementos de um programa.
 
-A **lógica booleana** fornece uma linguagem para representar informações com dois valores possíveis, $\mathbb{B}=\{0,1\}$, em que $0$ representa falso e $1$ representa verdadeiro. A partir das operações fundamentais de negação, conjunção e disjunção ($\neg$, $\wedge$, $\vee$) podem ser definidos outros operadores, como o ou-exclusivo, a implicação e a equivalência ($\oplus$, $\rightarrow$, $\leftrightarrow$). As tabelas-verdade permitem classificar uma expressão como tautologia, contradição ou contingência, e as equivalências lógicas, como as Leis de De Morgan, as leis distributivas e as leis de identidade, dominação, idempotência, complemento e dupla negação, permitem transformá-la sem modificar seu resultado.
+A **lógica booleana** fornece uma linguagem para representar informações com dois valores possíveis, $\mathbb{B}=\{0,1\}$, em que $0$ representa falso e $1$ representa verdadeiro. A partir das operações fundamentais de negação, conjunção e disjunção ($\neg$, $\wedge$, $\vee$), podem ser definidos outros operadores, como o ou-exclusivo, a implicação e o bicondicional ($\oplus$, $\rightarrow$, $\leftrightarrow$). As tabelas-verdade permitem classificar uma expressão como tautologia, contradição ou contingência, e as equivalências lógicas, como as leis de De Morgan, as leis distributivas e as leis de identidade, dominação, idempotência, complemento e dupla negação, permitem transformá-la sem modificar seu resultado.
 
 Por fim, foram estudados os elementos da construção matemática. As **definições** estabelecem o significado preciso dos conceitos, os **enunciados** apresentam propriedades que podem ser analisadas e as **provas** fornecem argumentos formais que estabelecem sua validade. Um resultado demonstrado pode desempenhar o papel de teorema, lema ou corolário, enquanto uma conjectura é uma afirmação que ainda não possui demonstração. As principais estratégias de demonstração (prova direta, prova por construção, prova por contradição e prova por indução) serão empregadas repetidamente nos próximos capítulos, como nas provas de fechamento das linguagens regulares, na equivalência entre autômatos e no lema do bombeamento.
 
@@ -1927,9 +1447,9 @@ No próximo capítulo, esses fundamentos serão aplicados ao estudo das cadeias,
 
 6.  Para cada relação sobre o conjunto dos números inteiros, verifique se ela é reflexiva, simétrica e transitiva. Quais delas são relações de equivalência? Para essas, descreva as classes de equivalência.
 
-    a.  $a\,R\,b$ se e somente se $a-b$ é par.
-    b.  $a\,R\,b$ se e somente se $a\leq b$.
-    c.  $a\,R\,b$ se e somente se $|a-b|\leq1$.
+    a.  $a\,R\,b$ se, e somente se, $a-b$ é par.
+    b.  $a\,R\,b$ se, e somente se, $a\leq b$.
+    c.  $a\,R\,b$ se, e somente se, $|a-b|\leq1$.
 
 7.  Considere o grafo direcionado com vértices $\{1,2,3,4\}$ e arestas $\{(1,2),(2,3),(3,1),(3,4)\}$. Desenhe o grafo, determine o grau de entrada e o grau de saída de cada vértice, identifique um ciclo e verifique se o grafo é fortemente conexo.
 
@@ -1937,7 +1457,7 @@ No próximo capítulo, esses fundamentos serão aplicados ao estudo das cadeias,
 
 9.  Construa a tabela-verdade da expressão $(p\rightarrow q)\leftrightarrow(\neg q\rightarrow\neg p)$ e classifique-a como tautologia, contradição ou contingência.
 
-10. Utilize as equivalências booleanas, em particular as Leis de De Morgan, para simplificar a expressão $\neg(p\wedge\neg q)\vee\neg p$.
+10. Utilize as equivalências booleanas, em particular as leis de De Morgan, para simplificar a expressão $\neg(p\wedge\neg q)\vee\neg p$.
 
 11. Mostre que o conjunto de operadores $\{\neg,\wedge\}$ é completo, expressando $p\vee q$ e $p\rightarrow q$ apenas com esses operadores.
 

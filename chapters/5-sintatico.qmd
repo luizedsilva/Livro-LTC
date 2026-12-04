@@ -648,7 +648,7 @@ formada pelas cadeias obtidas pela concatenação de uma cadeia $w$ com sua reve
 
 Existe uma relação fundamental entre gramáticas livres de contexto e autômatos com pilha. O resultado pode ser expresso pelo seguinte teorema:
 
-:::{#thm-eq-glc-ap}
+::: {#thm-eq-glc-ap}
 
 Uma linguagem é livre de contexto se, e somente se, algum autômato com pilha a reconhece.
 
@@ -769,27 +769,15 @@ Para demonstrar formalmente que uma linguagem não é livre de contexto, uma das
 
 ### Lema do bombeamento para linguagens livres de contexto
 
-O lema do bombeamento fornece uma propriedade que toda linguagem livre de contexto deve satisfazer [@barhillel; @sipser]. Se $A$ é uma linguagem livre de contexto, então existe um número inteiro $p$, chamado **comprimento de bombeamento**, tal que toda cadeia $s\in A$, com comprimento suficientemente grande, pode ser dividida em cinco partes:
+O lema do bombeamento fornece uma propriedade que toda linguagem livre de contexto deve satisfazer [@barhillel; @sipser].
 
-$$
-s=uvxyz,
-$$
+::: {#lem-bombeamento-llc name="Lema do bombeamento para linguagens livres de contexto"}
+Se $A$ é uma linguagem livre de contexto, então existe um número inteiro $p\geq1$, chamado **comprimento de bombeamento**, tal que toda cadeia $s\in A$ com $|s|\geq p$ pode ser dividida em cinco partes, $s=uvxyz$, satisfazendo as condições:
 
-de modo que sejam satisfeitas as seguintes condições:
-
-$$
-|vy|>0,
-$$
-
-$$
-|vxy|\leq p,
-$$
-
-e, para todo $i\geq0$,
-
-$$
-uv^ixy^iz\in A.
-$$
+1. $|vy|>0$;
+2. $|vxy|\leq p$;
+3. $uv^ixy^iz\in A$, para todo $i\geq0$.
+:::
 
 A primeira condição garante que pelo menos uma das partes $v$ ou $y$ seja não vazia. A segunda estabelece que as partes $v$, $x$ e $y$ estão contidas em uma região da cadeia cujo comprimento não ultrapassa $p$. A terceira é a propriedade de bombeamento propriamente dita: as partes $v$ e $y$ podem ser repetidas simultaneamente qualquer número de vezes sem que a cadeia deixe de pertencer à linguagem.
 
@@ -1423,7 +1411,7 @@ A principal vantagem da análise LR está justamente na capacidade de tomar essa
 
 Ao final, existem três possibilidades: a entrada pode ser **aceita**, quando o analisador consegue reduzi-la de acordo com as produções da gramática e alcança a configuração de aceitação; pode ocorrer um **erro sintático**, quando nenhuma ação válida é encontrada para o estado atual e o símbolo de entrada; ou o processo pode continuar enquanto ainda houver símbolos da entrada a serem analisados.
 
-```c
+```{.c}
 void analiseLR()
 {
     Estado P[MAX_PILHA];
@@ -2475,7 +2463,7 @@ Outra possibilidade, particularmente conveniente em ferramentas como Yacc e Biso
 
 Considere o seguinte exemplo:
 
-```
+```{.yacc}
 %left '+'
 %left '*'
 ```
@@ -2493,7 +2481,7 @@ As principais declarações disponíveis são:
 
 Por exemplo, para os operadores aritméticos convencionais, podemos utilizar:
 
-```
+```{.yacc}
 %left '+' '-'
 %left '*' '/'
 %right UMINUS
@@ -2503,7 +2491,7 @@ Nesse caso, adição e subtração possuem o mesmo nível de precedência, assim
 
 Para associar essa precedência a uma produção específica, pode-se utilizar a diretiva `%prec`:
 
-```
+```{.yacc}
 expr:
       expr '+' expr
     | expr '*' expr
@@ -2531,7 +2519,7 @@ $$
 
 Considere a sequência:
 
-```
+```{.text}
 if E1 then if E2 then S1 else S2
 ```
 
@@ -2539,7 +2527,7 @@ Quando o analisador reconhece `if E1 then if E2 then S1` e encontra o terminal `
 
 O analisador pode reduzir a construção interna:
 
-```
+```{.text}
 if E2 then S1
 ```
 
@@ -2611,7 +2599,7 @@ No caso dos conflitos deslocamento-redução, as declarações de precedência e
 
 O Bison também permite solicitar informações adicionais durante a geração do analisador, facilitando a identificação das situações problemáticas. Por exemplo:
 
-```
+```{.bash}
 bison -v -d parser.y
 ```
 
@@ -2619,7 +2607,7 @@ A opção `-v` solicita a geração de um relatório contendo os estados do anal
 
 O Bison também pode apresentar mensagens mais detalhadas sobre os conflitos com opções adicionais, como:
 
-```
+```{.bash}
 bison -Wcounterexamples parser.y
 ```
 
@@ -2634,7 +2622,7 @@ Além das produções gramaticais, o arquivo de especificação pode conter decl
 
 Um arquivo de especificação Bison possui três seções principais, separadas pelo delimitador `%%`:
 
-```c
+```{.yacc}
 %{
     /* Definicoes e declaracoes em C */
 %}
@@ -2660,7 +2648,7 @@ O trecho delimitado por `%{` e `%}` é denominado bloco de código inicial (*pro
 
 Por exemplo:
 
-```c
+```{.yacc}
 %{
 #include <stdio.h>
 #include <stdlib.h>
@@ -2689,7 +2677,7 @@ Os tokens representam as unidades léxicas reconhecidas pelo analisador léxico.
 
 Uma declaração poderia ser:
 
-```c
+```{.yacc}
 %token ID NUM IF ELSE
 %left '+' '-'
 %left '*' '/'
@@ -2707,7 +2695,7 @@ Cada produção possui um símbolo não terminal no lado esquerdo e uma sequênc
 
 A forma geral é:
 
-```yacc
+```{.yacc}
 nao_terminal:
       alternativa_1
     | alternativa_2
@@ -2717,7 +2705,7 @@ nao_terminal:
 
 Por exemplo:
 
-```yacc
+```{.yacc}
 expr:
       expr '+' expr
     | expr '*' expr
@@ -2743,7 +2731,7 @@ Uma característica importante do Bison é a possibilidade de associar ações s
 
 Por exemplo:
 
-```yacc
+```{.yacc}
 expr:
       expr '+' expr { $$ = $1 + $3; }
     | NUM           { $$ = $1; }
@@ -2769,7 +2757,7 @@ a expressão `$$ = $1 + $3` atribui ao não terminal produzido o resultado da so
 
 Para utilizar valores semânticos, é necessário declarar os tipos correspondentes. Por exemplo:
 
-```yacc
+```{.yacc}
 %union {
     int inteiro;
 }
@@ -2794,7 +2782,7 @@ Entre essas funções, destacam-se:
 
 Um exemplo simplificado é:
 
-```c
+```{.c}
 int yylex(void)
 {
     int c;
@@ -2827,7 +2815,7 @@ A função `yyparse()` é gerada automaticamente pelo Bison e implementa o algor
 
 Considere a seguinte especificação:
 
-```yacc
+```{.yacc}
 %start S
 
 %%
@@ -2878,7 +2866,7 @@ Como a gramática não apresenta ambiguidades nem conflitos para a análise LR u
 
 Considere agora a seguinte gramática:
 
-```yacc
+```{.yacc}
 %%
 
 E : E '-' E
@@ -2938,7 +2926,7 @@ $$
 
 Durante a geração, o Bison apresenta uma mensagem semelhante a:
 
-```text
+```{.text}
 warning: 1 shift/reduce conflict [-Wconflicts-sr]
 ```
 
@@ -2950,7 +2938,7 @@ O conflito do exemplo anterior pode ser resolvido declarando explicitamente a as
 
 Considere:
 
-```yacc
+```{.yacc}
 %left '-'
 
 %%
@@ -2964,7 +2952,7 @@ E : E '-' E
 
 A declaração:
 
-```yacc
+```{.yacc}
 %left '-'
 ```
 
@@ -3008,7 +2996,7 @@ As opções mais utilizadas são:
 
 Um comando que reúne essas opções é:
 
-```
+```{.bash}
 bison -Wall -Wcounterexamples \
       --report=all \
       --report-file=exemplo.output \
@@ -3033,7 +3021,7 @@ O arquivo exemplo.tab.c contém a implementação da função yyparse(), respons
 
 Para o exemplo:
 
-```yacc
+```{.yacc}
 // Exemplo completo
 
 %{
@@ -3073,7 +3061,7 @@ int main(void) {
 
 Para gerar o analisador (considerando que o código anterior está no arquivo `exemplo.y`):
 
-```
+```{.bash}
 bison -v -d -g exemplo.y -o exemplo.c
 ```
 
@@ -3081,12 +3069,12 @@ Para produzir um executável, é necessário compilar o código gerado pelo Biso
 
 Quando essas funções estão no próprio arquivo de especificação, após o segundo delimitador %%, a compilação pode ser realizada diretamente:
 
-```
+```{.bash}
 gcc exemplo.c -o exemplo
 ```
 Depois de compilar o programa, sua execução pode ser realizada utilizando:
 
-```{.c}
+```{.bash}
 ./exemplo
 ```
 
@@ -3106,7 +3094,7 @@ O autômato é construído a partir das produções e das informações de anál
 
 Para gerar a representação gráfica, utiliza-se a opção:
 
-```{.c}
+```{.bash}
 bison --graph=exemplo.dot exemplo.y
 ```
 
@@ -3116,25 +3104,25 @@ O Graphviz permite transformar essa descrição em diferentes formatos gráficos
 
 Para gerar uma imagem PNG:
 
-```
+```{.bash}
 dot -Tpng exemplo.dot -o exemplo.png
 ```
 
 Para gerar uma imagem SVG:
 
-```
+```{.bash}
 dot -Tsvg exemplo.dot -o exemplo.svg
 ```
 
 Também é possível visualizar o arquivo diretamente utilizando o visualizador interativo xdot:
 
-```
+```{.bash}
 xdot exemplo.dot
 ```
 
 Caso as ferramentas ainda não estejam instaladas no Ubuntu, podem ser instaladas por meio de:
 
-```
+```{.bash}
 sudo apt install graphviz xdot
 ```
 
@@ -3171,7 +3159,7 @@ Embora o arquivo DOT permita visualizar o autômato, o relatório textual gerado
 
 Por exemplo, no segundo exemplo, o relatório pode apresentar uma situação semelhante a:
 
-```
+```{.text}
 State 4 conflicts: 1 shift/reduce
 
     1 E: E '-' E •
@@ -3219,7 +3207,7 @@ A linguagem `Simples` possui apenas os tipos de dados **`logico`** e **`inteiro`
 
 Um programa simples escrito nessa linguagem pode ser representado pelo seguinte exemplo:
 
-```text
+```{.simples}
 programa teste
    inteiro A B C 
 inicio
@@ -3345,7 +3333,7 @@ Os símbolos terminais (alfabeto da gramática) estão representados pelas const
 
 Para o Bison, os tokens são definidos como na listagem seguinte:
 
-```c 
+```{.yacc}
 %token T_PROG
 %token T_INICIO
 %token T_FIM
@@ -3360,7 +3348,7 @@ Os códigos utilizados aqui são os mesmos retornados pelo analisador léxico. B
 
 Como pode ser observado, a gramática de expressões usada na linguagem Simples é ambígua. Essa ambiguidade é resolvida definindo-se prioridade entre as operações para a ferramenta Yacc. Fazemos isso com a seguinte declaração:
 
-```c 
+```{.yacc}
 %left T_E T_OU
 %left T_IGUAL
 %left T_MAIOR T_MENOR
@@ -3372,7 +3360,7 @@ Com essa declaração, definimos que a multiplicação e a divisão têm associa
 
 Algumas das regras de produção da gramática Simples, usando a notação do Bison, ficam assim:
 
-```c
+```{.yacc}
 programa
     : cabecalho 
       variaveis 
@@ -3440,7 +3428,7 @@ O arquivo `lexico.l` define o **analisador léxico**, responsável por ler a seq
 
 Código do analisador léxico, adaptado para funcionar integrado com o sintático:
 
-```c
+```{.lex}
 %{
 #include "sintatico.h"
 void erro_lexico(char *);
@@ -3510,7 +3498,7 @@ O arquivo `sintatico.y` define o **analisador sintático** da linguagem, utiliza
 
 Código do analisador sintático:
 
-```c 
+```{.yacc}
 %{
 #include <stdio.h>
 #include <stdlib.h>
@@ -3742,7 +3730,7 @@ O arquivo `makefile` automatiza o processo de **geração e compilação do comp
 
 Código do `makefile` para automatizar a construção do compilador:
 
-```c 
+```{.makefile}
 simples: lexico.l sintatico.y ;\
 	flex -o lexico.c lexico.l
 	bison -o sintatico.c sintatico.y -v -d

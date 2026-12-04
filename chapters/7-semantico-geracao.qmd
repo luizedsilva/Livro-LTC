@@ -140,7 +140,7 @@ Existem diferentes formas de representação intermediária. Entre elas, destaca
 
 Essas representações não são necessariamente alternativas excludentes. Um compilador pode utilizar uma árvore sintática abstrata, convertê-la em código de três endereços, aplicar otimizações e, posteriormente, produzir instruções para uma máquina virtual ou para um processador específico.
 
-Neste livro, utilizaremos uma abordagem gradual para estudar essas transformações. A análise semântica permitirá compreender como o compilador valida as construções de um programa, o que pode ser feito, por exemplo, sobre uma árvore sintática. Em seguida, a geração de código para a Máquina Virtual Simples (MVS) permitirá relacionar cada operação do programa às instruções executadas pela máquina abstrata.
+Neste livro, utilizaremos uma abordagem gradual para estudar essas transformações. A análise semântica permitirá compreender como o compilador valida as construções de um programa, o que pode ser feito, por exemplo, sobre uma árvore sintática. Em seguida, a geração de código para a MVS permitirá relacionar cada operação do programa às instruções executadas pela máquina abstrata.
 
 Dessa forma, será possível acompanhar o percurso completo de um programa: da estrutura sintática construída pelo analisador até o código gerado e seu comportamento durante a execução. Essa perspectiva integra os conceitos teóricos de compilação à observação prática dos algoritmos e das estruturas utilizadas em sua implementação.
 
@@ -162,7 +162,7 @@ Podemos associar à produção uma regra semântica que constrói a representaç
 
 $$ E.code = E_1.code \mathbin{\|} T.code \mathbin{\|} \text{"+"} $$
 
-O operador `|` representa a concatenação de cadeias de caracteres. A regra estabelece que a representação da expressão resultante é formada pela concatenação do código de $E_1$, do código de $T$ e do operador de adição.
+O operador $\|$ representa a concatenação de cadeias de caracteres. A regra estabelece que a representação da expressão resultante é formada pela concatenação do código de $E_1$, do código de $T$ e do operador de adição.
 
 Por exemplo, para a expressão:
 
@@ -172,7 +172,7 @@ Por exemplo, para a expressão:
 
 a tradução pós-fixada produz:
 
-```{.c}
+```{.text}
 3 4 +
 ```
 
@@ -200,7 +200,7 @@ Já um esquema de tradução pode executar uma ação que imprime o operador qua
 
 Por exemplo, em uma gramática adequada à análise ascendente, a ação pode ser escrita conceitualmente como:
 
-```
+```{.yacc}
 E : E1 '+' T
     { printf("+"); }
 ```
@@ -272,7 +272,7 @@ A primeira regra transfere o valor da expressão para a linha reconhecida. A seg
 
 Considere a expressão:
 
-```
+```{.text}
 3 + 4 * 5
 ```
 
@@ -314,7 +314,7 @@ A definição dos tipos desses valores depende da declaração de `YYSTYPE` ou d
 
 ### Implementação de uma calculadora de expressões
 
-A partir dos conceitos apresentados, podemos usar a ferramenta **bison** para construir como um exemplo uma calculadora de expressões aritméticas. Esse processo é ilustrado na @fig-flex-bison.
+A partir dos conceitos apresentados, podemos usar a ferramenta Bison para construir, como exemplo, uma calculadora de expressões aritméticas. Esse processo é ilustrado na @fig-flex-bison.
 
 ![Processo de construção da calculadora](/chapters/images/flex-bison.png){#fig-flex-bison width="90%"}
 
@@ -324,7 +324,7 @@ O processo começa com o arquivo **`calc.l`**, que contém a especificação do 
 
 A partir de `calc.l`, o **Flex** gera o arquivo **`lexico.c`**. Esse arquivo contém a implementação do analisador léxico, incluindo a função `yylex()`, responsável por percorrer a entrada e identificar os tokens. A geração pode ser realizada, por exemplo, pelo comando:
 
-```bash
+```{.bash}
 flex -o lexico.c calc.l
 ```
 
@@ -340,7 +340,7 @@ A comunicação entre os dois analisadores, por meio da função `yylex()` e da 
 
 A figura também mostra o arquivo **`calc.output`**, produzido quando o Bison é executado com a opção `-v`. Esse arquivo é particularmente útil para compreender o funcionamento interno do analisador. Ele apresenta informações sobre os **estados do autômato LR**, os itens que compõem cada estado e as ações de deslocamento e redução associadas aos símbolos da gramática. O trecho apresentado na figura, por exemplo, mostra o estado inicial contendo um item semelhante a:
 
-```text
+```{.text}
 estado 0:
 
     $ : . calculo <end>
@@ -360,7 +360,7 @@ O analisador léxico é responsável por ler os caracteres da entrada e agrupá-
 
 Por exemplo, podemos declarar um token para representar números inteiros:
 
-```c
+```{.yacc}
 %token MAIS
 %token NUMERO
 ```
@@ -375,7 +375,7 @@ Além do código do token, o analisador léxico pode fornecer um **valor associa
 
 Por exemplo, ao reconhecer um número inteiro, o analisador léxico pode executar:
 
-```c
+```{.lex}
 [0-9]+ {
     yylval = atoi(yytext);
     return NUMERO;
@@ -398,7 +398,7 @@ Durante uma redução, os símbolos correspondentes ao lado direito da produçã
 
 Considere a produção:
 
-```c
+```{.yacc}
 expr:
       expr MAIS expr   { $$ = $1 + $3; }
 ```
@@ -412,7 +412,7 @@ Os símbolos `$1`, `$2` e `$3` representam os valores associados aos símbolos q
 
 Assim, a ação:
 
-```c
+```{.yacc}
 { $$ = $1 + $3; }
 ```
 
@@ -420,7 +420,7 @@ calcula o valor da expressão resultante e o associa ao símbolo `expr` produzid
 
 Quando a produção é:
 
-```c
+```{.yacc}
 expr:
       NUMERO   { $$ = $1; }
 ```
@@ -431,9 +431,9 @@ Esse mecanismo estabelece uma ligação direta entre a **análise sintática** e
 
 ### Exemplo de uma calculadora simples
 
-Os padrões léxicos utilizados nas expressões aritméticas é especificada da seguinte forma para flex (arquivo `calc.l`):
+Os padrões léxicos utilizados nas expressões aritméticas são especificados da seguinte forma para o Flex (arquivo `calc.l`):
 
-```c
+```{.lex}
 %{
 #include "calc.h"
 void yyerror(char *);
@@ -467,7 +467,7 @@ int yywrap () {
 
 Uma gramática elementar para uma calculadora que realiza operações de adição, subtração, multiplicação, divisão e expressões entre parênteses pode ser especificada como (arquivo `calc.y`):
 
-```c
+```{.yacc}
 %{
 #include <stdio.h>
 #include <stdlib.h>
@@ -519,7 +519,7 @@ A produção `calculo` permite reconhecer uma sequência de expressões, cada um
 
 A produção:
 
-```c
+```{.yacc}
 expr: expr MAIS expr
 ```
 
@@ -527,7 +527,7 @@ define uma expressão como a soma de duas outras expressões. Quando essa produ�
 
 De maneira análoga:
 
-```c
+```{.yacc}
 expr: expr MENOS expr
 ```
 
@@ -537,13 +537,13 @@ O uso de ações semânticas dessa forma permite que o analisador não apenas re
 
 Esse processo está ilustrado na árvore de derivação apresentada na @fig-arvore-expressao. As ações semânticas associadas às produções podem ser entendidas como operações executadas durante o processo de análise sintática, à medida que o analisador percorre a árvore de derivação. Quando uma ação semântica é alcançada, ela é executada e os valores associados aos símbolos da árvore são calculados ou atualizados. Dessa forma, as informações semânticas são propagadas pela árvore, permitindo que o valor de uma construção sintática seja determinado a partir dos valores de seus componentes.
 
-![Árvore de Derivação para expressão `2 * 3 + 5`](/chapters/images/arvore-expressao.png){#fig-arvore-expressao width="90%"}
+![Árvore de derivação para a expressão `2 * 3 + 5`](/chapters/images/arvore-expressao.png){#fig-arvore-expressao width="90%"}
 
 Esse princípio é fundamental para a construção de compiladores. Durante a análise sintática, as reduções podem ser utilizadas para construir árvores sintáticas, verificar informações semânticas, gerar representações intermediárias ou executar ações específicas associadas às construções da linguagem.
 
-Para geração da calculadora devemos executar a seguinte sequência de comandos:
+Para a geração da calculadora, devemos executar a seguinte sequência de comandos:
 
-```c
+```{.bash}
 flex -o lexico.c calc.l
 bison -o calc.c calc.y -v -d;
 gcc lexico.c calc.c -o calc;
@@ -555,7 +555,7 @@ Quando o analisador sintático encontra uma sequência de tokens que não pode s
 
 Uma implementação simples pode ser:
 
-```c
+```{.c}
 void yyerror(char *s)
 {
     printf("%s\n", s);
@@ -568,9 +568,9 @@ O tratamento de erros é uma característica importante de analisadores sintáti
 
 ### Uso da calculadora de expressões
 
-Com o executável gerado `calc` podemos realizar alguns cálculos:
+Com o executável gerado `calc`, podemos realizar alguns cálculos:
 
-```c
+```{.bash}
 $ ./calc
 12 + 4
 resultado = 16
@@ -590,7 +590,7 @@ Neste capítulo, a Máquina Virtual Simples (MVS), apresentada no @sec-maquinas,
 
 Considere o seguinte fragmento de gramática, escrito no estilo do Bison:
 
-```{.c}
+```{.yacc}
 cmd :
       expr
         { }
@@ -672,7 +672,7 @@ resultado <- 10 + 20
 
 a representação intermediária poderia ser:
 
-```{.c}
+```{.text}
 t1 = 10 + 20
 resultado = t1
 ```
@@ -693,7 +693,7 @@ A terceira etapa do projeto consiste em ampliar o compilador da linguagem Simple
 
 As ações semânticas são executadas durante o processo de análise sintática e têm como objetivo verificar a consistência semântica do programa-fonte. Entre as verificações implementadas estão a declaração prévia de variáveis, a identificação de variáveis não declaradas, a verificação de compatibilidade de tipos em expressões e atribuições e a validação dos tipos de dados utilizados nos comandos da linguagem. Para isso, o compilador utiliza estruturas auxiliares, como a tabela de símbolos, que armazena informações sobre os identificadores declarados e seus respectivos tipos.
 
-Além das verificações semânticas, as ações associadas às regras gramaticais são responsáveis por produzir as instruções correspondentes às construções da linguagem Simples. Esse processo realiza a tradução do programa-fonte para um código intermediário destinado à Máquina Virtual Simples (MVS), cuja arquitetura e conjunto de instruções são definidos no projeto.
+Além das verificações semânticas, as ações associadas às regras gramaticais são responsáveis por produzir as instruções correspondentes às construções da linguagem Simples. Esse processo realiza a tradução do programa-fonte para um código intermediário destinado à MVS, cuja arquitetura e conjunto de instruções são definidos no projeto.
 
 O compilador recebe como entrada um programa escrito na linguagem Simples, realiza as análises léxica, sintática e semântica e, caso não sejam identificados erros, gera um arquivo contendo o código de máquina virtual correspondente. Esse código poderá ser posteriormente executado no ambiente de execução da MVS.
 
@@ -757,7 +757,7 @@ A tabela de símbolos desempenha, portanto, duas funções importantes: permite 
 
 #### Pilha semântica
 
-A verificação dos tipos das expressões, a resolução de rótulos nas estruturas de seleção e repetição e outras situações da compilação são resolvidas com o auxílio de uma pilha da pilha semântica
+A verificação dos tipos das expressões, a resolução de rótulos nas estruturas de seleção e repetição e outras situações da compilação são resolvidas com o auxílio da pilha semântica:
 
 ```{.c}
 enum
@@ -781,7 +781,7 @@ int topo = -1;
 
 Os tipos são representados por constantes inteiras definidas no `enum`. O tipo `INT` identifica valores inteiros, enquanto `LOG` identifica valores lógicos. Esses tipos serão utilizados durante a análise semântica para verificar se as operações e atribuições são compatíveis com as regras da linguagem.
 
-As funções `empilha` e `desempilha` inserem e removem valores dessa estrutura, verificando seus limites. No compilador, os valores armazenados representam os tipos das expressões reconhecidas, os rótulos, posição de identificadores na tabela de símbolos e contagem de variáveis na declaração.
+As funções `empilha` e `desempilha` inserem e removem valores dessa estrutura, verificando seus limites. No compilador, os valores armazenados representam os tipos das expressões reconhecidas, os rótulos, as posições de identificadores na tabela de símbolos e a contagem de variáveis na declaração.
 
 A utilização de uma pilha é adequada à análise sintática ascendente realizada pelo Bison para verificação de tipos nas expressões, por exemplo. Quando uma expressão simples é reconhecida, seu tipo é colocado na pilha. Quando uma produção combina duas expressões, seus tipos são removidos, verificados e substituídos pelo tipo resultante.
 
@@ -816,12 +816,12 @@ Entre as variáveis globais, destacam-se:
 
 ```{.c}
 extern int nlinha;   // numero da linha
-int contavar = 0;    // contador de variveis
+int contavar = 0;    // contador de variáveis
 int rotulo = 0;      // contador de rotulos
 int tipo;            // tipo da variavel
 ```
 
-A variável `nlinha` é atualizada toda vez que o analisador léxico passa pelo caractere `\\n`. A variável `contavar` controla a quantidade de variáveis declaradas e permite atribuir endereços sequenciais às posições de memória utilizadas pelo programa. A variável `tipo` armazena temporariamente o tipo da declaração em processamento. Já `rotulo` controla a numeração dos rótulos utilizados nos comandos de seleção e repetição.
+A variável `nlinha` é atualizada toda vez que o analisador léxico passa pelo caractere `\n`. A variável `contavar` controla a quantidade de variáveis declaradas e permite atribuir endereços sequenciais às posições de memória utilizadas pelo programa. A variável `tipo` armazena temporariamente o tipo da declaração em processamento. Já `rotulo` controla a numeração dos rótulos utilizados nos comandos de seleção e repetição.
 
 Os rótulos são necessários porque as estruturas de controle geram desvios no fluxo de execução. Uma instrução condicional pode transferir o controle para uma posição posterior do código, enquanto um laço precisa retornar a uma posição anterior para avaliar novamente sua condição.
 
@@ -833,7 +833,7 @@ Também são declarados tokens para identificadores, números, tipos, operadores
 
 As declarações de precedência estabelecem a prioridade relativa dos operadores:
 
-```{.c}
+```{.yacc}
 %left T_E T_OU
 %left T_IGUAL
 %left T_MAIOR T_MENOR
@@ -855,13 +855,13 @@ de modo que a multiplicação seja realizada antes da adição. A precedência d
 
 A produção inicial é declarada pela diretiva:
 
-```{.c}
+```{.yacc}
 %start programa
 ```
 
 Isso estabelece `programa` como o símbolo inicial da gramática. A produção correspondente define a organização geral de um programa-fonte:
 
-```{.c}
+```{.yacc}
 programa
     : cabecalho 
          { fprintf(yyout, "\tINPP\n"); }
@@ -897,7 +897,7 @@ As produções `variaveis`, `declaracao_variaveis`, `tipo` e `lista_variaveis` r
 
 A produção `tipo` identifica se as variáveis serão inteiras ou lógicas:
 
-```{.c}
+```{.yacc}
 tipo
     : T_LOGICO
         { tipo = LOG; }
@@ -908,7 +908,7 @@ tipo
 
 A ação semântica armazena o tipo reconhecido na variável global `tipo`. Em seguida, as produções responsáveis pelas listas de variáveis utilizam essa informação para registrar cada identificador:
 
-```{.c}
+```{.yacc}
       { 
         strcpy(elemtab.nome, atomo);
         elemtab.tipo = tipo;
@@ -941,7 +941,7 @@ A chamada a `inseresimbolo` também permite detectar declarações duplicadas e 
 
 A produção `lista_comandos` permite que o programa contenha zero ou mais comandos:
 
-```{.c}
+```{.yacc}
 lista_comandos
     : /* vazio */
     | comando lista_comandos
@@ -950,7 +950,7 @@ lista_comandos
 
 A produção vazia permite que a lista não contenha comandos, enquanto a segunda alternativa reconhece um comando seguido de outra lista. A produção `comando`, por sua vez, reúne as diferentes categorias de instruções da linguagem:
 
-```{.c}
+```{.yacc}
 comando
     : leitura
     | escrita
@@ -970,7 +970,7 @@ As ações semânticas a seguir emitem as instruções da MVS segundo os padrõe
 
 A produção `leitura` reconhece um comando de entrada:
 
-```{.c}
+```{.yacc}
 leitura
     : T_LEIA T_IDENTIF
        {
@@ -1002,7 +1002,7 @@ A tradução mostra como a análise semântica e a geração de código se compl
 
 A produção `escrita` reconhece o comando de saída:
 
-```{.c}
+```{.yacc}
 escrita
     : T_ESCREVA expressao
        {
@@ -1037,7 +1037,7 @@ A variável local `t` recebe o tipo da expressão, mas não é utilizada nessa a
 
 A produção `atribuicao` reconhece comandos de atribuição:
 
-```{.c}
+```{.yacc}
 atribuicao
     : T_IDENTIF
         { 
@@ -1050,7 +1050,7 @@ atribuicao
             int t = desempilha('t');
             int pos = desempilha('p'); 
             if (t != tabsimb[pos].tipo) 
-                yyerror("Incompatibiliade de tipos na atribuição");
+                yyerror("Incompatibilidade de tipos na atribuição");
             fprintf(yyout, "\tARZG\t%d\n", tabsimb[pos].end); 
         }
     ;
@@ -1085,7 +1085,7 @@ A produção `expressao` reúne as operações disponíveis na linguagem. Cada a
 
 A multiplicação, por exemplo, é implementada da seguinte maneira:
 
-```{.c}
+```{.yacc}
 expressao
     : expressao T_VEZES expressao
         {
@@ -1116,7 +1116,7 @@ A tabela sintetiza as regras implementadas pelas ações semânticas. Por exempl
 
 A negação lógica também possui uma regra própria:
 
-```{.c}
+```{.yacc}
     | T_NAO termo
       { 
         int t = desempilha('t');
@@ -1133,7 +1133,7 @@ A produção `termo` também trata identificadores, números e constantes lógic
 
 Os parênteses são reconhecidos pela produção:
 
-```{.c}
+```{.yacc}
     | T_ABRE expressao T_FECHA
 ```
 
@@ -1157,7 +1157,7 @@ Assim, os comandos condicionais são traduzidos por meio de desvios explícitos,
 
 A utilização de rótulos permite que o código gerado represente a escolha entre dois caminhos de execução, preservando o comportamento definido pelo programa-fonte.
 
-```{.c}
+```{.yacc}
 selecao
     : T_SE expressao T_ENTAO
         { 
@@ -1197,7 +1197,7 @@ A produção `repeticao` reconhece a estrutura `enquanto ... faca ... fimenquant
 
 O trecho responsável pela avaliação da condição verifica se a expressão é lógica. Caso contrário, o compilador informa que a condição da repetição deve ser lógica. Se o tipo estiver correto, emite `DSVF` com o rótulo de saída.
 
-```{.c} 
+```{.yacc}
 repeticao
     : T_ENQTO 
         { 
@@ -1241,13 +1241,13 @@ O compilador espera um arquivo com extensão `.simples` e produz um arquivo com 
 
 As variáveis `yyin` e `yyout` são utilizadas para indicar, respectivamente, os arquivos lidos e escritos pelo compilador. Depois de abrir esses arquivos, a função chama `yyparse()`, que inicia o reconhecimento sintático. Durante essa análise, as ações semânticas verificam as declarações e expressões e escrevem as instruções geradas em `yyout`.
 
-Se o programa estiver correto, o compilador não imprime nada no terminal. Caso contrário, vai terminar na execução de uma das funções de tratamento de erro.
+Se o programa estiver correto, o compilador não imprime nada no terminal. Caso contrário, o compilador vai terminar na execução de uma das funções de tratamento de erro.
 
 ## Código completo do compilador {#sec-codigo-compilador}
 
 **Arquivo `makefile`**
 
-```{.c}
+```{.makefile}
 simples: utils.c lexico.l sintatico.y ;\
 	flex -o lexico.c lexico.l
 	bison -o sintatico.c sintatico.y -v -d
@@ -1373,7 +1373,7 @@ void mostratabela()
 
 **Arquivo `lexico.l`**
 
-```{.c}
+```{.lex}
 %{
 #include "sintatico.h"
 int nlinha = 1;
@@ -1447,7 +1447,7 @@ int yywrap() {
 
 **Arquivo `sintatico.y`**
 
-```{.c}
+```{.yacc}
 %{
 #include <stdio.h>
 #include <stdlib.h>
@@ -1458,7 +1458,7 @@ int yywrap() {
 extern FILE *yyin;   // arquivo de entrada (.simples)
 extern FILE *yyout;  // arquivo de saida (.mvs)
 extern int nlinha;   // numero da linha
-int contavar = 0;    // contador de variveis
+int contavar = 0;    // contador de variáveis
 int rotulo = 0;      // contador de rotulos
 int tipo;            // tipo da variavel
 #define DEBUG(x) 
@@ -1658,7 +1658,7 @@ atribuicao
             int t = desempilha('t');
             int pos = desempilha('p'); 
             if (t != tabsimb[pos].tipo) 
-                yyerror("Incompatibiliade de tipos na atribuição");
+                yyerror("Incompatibilidade de tipos na atribuição");
             fprintf(yyout, "\tARZG\t%d\n", tabsimb[pos].end); 
         }
     ;

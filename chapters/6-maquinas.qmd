@@ -6,7 +6,7 @@ Até este ponto, foram apresentados os principais conceitos relacionados às lin
 
 Inicialmente, será apresentada a **máquina de Turing**, um dos modelos matemáticos mais importantes para o estudo da computabilidade. Constituída essencialmente por uma fita que funciona como memória, um cabeçote de leitura e escrita e um conjunto finito de estados, ela é, apesar de sua simplicidade, suficientemente poderosa para representar qualquer procedimento algorítmico. Seu estudo permite retomar conceitos como **estado, configuração instantânea, função de transição e computação**, agora em um modelo capaz de modificar sua própria memória, e investigar os limites do que pode ser computado por meio da **decidibilidade** e do **problema da parada**.
 
-Embora seja extremamente útil como modelo teórico, a máquina de Turing não corresponde diretamente ao ambiente no qual programas reais são executados. Por isso, na segunda parte do capítulo, será apresentada a **Máquina Virtual Simples (MVS)**, uma máquina abstrata projetada para executar o código produzido pelo compilador, com memória de programa, pilha de dados, registradores e um conjunto de instruções próprio. Essa abordagem separa **o que deve ser executado** de **como essa execução é realizada pelo hardware**: o compilador gera código para uma arquitetura virtual bem definida, e o ambiente de execução se encarrega de interpretar essas instruções. Serão estudados a organização da MVS, seu conjunto de instruções e a tradução das principais construções de uma linguagem de alto nível (expressões, atribuições, seleções, repetições e comandos de entrada e saída) para o seu código.
+Embora seja extremamente útil como modelo teórico, a máquina de Turing não corresponde diretamente ao ambiente no qual programas reais são executados. Por isso, na segunda parte do capítulo, será apresentada em detalhes a MVS, uma máquina abstrata projetada para executar o código produzido pelo compilador, com memória de programa, pilha de dados, registradores e um conjunto de instruções próprio. Essa abordagem separa **o que deve ser executado** de **como essa execução é realizada pelo hardware**: o compilador gera código para uma arquitetura virtual bem definida, e o ambiente de execução se encarrega de interpretar essas instruções. Serão estudados a organização da MVS, seu conjunto de instruções e a tradução das principais construções de uma linguagem de alto nível (expressões, atribuições, seleções, repetições e comandos de entrada e saída) para o seu código.
 
 Assim, o capítulo estabelece uma ponte entre três níveis de abstração: o **modelo teórico de computação**, representado pela máquina de Turing; a **máquina virtual**, que fornece um modelo de execução adequado à implementação de compiladores; e o **hardware real**, responsável pela execução efetiva das instruções. Ao longo do capítulo, simuladores permitem acompanhar, passo a passo, as configurações de ambas as máquinas, tornando observáveis as alterações de estado e de memória produzidas por cada transição ou instrução.
 
@@ -417,7 +417,7 @@ Por fim, o usuário pode fornecer uma cadeia de entrada para realizar a simulaç
 A teoria da computação investiga os problemas que podem ser resolvidos por algoritmos e os limites do processamento automático de informações. Embora os computadores sejam capazes de executar uma enorme variedade de tarefas, nem todo problema formulado de maneira precisa pode ser resolvido por um algoritmo que produza uma resposta correta em tempo finito para qualquer entrada.
 
 O estudo da **decidibilidade** procura estabelecer quais problemas admitem uma solução algorítmica completa. Para isso, utiliza-se um modelo formal de computação, como a máquina de Turing, que permite descrever algoritmos independentemente de uma linguagem de programação ou de uma arquitetura específica. O aprofundamento sobre o tema da decidibilidade e da
-computabilidade são apresentados em @sipser, @hopcroft e @kozen. 
+computabilidade é apresentado em @sipser, @hopcroft e @kozen. 
 
 A investigação da decidibilidade possui duas vertentes complementares. A primeira consiste em demonstrar que determinado problema pode ser resolvido, apresentando um algoritmo que sempre termina e fornece a resposta correta. A segunda consiste em demonstrar que nenhum algoritmo pode resolver o problema em todas as situações possíveis.
 
@@ -474,7 +474,8 @@ A notação $\langle B,w\rangle$ representa uma codificação da descrição do 
 A linguagem $A_{\mathrm{AFD}}$ é decidível.
 :::
 
-**Demonstração.** Constrói-se uma máquina de Turing $M_1$ que recebe como entrada $\langle B,w\rangle$ e executa as seguintes etapas:
+::: {.proof}
+Constrói-se uma máquina de Turing $M_1$ que recebe como entrada $\langle B,w\rangle$ e executa as seguintes etapas:
 
 1. Verifica se a entrada contém uma codificação válida de um AFD e de uma cadeia. Se não contiver, rejeita.
 2. Simula a execução de $B$ sobre $w$, começando no estado inicial e consumindo os símbolos de $w$, um a um.
@@ -482,6 +483,7 @@ A linguagem $A_{\mathrm{AFD}}$ é decidível.
 4. Aceita se o estado for de aceitação; caso contrário, rejeita.
 
 A simulação termina porque um AFD realiza uma transição para cada símbolo consumido e a cadeia de entrada possui comprimento finito. Consequentemente, $M_1$ sempre termina e fornece a resposta correta. Logo, $A_{\mathrm{AFD}}$ é decidível.
+:::
 
 Esse resultado mostra que verificar a aceitação de uma cadeia por um AFD é um problema decidível. Não é necessário examinar todas as cadeias possíveis: basta simular o autômato sobre a cadeia específica fornecida.
 
@@ -499,13 +501,15 @@ $$
 A linguagem $A_{\mathrm{AFN}}$ é decidível.
 :::
 
-**Demonstração.** Seja $M_2$ uma máquina de Turing que recebe $\langle B,w\rangle$, em que $B$ é um AFN.
+::: {.proof}
+Seja $M_2$ uma máquina de Turing que recebe $\langle B,w\rangle$, em que $B$ é um AFN.
 
 1. Converte $B$ em um AFD equivalente $C$, utilizando a construção dos subconjuntos. Quando necessário, a construção considera os fechos-$\varepsilon$ dos estados.
 2. Executa $M_1$ sobre a entrada $\langle C,w\rangle$.
 3. Produz a mesma resposta obtida por $M_1$: aceita se $C$ aceita $w$ e rejeita caso contrário.
 
 A conversão de um AFN em um AFD é um procedimento efetivo que termina, e os dois autômatos reconhecem a mesma linguagem. Como $M_1$ é um decisor, $M_2$ também termina para toda entrada válida e responde corretamente. Portanto, $A_{\mathrm{AFN}}$ é decidível.
+:::
 
 A demonstração utiliza uma estratégia recorrente na teoria da computação: transformar um problema em outro problema já conhecido como decidível. Como a conversão preserva a linguagem reconhecida, a resposta obtida para o AFD resolve o problema original.
 
@@ -523,13 +527,15 @@ $$
 A linguagem $A_{\mathrm{ER}}$ é decidível.
 :::
 
-**Demonstração.** Constrói-se uma máquina $M_3$ que recebe $\langle R,w\rangle$ e executa os seguintes passos:
+::: {.proof}
+Constrói-se uma máquina $M_3$ que recebe $\langle R,w\rangle$ e executa os seguintes passos:
 
 1. Converte a expressão regular $R$ em um AFN equivalente $B$, utilizando construções para união, concatenação e fecho de Kleene.
 2. Executa $M_2$ sobre $\langle B,w\rangle$.
 3. Aceita se $M_2$ aceitar e rejeita caso contrário.
 
 A conversão de uma expressão regular em um AFN termina e preserva a linguagem representada. Como $M_2$ decide o problema de aceitação para AFNs, o procedimento também decide o problema para expressões regulares.
+:::
 
 Assim, os três formalismos — AFDs, AFNs e expressões regulares — permitem resolver o problema de pertinência de uma cadeia à linguagem que representam.
 
@@ -549,7 +555,8 @@ A linguagem $L(A)$ é vazia quando não existe nenhuma cadeia aceita pelo autôm
 A linguagem $V_{\mathrm{AFD}}$ é decidível.
 :::
 
-**Demonstração.** Constrói-se uma máquina de Turing $M_4$ que recebe a descrição de um AFD $A$ e realiza uma busca nos estados alcançáveis a partir do estado inicial:
+::: {.proof}
+Constrói-se uma máquina de Turing $M_4$ que recebe a descrição de um AFD $A$ e realiza uma busca nos estados alcançáveis a partir do estado inicial:
 
 1. Marca o estado inicial de $A$.
 2. Repete o seguinte procedimento até que nenhum novo estado seja marcado: para cada estado já marcado, marca todos os estados alcançados por suas transições.
@@ -561,6 +568,7 @@ A busca termina porque um AFD possui um número finito de estados. A cada itera�
 Se nenhum estado final for alcançável a partir do estado inicial, nenhuma cadeia poderá conduzir o autômato a um estado final. Logo, sua linguagem é vazia. Se algum estado final for alcançável, existe uma sequência de símbolos que conduz a esse estado, e a linguagem não é vazia.
 
 Portanto, $M_4$ decide $V_{\mathrm{AFD}}$.
+:::
 
 O algoritmo não precisa enumerar todas as cadeias possíveis. Mesmo que existam infinitas cadeias sobre o alfabeto do autômato, basta examinar a estrutura finita de seus estados e transições.
 
@@ -582,7 +590,8 @@ $$
 A linguagem $EQ_{\mathrm{AFD}}$ é decidível.
 :::
 
-**Demonstração.** A ideia consiste em verificar se existe alguma cadeia aceita por apenas um dos dois autômatos. Para isso, constrói-se um AFD $C$ que reconhece a diferença simétrica das linguagens:
+::: {.proof}
+A ideia consiste em verificar se existe alguma cadeia aceita por apenas um dos dois autômatos. Para isso, constrói-se um AFD $C$ que reconhece a diferença simétrica das linguagens:
 
 $$
 \begin{aligned}
@@ -602,6 +611,7 @@ O procedimento de decisão é o seguinte:
 Se $L(C)=\emptyset$, não existe cadeia aceita por apenas um dos autômatos, de modo que $L(A)=L(B)$. Se $L(C)\neq\emptyset$, existe pelo menos uma cadeia que é aceita por um autômato e rejeitada pelo outro.
 
 Como as operações de construção de $C$ são efetivas e $M_4$ é um decisor, o procedimento sempre termina. Portanto, $EQ_{\mathrm{AFD}}$ é decidível.
+:::
 
 Esse exemplo ilustra outra técnica importante: um problema de equivalência pode ser reduzido a um problema de vacuidade. Em vez de comparar diretamente todos os elementos de duas linguagens, constrói-se uma linguagem que representa suas diferenças e verifica-se se ela é vazia.
 
@@ -631,7 +641,8 @@ $$
 A linguagem $A_{\mathrm{GLC}}$ é decidível.
 :::
 
-**Demonstração.** Constrói-se uma máquina de Turing $M_5$ que recebe $\langle G,w\rangle$ e executa os seguintes passos:
+::: {.proof}
+Constrói-se uma máquina de Turing $M_5$ que recebe $\langle G,w\rangle$ e executa os seguintes passos:
 
 1. Converte $G$ para a forma normal de Chomsky, preservando a linguagem gerada, com o tratamento apropriado para a cadeia vazia.
 2. Se $w$ possui comprimento $n\geq 1$, enumera as derivações possíveis com $2n-1$ passos de produção. Se $w=\varepsilon$, verifica separadamente se a gramática gera a cadeia vazia.
@@ -643,6 +654,7 @@ Na forma normal de Chomsky, as produções são, em geral, da forma $A\rightarro
 Como a gramática possui um número finito de produções, existe apenas um número finito de derivações com esse limite de passos. Logo, a enumeração termina. Se a cadeia pertence à linguagem, uma derivação correspondente será encontrada; caso contrário, nenhuma derivação enumerada produzirá a cadeia.
 
 Assim, $M_5$ termina para toda entrada e responde corretamente. Portanto, $A_{\mathrm{GLC}}$ é decidível.
+:::
 
 A demonstração é baseada na existência de um limite finito para a busca. A conversão para a forma normal de Chomsky restringe a estrutura das derivações e torna possível examinar sistematicamente as alternativas em um espaço finito.
 
@@ -658,7 +670,8 @@ $$
 A linguagem $V_{\mathrm{GLC}}$ é decidível.
 :::
 
-**Demonstração.** A ideia é verificar se o símbolo inicial da gramática pode gerar alguma cadeia composta exclusivamente por terminais. Para isso, constrói-se uma máquina de Turing $M_6$ que realiza uma marcação progressiva dos símbolos da gramática:
+::: {.proof}
+A ideia é verificar se o símbolo inicial da gramática pode gerar alguma cadeia composta exclusivamente por terminais. Para isso, constrói-se uma máquina de Turing $M_6$ que realiza uma marcação progressiva dos símbolos da gramática:
 
 1. Marca todos os símbolos terminais.
 2. Marca também qualquer variável $A$ para a qual exista uma produção $A\rightarrow U_1U_2\cdots U_k$ em que todos os símbolos do lado direito já estejam marcados. Uma produção $A\rightarrow\varepsilon$ também permite marcar $A$, pois seu lado direito não contém símbolos que precisem ser gerados.
@@ -672,6 +685,7 @@ Como a gramática possui um número finito de variáveis, o procedimento não po
 Se o símbolo inicial for marcado, existe uma derivação que produz uma cadeia terminal, e a linguagem não é vazia. Se não for marcado após o encerramento do procedimento, nenhuma derivação a partir do símbolo inicial poderá produzir uma cadeia terminal. Logo, a linguagem é vazia.
 
 Portanto, $M_6$ decide $V_{\mathrm{GLC}}$.
+:::
 
 ##### Equivalência de gramáticas livres de contexto
 
@@ -705,7 +719,8 @@ Embora o problema de equivalência entre gramáticas livres de contexto seja ind
 Toda linguagem livre de contexto é uma linguagem decidível.
 :::
 
-**Demonstração.** Seja $A$ uma linguagem livre de contexto. Por definição, existe uma gramática livre de contexto $G$ tal que $L(G)=A$.
+::: {.proof}
+Seja $A$ uma linguagem livre de contexto. Por definição, existe uma gramática livre de contexto $G$ tal que $L(G)=A$.
 
 Construímos uma máquina de Turing $M_7$ que recebe uma cadeia $w$ e executa o seguinte procedimento:
 
@@ -715,6 +730,7 @@ Construímos uma máquina de Turing $M_7$ que recebe uma cadeia $w$ e executa o 
 Como $M_5$ decide se uma cadeia é gerada por uma gramática livre de contexto, o procedimento sempre termina. Além disso, como $L(G)=A$, a cadeia $w$ será aceita exatamente quando pertencer a $A$.
 
 Logo, $M_7$ decide $A$, e toda linguagem livre de contexto é decidível.
+:::
 
 Esse teorema mostra que o problema de pertinência para uma gramática livre de contexto é decidível, mesmo que a equivalência entre duas gramáticas livres de contexto não seja. É importante distinguir a pergunta “esta cadeia pertence à linguagem?” da pergunta “estas duas gramáticas geram exatamente a mesma linguagem?”.
 
@@ -740,7 +756,8 @@ A entrada contém a descrição de uma máquina de Turing $M$ e uma cadeia $w$. 
 A linguagem $A_{\mathrm{MT}}$ é Turing-reconhecível, mas não é decidível.
 :::
 
-Para compreender a primeira parte do teorema, construímos uma máquina de Turing universal $U$, capaz de simular a execução de outra máquina descrita na entrada.
+::: {.proof}
+Para a primeira parte do teorema, construímos uma máquina de Turing universal $U$, capaz de simular a execução de outra máquina descrita na entrada.
 
 A máquina $U$ recebe $\langle M,w\rangle$ e executa os seguintes passos:
 
@@ -752,6 +769,7 @@ A máquina $U$ recebe $\langle M,w\rangle$ e executa os seguintes passos:
 Esse procedimento reconhece $A_{\mathrm{MT}}$, pois aceita todas as entradas em que a máquina simulada aceita a cadeia. Contudo, ele não é um decisor: quando $M$ entra em um laço infinito, $U$ também não termina.
 
 A existência desse reconhecedor demonstra que $A_{\mathrm{MT}}$ é Turing-reconhecível. Para concluir que a linguagem não é decidível, é necessário demonstrar que nenhum outro algoritmo poderia resolver o problema em todos os casos.
+:::
 
 #### O problema da parada e sua relação com a aceitação
 
@@ -771,6 +789,7 @@ Os dois problemas são indecidíveis. A seguir, será demonstrada a indecidibili
 
 #### Demonstração da indecidibilidade do problema de aceitação
 
+::: {.proof}
 Suponha, por contradição, que exista uma máquina de Turing $H$ capaz de decidir $A_{\mathrm{MT}}$. Isso significa que $H$ recebe uma codificação $\langle M,w\rangle$ e sempre termina, respondendo corretamente:
 
 - aceita se $M$ aceita $w$;
@@ -778,7 +797,7 @@ Suponha, por contradição, que exista uma máquina de Turing $H$ capaz de decid
 
 A segunda condição é mais forte do que simplesmente simular $M$. A máquina $H$ teria que fornecer uma resposta negativa mesmo nos casos em que $M$ entra em um laço infinito.
 
-Com base nessa hipótese, construiremos uma nova máquina de Turing $D$, que utiliza $H$ como subrotina. A máquina $D$ recebe a descrição de uma máquina $M$ e executa o seguinte procedimento:
+Com base nessa hipótese, construiremos uma nova máquina de Turing $D$, que utiliza $H$ como sub-rotina. A máquina $D$ recebe a descrição de uma máquina $M$ e executa o seguinte procedimento:
 
 1. Executa $H$ sobre a entrada $\langle M,\langle M\rangle\rangle$, isto é, pergunta se $M$ aceita sua própria descrição.
 2. Se $H$ responder que $M$ aceita $\langle M\rangle$, então $D$ rejeita.
@@ -805,6 +824,7 @@ Nesse caso, $H$ responderia que $D$ não aceita sua própria descrição. Pela d
 Nos dois casos, obtemos uma contradição. Logo, a hipótese de que $H$ existe é falsa.
 
 Concluímos que não existe uma máquina de Turing que decida $A_{\mathrm{MT}}$. Portanto, o problema de aceitação para máquinas de Turing é indecidível.
+:::
 
 #### Por que o argumento funciona?
 
@@ -822,8 +842,13 @@ A contradição não decorre de uma falha na execução de $D$. Pelo contrário,
 
 #### Indecidibilidade do problema da parada
 
-O problema da parada também é indecidível. Esse resultado pode ser obtido a partir da indecidibilidade do problema de aceitação.
+::: {#thm-parada}
+A linguagem $HALT_{\mathrm{MT}}$ não é decidível.
+:::
 
+Esse resultado pode ser obtido a partir da indecidibilidade do problema de aceitação.
+
+::: {.proof}
 Suponha que existisse um decisor $K$ para $HALT_{\mathrm{MT}}$, capaz de determinar se uma máquina $M$ termina sua execução sobre uma entrada $w$.
 
 Poderíamos utilizar $K$ para construir um decisor para $A_{\mathrm{MT}}$:
@@ -838,6 +863,7 @@ Esse procedimento sempre terminaria. No primeiro caso, $K$ já forneceria a resp
 Entretanto, já demonstramos que $A_{\mathrm{MT}}$ é indecidível. Portanto, a suposição de que $K$ existe leva a uma contradição.
 
 Concluímos que o problema da parada é indecidível.
+:::
 
 Esse argumento é um exemplo de redução entre problemas: se um problema indecidível pudesse ser resolvido por meio de um decisor para outro problema, então a existência desse decisor também resolveria o problema indecidível. Como isso é impossível, o decisor suposto não pode existir.
 
@@ -909,11 +935,11 @@ Além dessas regiões de memória, a MVS possui três registradores de controle:
 
 A @fig-ambiente-mvs compara a organização da memória em um ambiente de execução de uma arquitetura real com a organização adotada pela MVS.
 
-No ambiente de execução real, a memória é organizada em diferentes regiões: a área de código, a área global/estática, a pilha de execução (stack) e a área de alocação dinâmica (heap). Entre a pilha e a área de heap, pode existir um espaço livre compartilhado, permitindo que ambas cresçam em direções opostas, conforme as necessidades da execução.
+No ambiente de execução real, a memória é organizada em diferentes regiões: a área de código, a área global/estática, a pilha de execução (*stack*) e a área de alocação dinâmica (*heap*). Entre a pilha e a área de *heap*, pode existir um espaço livre compartilhado, permitindo que ambas cresçam em direções opostas, conforme as necessidades da execução.
 
 No ambiente de execução da MVS, essa organização é simplificada. A região de programa $P$ armazena as instruções do programa a ser executado, enquanto a região de dados $M$ reúne as informações necessárias à execução. Essa região corresponde, conceitualmente, à memória utilizada pela máquina virtual para representar os dados e manter o estado de execução do programa.
 
-Diferentemente do ambiente real ilustrado, a MVS não apresenta regiões separadas para variáveis globais, pilha e heap. Sua estrutura simplificada também não prevê um mecanismo específico de alocação dinâmica de memória equivalente ao heap das arquiteturas reais.
+Diferentemente do ambiente real ilustrado, a MVS não apresenta regiões separadas para variáveis globais, pilha e *heap*. Sua estrutura simplificada também não prevê um mecanismo específico de alocação dinâmica de memória equivalente ao *heap* das arquiteturas reais.
 
 #### Registrador de instrução
 
@@ -965,7 +991,7 @@ As instruções da MVS são operações elementares que o compilador combina par
 | `CRVG n` | Lê o valor armazenado em `M[n]` e o insere na pilha. |
 | `ARZG n` | Armazena em `M[n]` o valor do topo da pilha e remove esse valor da pilha. |
 | `AMEM n` | Reserva espaço para `n` posições de dados, avançando o topo da pilha. |
-| `DMEM n` | Desaloca `n` posições de dados na memória |
+| `DMEM n` | Desaloca `n` posições de dados na memória. |
 
 A instrução `CRCT k` executa as operações:
 
@@ -997,7 +1023,7 @@ $$
 s \leftarrow s-1
 $$
 
-Essas três instruções são suficientes para carregar constantes, consultar variáveis e armazenar resultados em variáveis. A instrução `AMEM n` é usada na preparação do espaço de dados necessário para as variáveis do programa. E por fim, a instrução `DMEM n` decrementa o ponteiro da pilha em n posições, liberando o espaço anteriormente utilizado por variáveis locais ou globais associados à execução de um bloco (corpo principal do programa ou contexto local de uma rotina).
+Essas três instruções são suficientes para carregar constantes, consultar variáveis e armazenar resultados em variáveis. A instrução `AMEM n` é usada na preparação do espaço de dados necessário para as variáveis do programa. E, por fim, a instrução `DMEM n` decrementa o ponteiro da pilha em n posições, liberando o espaço anteriormente utilizado por variáveis locais ou globais associadas à execução de um bloco (corpo principal do programa ou contexto local de uma rotina).
 
 Essa instrução permite controlar explicitamente o espaço ocupado pelos dados durante a execução do programa.
 
@@ -1135,16 +1161,16 @@ CRVG  1
 SUBT
 ```
 
-A execução pode ser acompanhada observando a evolução da pilha, ilustrado na @fig-expressao 
+A execução pode ser acompanhada observando a evolução da pilha, ilustrada na @fig-expressao.
 
 ![Simulação das operações na pilha de execução](/chapters/images/mvs-expressao.png){#fig-expressao width="80%"}
 
 1. `CRVG 3` carrega o valor de `B (2)` na pilha.
 2. `CRVG 1` carrega o valor de `A (10)` no topo.
-3. `CRCT 30` carrega a constante `30` e coloca no topo.
+3. `CRCT 30` carrega a constante `30` e a coloca no topo.
 4. `SOMA` combina `10` e `30`, produzindo `40`.
 5. `MULT` combina `2` e `40`, produzindo `80`.
-6. `CRVG 1` carrega novamente o valor de `A`, isto é, `10` no topo.
+6. `CRVG 1` carrega novamente o valor de `A`, isto é, `10`, no topo.
 7. `SUBT` calcula `80 - 10`, produzindo `70`.
 
 O resultado corresponde à avaliação da expressão original:
@@ -1188,7 +1214,7 @@ Essa estratégia permite traduzir atribuições com expressões de complexidade 
 
 O comando de seleção permite escolher entre diferentes sequências de instruções, conforme o resultado de uma condição. Considere a estrutura:
 
-```text
+```{.text}
 se E entao
     C1
 senao
@@ -1242,7 +1268,7 @@ Esse exemplo demonstra como uma estrutura de alto nível é convertida em instru
 
 Os comandos de repetição são implementados por meio de desvios que retornam a um ponto anterior do programa. Considere a estrutura:
 
-```text
+```{.text}
 enquanto E faca
     C
 fimenquanto
@@ -1881,7 +1907,7 @@ Neste capítulo, a máquina de Turing foi apresentada como o modelo mais geral d
 
 A partir desse modelo, foi possível estudar a **decidibilidade**, que distingue os problemas para os quais existe um algoritmo geral que sempre termina daqueles para os quais tal algoritmo não pode existir. Para linguagens regulares e livres de contexto, foram construídos decisores para problemas de pertinência, vacuidade e equivalência, com a exceção importante da equivalência entre gramáticas livres de contexto, que é indecidível. O argumento diagonal mostrou que o problema de aceitação para máquinas de Turing é indecidível e, como consequência, também o problema da parada: não existe um método geral capaz de determinar, para qualquer programa e qualquer entrada, se sua execução terminará. Esse limite não impede a análise de programas específicos, mas estabelece que nenhuma ferramenta, inclusive um compilador, pode resolver todos os casos possíveis. Antes de procurar um algoritmo para um problema, portanto, é importante investigar se esse algoritmo pode existir.
 
-Na segunda parte do capítulo, a Máquina Virtual Simples (MVS) foi apresentada como um modelo de execução adequado à implementação de compiladores. Sua organização em memória de programa, pilha de dados e registradores torna explícitos os mecanismos de execução: expressões são traduzidas em sequências que manipulam a pilha; atribuições combinam avaliação e armazenamento; seleções e repetições são implementadas por desvios; e comandos de entrada e saída utilizam instruções específicas. A descrição de sua execução por meio de memória, registradores e instruções reforça uma ideia central da teoria da computação: um programa pode ser entendido como uma sequência de transformações de estado.
+Na segunda parte do capítulo, a MVS foi apresentada como um modelo de execução adequado à implementação de compiladores. Sua organização em memória de programa, pilha de dados e registradores torna explícitos os mecanismos de execução: expressões são traduzidas em sequências que manipulam a pilha; atribuições combinam avaliação e armazenamento; seleções e repetições são implementadas por desvios; e comandos de entrada e saída utilizam instruções específicas. A descrição de sua execução por meio de memória, registradores e instruções reforça uma ideia central da teoria da computação: um programa pode ser entendido como uma sequência de transformações de estado.
 
 O estudo da MVS complementa, assim, o estudo da máquina de Turing. Enquanto a máquina de Turing oferece uma base para compreender **o que** pode ser computado, a máquina virtual ajuda a compreender **como** um compilador representa e prepara um programa para execução. No próximo capítulo, a análise semântica e a geração de código estabelecerão a ligação entre a estrutura sintática dos programas e as instruções da MVS. O código do interpretador da MVS, em linguagem C, está na @sec-codigo-mvs.
 

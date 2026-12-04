@@ -84,7 +84,7 @@ e suponha que a variável `a` ocupe o endereço `0` da memória da MVS.
 
 1.  **Análise léxica.** O analisador léxico, gerado pelo Flex a partir de expressões regulares, percorre os caracteres do comando e produz a sequência de *tokens*
 
-    ```
+    ```{.text}
     a: identificador
     <-: atribuicao
     a: identificador

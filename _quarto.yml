@@ -2,6 +2,8 @@ project:
   type: book
 
 lang: pt-BR
+language:
+  environment-proof-title: "Demonstração"
 
 licence: "CC BY-SA 4.0"
 
