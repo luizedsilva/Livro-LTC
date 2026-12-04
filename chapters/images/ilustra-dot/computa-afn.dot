@@ -15,11 +15,11 @@ digraph ComputacaoAFN {
     ];
 
     // Configuração inicial
-    c0 [label="(q0, bba)"];
+    c0 [label="[q0, bba]"];
 
     // Escolha não determinística
-    c1 [label="(q2, bba)"];
-    c2 [label="(q1, ba)"];
+    c1 [label="[q2, bba]"];
+    c2 [label="[q1, ba]"];
 
     c0 -> c1 [label="ε"];
     c0 -> c2 [label="b"];
@@ -29,9 +29,9 @@ digraph ComputacaoAFN {
     c1 -> c1f [label="b"];
 
     // Ramo que continua
-    c3 [label="(q2, a)"];
+    c3 [label="[q2, a]"];
     c2 -> c3 [label="b"];
 
-    c4 [label="(q0, ε)", shape=doublecircle];
+    c4 [label="[q0, ε]", shape=doublecircle];
     c3 -> c4 [label="a"];
 }

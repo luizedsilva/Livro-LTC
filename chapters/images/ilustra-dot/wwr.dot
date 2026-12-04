@@ -40,22 +40,22 @@ digraph PDA {
 
     // Transições
     q1 -> q2 [
-        label="ε, ε, $"
+        label="ε, ε → $"
     ];
 
     q2 -> q2 [
-        label=<0, ε, 0<BR/>1, ε, 1>,
+        label=<0, ε → 0<BR/>1, ε → 1>,
     ];
 
     q2 -> q3 [
-        label="ε, ε, ε"
+        label="ε, ε → ε"
     ];
 
     q3 -> q3 [
-        label=<0, 0, ε<BR/>1, 1, ε>,
+        label=<0, 0 → ε<BR/>1, 1 → ε>,
     ];
 
     q3 -> q4 [
-        label="ε, $, ε"
+        label="ε, $ → ε"
     ];
 }

@@ -43,54 +43,54 @@ digraph PDA {
 
     // Transições
     q1 -> q2 [
-        label="ε, ε, $"
+        label="ε, ε → $"
     ];
 
     q2 -> q2 [
-        label="a, ε, a",
+        label="a, ε → a",
         loopangle=90
     ];
 
     // Duas transições entre q2 e estados diferentes
     q2 -> q3 [
-        label="ε, ε, ε",
+        label="ε, ε → ε",
         minlen=2
     ];
 
     q2 -> q5 [
-        label="ε, ε, ε",
+        label="ε, ε → ε",
         minlen=2
     ];
 
     q3 -> q3 [
-        label="b, a, ε",
+        label="b, a → ε",
         loopangle=120
     ];
 
     q3 -> q4 [
-        label="ε, $, ε"
+        label="ε, $ → ε"
     ];
 
     q4 -> q4 [
-        label="c, ε, ε",
+        label="c, ε → ε",
         loopangle=45
     ];
 
     q5 -> q5 [
-        label="b, ε, ε",
+        label="b, ε → ε",
         loopangle=90
     ];
 
     q5 -> q6 [
-        label="ε, ε, ε"
+        label="ε, ε → ε"
     ];
 
     q6 -> q6 [
-        label="c, a, ε",
+        label="c, a → ε",
         loopangle=90
     ];
 
     q6 -> q7 [
-        label="ε, $, ε"
+        label="ε, $ → ε"
     ];
 }
