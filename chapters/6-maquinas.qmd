@@ -807,7 +807,7 @@ Em outras palavras, $D$ produz exatamente o contrário da resposta dada por $H$ 
 
 A construção é válida porque a descrição de uma máquina de Turing pode ser codificada como uma cadeia. Portanto, uma máquina pode receber e processar a codificação de outra máquina, inclusive sua própria codificação.
 
-Como $H$ foi suposto um decisor, ele sempre termina. Consequentemente, $D$ também termina para toda entrada válida: após executar $H$, basta inverter sua resposta.
+Como supusemos que $H$ é um decisor, $H$ sempre termina. Consequentemente, $D$ também termina para toda entrada válida: após executar $H$, basta inverter sua resposta.
 
 Agora, consideremos o que acontece quando $D$ recebe sua própria descrição $\langle D\rangle$.
 
@@ -815,7 +815,7 @@ Existem apenas duas possibilidades.
 
 **Caso 1: $D$ aceita $\langle D\rangle$.**
 
-Como $H$ deveria decidir corretamente o problema de aceitação, ele responderia que $D$ aceita sua própria descrição. Entretanto, pela definição de $D$, quando $H$ responde que a máquina aceita, $D$ deve rejeitar. Portanto, $D$ rejeita $\langle D\rangle$, contradizendo a hipótese inicial deste caso.
+Como $H$ deveria decidir corretamente o problema de aceitação, $H$ responderia que $D$ aceita sua própria descrição. Entretanto, pela definição de $D$, quando $H$ responde que a máquina aceita, $D$ deve rejeitar. Portanto, $D$ rejeita $\langle D\rangle$, contradizendo a hipótese inicial deste caso.
 
 **Caso 2: $D$ rejeita $\langle D\rangle$.**
 
@@ -1023,7 +1023,7 @@ $$
 s \leftarrow s-1
 $$
 
-Essas três instruções são suficientes para carregar constantes, consultar variáveis e armazenar resultados em variáveis. A instrução `AMEM n` é usada na preparação do espaço de dados necessário para as variáveis do programa. E, por fim, a instrução `DMEM n` decrementa o ponteiro da pilha em n posições, liberando o espaço anteriormente utilizado por variáveis locais ou globais associadas à execução de um bloco (corpo principal do programa ou contexto local de uma rotina).
+Essas três instruções são suficientes para carregar constantes, consultar variáveis e armazenar resultados em variáveis. A instrução `AMEM n` é usada na preparação do espaço de dados necessário para as variáveis do programa. E, por fim, a instrução `DMEM n` decrementa o ponteiro da pilha em `n` posições, liberando o espaço anteriormente utilizado por variáveis locais ou globais associadas à execução de um bloco (corpo principal do programa ou contexto local de uma rotina).
 
 Essa instrução permite controlar explicitamente o espaço ocupado pelos dados durante a execução do programa.
 
@@ -1108,9 +1108,9 @@ Os rótulos, como `L1` e `L2`, são nomes simbólicos utilizados pelo compilador
 
 #### Instruções de entrada, saída e controle
 
-Na Máquina Virtual Simples (MVS), as operações de entrada e saída são implementadas diretamente como instruções da máquina. Essa é uma simplificação em relação ao funcionamento de ambientes de execução reais, nos quais essas operações são normalmente realizadas por meio de chamadas de sistema (*system calls*). Nesse caso, o programa solicita ao Sistema Operacional a realização da operação, cabendo a ele gerenciar o acesso aos dispositivos de entrada e saída e coordenar a execução dos processos. Em sistemas multitarefa, por exemplo, um processo pode ter sua execução suspensa enquanto aguarda a conclusão de uma operação de E/S, permitindo que o processador seja utilizado por outros processos.
+Na MVS, as operações de entrada e saída são implementadas diretamente como instruções da máquina. Essa é uma simplificação em relação ao funcionamento de ambientes de execução reais, nos quais essas operações são normalmente realizadas por meio de chamadas de sistema (*system calls*). Nesse caso, o programa solicita ao sistema operacional a realização da operação, cabendo a ele gerenciar o acesso aos dispositivos de entrada e saída e coordenar a execução dos processos. Em sistemas multitarefa, por exemplo, um processo pode ter sua execução suspensa enquanto aguarda a conclusão de uma operação de E/S, permitindo que o processador seja utilizado por outros processos.
 
-Para manter a arquitetura da MVS simples e facilitar o estudo dos mecanismos de execução de programas, adotamos a abstração de que as operações de leitura e escrita são instruções nativas da máquina virtual. Dessa forma, os detalhes relacionados à comunicação com o Sistema Operacional e ao gerenciamento das operações de E/S não fazem parte do escopo da implementação da MVS.
+Para manter a arquitetura da MVS simples e facilitar o estudo dos mecanismos de execução de programas, adotamos a abstração de que as operações de leitura e escrita são instruções nativas da máquina virtual. Dessa forma, os detalhes relacionados à comunicação com o sistema operacional e ao gerenciamento das operações de E/S não fazem parte do escopo da implementação da MVS.
 
 | Instrução | Significado |
 |---|---|
@@ -1432,7 +1432,7 @@ O exemplo reúne os principais mecanismos da MVS: manipulação da pilha, leitur
 
 ### Simulador da Máquina Virtual Simples
 
-O simulador da Máquina Virtual Simples (MVS) em sequência permite executar programas e acompanhar como as instruções modificam a pilha, os registradores e o fluxo de execução. A ferramenta oferece um editor de código, visualização da pilha de operandos, indicação da instrução atual e um terminal para entrada e saída de dados.
+O simulador da MVS apresentado a seguir permite executar programas e acompanhar como as instruções modificam a pilha, os registradores e o fluxo de execução. A ferramenta oferece um editor de código, visualização da pilha de operandos, indicação da instrução atual e um terminal para entrada e saída de dados.
 
 As instruções sem rótulo devem começar com uma tabulação. Os rótulos são escritos no início da linha, sem dois-pontos, seguidos de uma tabulação e da instrução associada. Para definir um rótulo sem operação, utilize `NADA`.
 

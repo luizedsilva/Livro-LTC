@@ -30,7 +30,7 @@ idade <- 20
 
 Esse segundo trecho também pode ser sintaticamente válido. Entretanto, se a linguagem exigir que uma variável seja declarada antes de sua utilização e não existir nenhuma declaração anterior de `idade`, o programa apresenta um erro semântico.
 
-A diferença entre os dois casos evidencia que a análise sintática e a análise semântica verificam propriedades distintas. A primeira examina a organização dos símbolos de acordo com as regras gramaticais; a segunda verifica se essa organização faz algum sentido dentro do contexto do programa usando a linguagem de programação.
+A diferença entre os dois casos evidencia que a análise sintática e a análise semântica verificam propriedades distintas. A primeira examina a organização dos símbolos de acordo com as regras gramaticais; a segunda verifica se essa organização tem significado no contexto do programa, de acordo com as regras da linguagem.
 
 Em um compilador, essa etapa normalmente depende de informações que não podem ser verificadas apenas pela gramática, como as declarações existentes, os tipos das expressões e as regras de visibilidade dos identificadores. Para realizar essas verificações, o compilador mantém estruturas auxiliares, como a tabela de símbolos e a pilha semântica, e percorre a árvore sintática para examinar as construções do programa.
 
@@ -358,14 +358,14 @@ A construção de um analisador sintático com Yacc normalmente envolve sua inte
 
 O analisador léxico é responsável por ler os caracteres da entrada e agrupá-los em **tokens**. O analisador sintático, por sua vez, recebe esses tokens e verifica se a sequência obtida está de acordo com a gramática.
 
-Por exemplo, podemos declarar um token para representar números inteiros:
+Por exemplo, podemos declarar tokens para representar o operador de adição e os números inteiros:
 
 ```{.yacc}
 %token MAIS
 %token NUMERO
 ```
 
-A partir dessa declaração, o Yacc identifica `NUMERO` como um dos terminais utilizados pela gramática. Durante a geração do analisador, são produzidas as estruturas necessárias para que o analisador léxico e o analisador sintático utilizem uma representação comum dos tokens.
+A partir dessas declarações, o Yacc identifica `MAIS` e `NUMERO` como terminais utilizados pela gramática. Durante a geração do analisador, são produzidas as estruturas necessárias para que o analisador léxico e o analisador sintático utilizem uma representação comum dos tokens.
 
 O arquivo gerado contém, entre outras informações, os códigos numéricos associados aos tokens. O analisador léxico pode então incluir o arquivo de cabeçalho produzido pelo Yacc/Bison para ter acesso às definições desses tokens.
 
@@ -586,7 +586,7 @@ $
 
 A tradução dirigida por sintaxe permite integrar a geração de código ao analisador sintático. Quando uma produção é reconhecida, sua ação semântica pode emitir as instruções necessárias para representar a construção correspondente.
 
-Neste capítulo, a Máquina Virtual Simples (MVS), apresentada no @sec-maquinas, será utilizada como destino para exemplificar esse processo.
+Neste capítulo, a MVS, apresentada no @sec-maquinas, será utilizada como destino para exemplificar esse processo.
 
 Considere o seguinte fragmento de gramática, escrito no estilo do Bison:
 
@@ -1609,7 +1609,7 @@ repeticao
         { 
             int t = desempilha('t');
             if (t != LOG)
-                yyerror("Incompatibilidade de tipo na repetição");
+                yyerror("Incompatibilidade de tipo na condição do enquanto");
             fprintf(yyout, "\tDSVF\tL%d\n", ++rotulo);
             empilha(rotulo, 'r');
         }
@@ -1628,7 +1628,7 @@ selecao
         { 
             int t = desempilha('t');
             if (t != LOG)
-                yyerror("Incompatibilidade de tipo na seleção");
+                yyerror("Incompatibilidade de tipo na condição da seleção");
             fprintf(yyout, "\tDSVF\tL%d\n", ++rotulo);
             empilha(rotulo, 'r'); 
         } 

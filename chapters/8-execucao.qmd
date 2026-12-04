@@ -924,7 +924,7 @@ Por fim, `FIMP` indica o término da execução do programa.
 
 ##### Resultado da execução
 
-A @fig-registro-mvs1 apresenta a configuração da MVS no instante imediatamente anterior à execução da primeira instrução do subprograma somatudo. Na pilha de dados M, observa-se a formação do registro de ativação correspondente à chamada `somatudo(10 3 4 8)`. Estão indicados os valores passados como argumentos (`10`, `3`, `4` e `8`), que serão associados, em ordem inversa à sua inserção na pilha, aos respectivos parâmetros formais (`a`, `b`, `c` e `d`). O registro também contém o endereço de retorno (`19`), que indica a instrução a ser executada após o encerramento do subprograma, e o valor do contexto anterior (`d' = -1`), utilizado para recuperar o contexto de execução da rotina chamadora. 
+A @fig-registro-mvs1 apresenta a configuração da MVS no instante imediatamente anterior à execução da primeira instrução do subprograma `somatudo`. Na pilha de dados `M`, observa-se a formação do registro de ativação correspondente à chamada `somatudo(10 3 4 8)`. Estão indicados os valores passados como argumentos (`10`, `3`, `4` e `8`), que serão associados, em ordem inversa à sua inserção na pilha, aos respectivos parâmetros formais (`a`, `b`, `c` e `d`). O registro também contém o endereço de retorno (`19`), que indica a instrução a ser executada após o encerramento do subprograma, e o valor do contexto anterior (`d' = -1`), utilizado para recuperar o contexto de execução da rotina chamadora. 
 
 ![Simulação da execução do exemplo 1 na MVS](/chapters/images/registro-mvs1.png){#fig-registro-mvs1 width="70%"} 
 
@@ -1187,7 +1187,7 @@ O rótulo `L0` identifica o início do programa principal. A instrução `NADA` 
 
 Inicialmente, `CRCT 4` carrega o valor quatro na pilha, enquanto `ARZG 0` armazena esse valor na posição global correspondente à variável `x`. Portanto:
 
-$$ x=4$$
+$$ x \leftarrow 4 $$
 
 Em seguida, ocorre a preparação da chamada do procedimento `p(x)`:
 
@@ -1421,7 +1421,7 @@ O resultado da função, deixado no topo da pilha pelo retorno, é consumido por
 
 ##### Exemplo de execução da função recursiva
 
-A @fig-registro-mvs2 apresenta a configuração da MVS no instante imediatamente anterior à execução da próxima instrução, após a terceira entrada na rotina recursiva. Nesse momento, a função `fat(2)` já foi chamada a partir do programa principal, seguida pela primeira chamada recursiva, `fat(1)`, e pela segunda chamada recursiva, `fat(0)`, considerando que o valor digitado pelo usuário e armazenado na variável x é igual a 2.
+A @fig-registro-mvs2 apresenta a configuração da MVS no instante imediatamente anterior à execução da próxima instrução, após a terceira entrada na rotina recursiva. Nesse momento, a função `fat(2)` já foi chamada a partir do programa principal, seguida pela primeira chamada recursiva, `fat(1)`, e pela segunda chamada recursiva, `fat(0)`, considerando que o valor digitado pelo usuário e armazenado na variável `x` é igual a 2.
 
 Na pilha de dados `M`, observa-se a organização dos registros de ativação correspondentes às três chamadas da função. Cabe destacar que a principal diferença entre o registro de ativação da chamada inicial e os registros das chamadas recursivas está no endereço de retorno. Na chamada inicial, o endereço de retorno corresponde à instrução `30`, que será executada após o término da função. Já nas chamadas recursivas, o endereço de retorno corresponde à instrução `14`, localizada no próprio corpo da função, permitindo que a execução retorne ao ponto imediatamente posterior à chamada recursiva.
 
@@ -1536,7 +1536,7 @@ Com este capítulo, completa-se o percurso principal proposto pelo livro: partin
 
 6.  Explique por que linguagens que permitem recursão necessitam de registros de ativação alocados em pilha, e não de áreas de dados alocadas estaticamente para cada rotina.
 
-7.  Escreva uma função recursiva na linguagem Simples que calcule o fatorial de um número. Compile-a com o simulador do compilador e mostre a evolução da pilha da MVS durante a execução de `fatorial(3)`, identificando os parâmetros, os endereços de retorno e os valores retornados em cada ativação.
+7.  Escreva uma função recursiva na linguagem Simples que calcule o fatorial de um número. Compile-a com o simulador do compilador e mostre a evolução da pilha da MVS durante a chamada da função com argumento 3, identificando os parâmetros, os endereços de retorno e os valores retornados em cada ativação.
 
 8.  Explique como a tabela de símbolos é modificada durante a compilação de uma função com parâmetros e variáveis locais: o que é incluído ao iniciar a declaração da rotina e o que é removido ao encontrar `fimfunc`.
 

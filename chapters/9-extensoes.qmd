@@ -1011,7 +1011,7 @@ Cada projeto pode ser desenvolvido de forma independente, mas eles também podem
 
 3.  Para as declarações `inteiro A[10] i j`, `logico B[5]` e `inteiro x y`, escreva a tradução de `A[i+1] <- A[i] * 2` para a MVS, utilizando as instruções `ARZV` e `CRVV`.
 
-4.  Um vetor declarado como `inteiro M[3][4]` pode ser armazenado linha por linha na memória. Escreva a expressão que calcula o endereço do elemento `M[i][j]` a partir do endereço base e proponha a tradução de uma atribuição a esse elemento.
+4.  Uma matriz declarada como `inteiro M[3][4]` pode ser armazenado linha por linha na memória. Escreva a expressão que calcula o endereço do elemento `M[i][j]` a partir do endereço base e proponha a tradução de uma atribuição a esse elemento.
 
 5.  Para os tipos registro `c` e `d` definidos no projeto de registros, calcule o endereço de memória do campo `y.x.b` e escreva a tradução de `escreva y.x.b`.
 

@@ -1395,7 +1395,7 @@ Um contraexemplo é um objeto que satisfaz as condições da hipótese de um enu
 
 Considere a afirmação:
 
-Todo número primo é ímpar.
+> Todo número primo é ímpar.
 
 O número $2$ é primo e é par. Portanto, $2$ é um contraexemplo e demonstra que a afirmação é falsa.
 
