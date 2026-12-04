@@ -1949,7 +1949,7 @@ Essa organização permite construir conhecimentos mais complexos sem que seja n
 
 ## Considerações finais
 
-Neste capítulo, foram reunidos os conceitos matemáticos utilizados ao longo do livro. Os **conjuntos** constituem a base de praticamente todas as definições: alfabetos são conjuntos finitos de símbolos, linguagens são conjuntos de cadeias e os estados de um autômato formam um conjunto finito. As **sequências e uplas**, o **conjunto das partes** e o **produto cartesiano** permitem construir objetos compostos, como as quíntuplas que definem os autômatos e os domínios de suas funções de transição.
+Neste capítulo, foram reunidos os conceitos matemáticos utilizados ao longo do livro. Os **conjuntos** constituem a base de praticamente todas as definições: alfabetos são conjuntos finitos de símbolos, linguagens são conjuntos de cadeias e os estados de um autômato formam um conjunto finito. As **sequências e uplas**, o **conjunto das partes** e o **produto cartesiano** permitem construir objetos compostos, como as uplas que definem os autômatos e os domínios de suas funções de transição.
 
 As **funções**, os **predicados** e as **relações** descrevem associações entre elementos; em particular, a função de transição de um autômato é uma função definida sobre um produto cartesiano. Os **grafos**, direcionados ou não, oferecem uma representação estrutural e visual para autômatos, árvores de derivação e dependências entre os elementos de um programa.
 

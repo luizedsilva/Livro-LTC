@@ -32,13 +32,13 @@ Essa possibilidade de uma computação que nunca termina é uma característica 
 Formalmente, uma Máquina de Turing $M$ pode ser definida como uma 7-upla
 
 $$
-M=(Q,\Sigma,\Gamma,\delta,q_0,q_{aceita},q_{rejeita}),
+M=(Q,\Sigma,\Gamma,\delta,q_0,q_{\mathrm{aceita}},q_{\mathrm{rejeita}}),
 $$
 :::
 
-em que $Q$ é um conjunto finito de estados, $\Sigma$ é o alfabeto de entrada, $\Gamma$ é o alfabeto da fita, $\delta$ é a função de transição, $q_0$ é o estado inicial, $q_{aceita}$ é o estado de aceitação e $q_{rejeita}$ é o estado de rejeição.
+em que $Q$ é um conjunto finito de estados, $\Sigma$ é o alfabeto de entrada, $\Gamma$ é o alfabeto da fita, $\delta$ é a função de transição, $q_0$ é o estado inicial, $q_{\mathrm{aceita}}$ é o estado de aceitação e $q_{\mathrm{rejeita}}$ é o estado de rejeição.
 
-O conjunto $Q$ contém todos os estados que podem ser assumidos pela máquina durante sua execução. O estado $q_0$ representa o estado no qual a máquina inicia a computação. Os estados $q_{aceita}$ e $q_{rejeita}$ representam, respectivamente, as duas possíveis decisões finais da máquina.
+O conjunto $Q$ contém todos os estados que podem ser assumidos pela máquina durante sua execução. O estado $q_0$ representa o estado no qual a máquina inicia a computação. Os estados $q_{\mathrm{aceita}}$ e $q_{\mathrm{rejeita}}$ representam, respectivamente, as duas possíveis decisões finais da máquina.
 
 O alfabeto $\Sigma$ corresponde aos símbolos que podem aparecer na entrada. O símbolo branco $\sqcup$ não pertence a esse alfabeto. Já o alfabeto da fita $\Gamma$ contém todos os símbolos que podem ser utilizados durante a computação, incluindo o símbolo branco e os símbolos do alfabeto de entrada. Assim,
 
@@ -55,7 +55,7 @@ A função de transição é definida por
 $$
 \delta:Q\times\Gamma
 \longrightarrow
-Q\times\Gamma\times\{E,D\}.
+Q\times\Gamma\times\{E,D,P\},
 $$
 
 Ela especifica o comportamento da máquina em cada passo da computação. Se a máquina estiver no estado $q$ e o cabeçote estiver sobre uma célula contendo o símbolo $a$, uma transição
@@ -70,7 +70,13 @@ $$
 \delta(q,a)=(r,b,D)
 $$
 
-determina a escrita de $b$, a mudança para o estado $r$ e o deslocamento do cabeçote uma posição para a direita.
+determina a escrita de $b$, a mudança para o estado $r$ e o deslocamento do cabeçote uma posição para a direita. Finalmente, uma transição
+
+$$
+\delta(q,a)=(r,b,P)
+$$
+
+determina a escrita de $b$ e a mudança para o estado $r$, mas o cabeçote permanece na mesma posição.
 
 ### Funcionamento de uma Máquina de Turing
 
@@ -80,11 +86,11 @@ $$
 w=w_1w_2\ldots w_n\in\Sigma^*.
 $$
 
-Inicialmente, os símbolos $w_1,\ldots,w_n$ ocupam as primeiras posições da fita, e as posições seguintes contêm o símbolo branco. O cabeçote começa sobre o primeiro símbolo da entrada e a máquina encontra-se no estado inicial $q_0$. A partir dessa configuração, a execução ocorre pela aplicação sucessiva da função de transição.
+Inicialmente, os símbolos $w_1,\ldots,w_n$ ocupam posições consecutivas da fita, e todas as demais posições contêm o símbolo branco. Neste livro, assim como no simulador apresentado adiante, a fita é considerada ilimitada nas duas direções: à direita da entrada e também à sua esquerda existem tantas células com o símbolo branco quantas forem necessárias. Esse modelo tem o mesmo poder computacional do modelo com fita limitada à esquerda. O cabeçote começa sobre o primeiro símbolo da entrada e a máquina encontra-se no estado inicial $q_0$. A partir dessa configuração, a execução ocorre pela aplicação sucessiva da função de transição.
 
 Diferentemente de um autômato finito, o cabeçote da Máquina de Turing pode deslocar-se tanto para a esquerda quanto para a direita. Além disso, os símbolos encontrados na fita podem ser modificados durante a execução. A máquina pode, portanto, percorrer repetidamente uma mesma região da fita, utilizando-a como memória de trabalho.
 
-A computação termina quando a máquina entra em $q_{aceita}$ ou $q_{rejeita}$. No primeiro caso, a entrada é aceita; no segundo, a entrada é rejeitada. Se nenhum desses estados for alcançado, a máquina continua sua execução indefinidamente. Essa propriedade distingue uma máquina que simplesmente **reconhece** uma linguagem de uma máquina que **decide** uma linguagem.
+A computação termina quando a máquina entra em $q_{\mathrm{aceita}}$ ou $q_{\mathrm{rejeita}}$. No primeiro caso, a entrada é aceita; no segundo, a entrada é rejeitada. Se nenhum desses estados for alcançado, a máquina continua sua execução indefinidamente. Essa propriedade distingue uma máquina que simplesmente **reconhece** uma linguagem de uma máquina que **decide** uma linguagem.
 
 ### Configuração instantânea
 
@@ -102,6 +108,8 @@ em que:
 - $q$ é o estado atual da máquina;
 - $a$ é o símbolo que está sob o cabeçote;
 - $v$ representa o restante da fita à direita do cabeçote.
+
+Diferentemente da configuração $[q,w]$ dos autômatos finitos, escrita entre colchetes, a configuração da Máquina de Turing é escrita entre $\langle\;\rangle$ e registra também o conteúdo à esquerda do cabeçote. Quando $u=\varepsilon$, à esquerda do cabeçote existem apenas células com o símbolo branco.
 
 Assim, o símbolo que aparece imediatamente após o estado $q$ é aquele que está sendo lido pelo cabeçote. Por exemplo,
 
@@ -176,10 +184,10 @@ $$
 A configuração inicial de uma Máquina de Turing que recebe uma palavra $w$ como entrada é representada por
 
 $$
-\langle \_,q_0,w\rangle,
+\langle \varepsilon,q_0,w\rangle,
 $$
 
-em que $\_$ representa a parte vazia da fita à esquerda do cabeçote. A partir dessa configuração, cada aplicação da função de transição produz uma nova configuração.
+em que $\varepsilon$ indica que à esquerda do cabeçote existem apenas brancos, e o cabeçote se encontra sobre o primeiro símbolo de $w$. A partir dessa configuração, cada aplicação da função de transição produz uma nova configuração.
 
 A computação da máquina pode, portanto, ser representada por uma sequência
 
@@ -225,29 +233,35 @@ A máquina procura o primeiro símbolo ainda não marcado antes do separador `.`
 
 Depois de marcar o símbolo escolhido na primeira parte, a máquina percorre a fita até ultrapassar o separador `.` e procura o primeiro símbolo ainda não marcado na segunda parte. Se esse símbolo for o esperado, ele também é marcado. Caso contrário, a máquina entra no estado de rejeição. Após realizar a comparação, a máquina retorna ao início da primeira parte da fita e repete o procedimento.
 
-A máquina de Turing para essa linguagem pode ser formalmente definida por:
+A máquina de Turing para essa linguagem pode ser formalmente definida por
 
-$M=(Q,\Sigma,\Gamma,\delta,q_0,q_{aceita},q_{rejeita})$,
+$$
+M=(Q,\Sigma,\Gamma,\delta,q_0,q_{\mathrm{aceita}},q_{\mathrm{rejeita}}),
+$$
 
-Onde:
+em que:
 
- - $Q = \{q_0, q_a, q_b, q_{a2}, q_{b2}, q_{ret}, q_{check}, q_f, q_r\}$
- - $\Sigma = \{a,b,.\}$
- - $\Gamma = \{a,b,.,x,\_\}$
- - $q_0 = q_0$
- - $q_{aceita} = q_f$
- - $q_{rejeita} = q_r$
- - E a função de transição $\delta$ é:
+ - $Q = \{q_0, q_a, q_b, q_{a2}, q_{b2}, q_{ret}, q_{check}, q_f, q_r\}$;
+ - $\Sigma = \{a,b,.\}$;
+ - $\Gamma = \{a,b,.,x,\sqcup\}$;
+ - $q_0$ é o estado inicial;
+ - $q_{\mathrm{aceita}} = q_f$;
+ - $q_{\mathrm{rejeita}} = q_r$;
+ - a função de transição $\delta$ é dada pela tabela a seguir.
 
-| Estado | $a$ | $b$ | $x$ | $\text{.}$ | $\_$ |
+| Estado | $a$ | $b$ | $x$ | $\text{.}$ | $\sqcup$ |
 |:------:|:---:|:---:|:---:|:----------:|:----:|
-| **$q_0$** | $(q_a,x,D)$ | $(q_b,y,D)$ | $(q_0,x,D)$ | $(q_{check},.,D)$ | $(q_{f},\_,D)$ |
+| **$q_0$** | $(q_a,x,D)$ | $(q_b,x,D)$ | $(q_0,x,D)$ | $(q_{check},.,D)$ | — |
 | **$q_a$** | $(q_a,a,D)$ | $(q_a,b,D)$ | $(q_a,x,D)$ | $(q_{a2},.,D)$ | — |
 | **$q_b$** | $(q_b,a,D)$ | $(q_b,b,D)$ | $(q_b,x,D)$ | $(q_{b2},.,D)$ | — |
-| **$q_{a2}$** | $(q_{a2},a,D)$ | $(q_{a2},b,D)$ | $(q_{a2},x,D)$ | $(q_{a2},.,D)$ | — |
-| **$q_{b2}$** | $(q_{b2},a,D)$ | $(q_{b2},b,D)$ | $(q_{b2},x,D)$ | $(q_{b2},.,D)$ | — |
-| **$q_{ret}$** | $(q_{ret},a,E)$ | $(q_{ret},b,E)$ | $(q_{ret},x,E)$ | $(q_{ret},.,E)$ | — |
-| **$q_{check}$** | $(q_{r},a,D)$ | $(q_{r},b,D)$ | $(q_{check},x,D)$ | $(q_{check},.,D)$ | $(q_{f},\_,D)$ |
+| **$q_{a2}$** | $(q_{ret},x,E)$ | $(q_r,b,D)$ | $(q_{a2},x,D)$ | — | $(q_r,\sqcup,D)$ |
+| **$q_{b2}$** | $(q_r,a,D)$ | $(q_{ret},x,E)$ | $(q_{b2},x,D)$ | — | $(q_r,\sqcup,D)$ |
+| **$q_{ret}$** | $(q_{ret},a,E)$ | $(q_{ret},b,E)$ | $(q_{ret},x,E)$ | $(q_{ret},.,E)$ | $(q_0,\sqcup,D)$ |
+| **$q_{check}$** | $(q_r,a,D)$ | $(q_r,b,D)$ | $(q_{check},x,D)$ | — | $(q_f,\sqcup,D)$ |
+
+As células marcadas com — indicam transições não definidas. Por convenção, quando a máquina não possui transição para o par formado pelo estado atual e pelo símbolo lido, ela para no estado de rejeição $q_r$. É o que ocorre, por exemplo, quando a entrada não contém o separador (a máquina alcança $\sqcup$ nos estados $q_a$ ou $q_b$) ou quando contém mais de um separador (a máquina lê `.` nos estados $q_{a2}$, $q_{b2}$ ou $q_{check}$).
+
+Os estados $q_a$ e $q_b$ "memorizam" o símbolo que foi marcado na primeira parte: a máquina percorre a fita para a direita até o separador e passa, respectivamente, para $q_{a2}$ ou $q_{b2}$. Nesses estados, ignora os símbolos já marcados com $x$ e examina o primeiro símbolo não marcado da segunda parte. Se ele for igual ao símbolo memorizado, é marcado com $x$ e a máquina passa para $q_{ret}$; caso contrário, a máquina rejeita a entrada. O estado $q_{ret}$ desloca o cabeçote para a esquerda até encontrar o branco que antecede a entrada e, então, devolve o controle a $q_0$, que ignora os símbolos já marcados e procura o próximo símbolo não marcado da primeira parte. Quando $q_0$ encontra o separador, todos os símbolos da primeira parte já foram marcados, e o estado $q_{check}$ verifica se também não restam símbolos não marcados na segunda parte.
 
 Um diagrama desta Máquina de Turing está representado na @fig-mt-wptow.
 
@@ -262,87 +276,91 @@ $$
 A configuração inicial é
 
 $$
-C_0=\langle\_,q_0,ab.ab\rangle,
+C_0=\langle\varepsilon,q_0,ab.ab\rangle,
 $$
 
-em que $\_$ representa o símbolo branco da fita. A máquina está no estado inicial $q_0$ e o cabeçote encontra-se sobre o primeiro símbolo $a$.
+em que $\varepsilon$ indica que à esquerda do cabeçote existem apenas brancos. A máquina está no estado inicial $q_0$ e o cabeçote encontra-se sobre o primeiro símbolo $a$.
 
-A máquina encontra um $a$, marca esse símbolo com $x$ e passa para um estado que representa a busca pelo $a$ correspondente na segunda parte:
-
-$$
-C_0
-=
-\langle\_,q_0,ab.ab\rangle
-$$
+A máquina encontra um $a$, marca esse símbolo com $x$ e passa para o estado $q_a$, que representa a busca pelo $a$ correspondente na segunda parte:
 
 $$
+\langle\varepsilon,q_0,ab.ab\rangle
 \vdash
-\langle \_x,q_a,b.ab\rangle
+\langle x,q_a,b.ab\rangle.
 $$
 
-A partir desse ponto, a máquina percorre a primeira parte da palavra até encontrar o separador `.` e, em seguida, procura o primeiro símbolo ainda não marcado na segunda parte. Ao encontrar o $a$ correspondente, marca-o com $x$:
+A partir desse ponto, a máquina percorre a primeira parte da palavra até ultrapassar o separador `.`, passando para o estado $q_{a2}$. Ao encontrar o $a$ correspondente, marca-o com $x$ e passa para $q_{ret}$, deslocando o cabeçote para a esquerda:
 
 $$
-\langle\_x,q_a,b.ab\rangle
-\vdash^*
-\langle \_xb.,q_{a2},ab\rangle
-$$
-
-$$
+\langle x,q_a,b.ab\rangle
 \vdash
-\langle \_xb,q_{ret},.xb\rangle.
-$$
-
-O símbolo $a$ da segunda parte foi, portanto, marcado. A máquina retorna ao início da fita para procurar o próximo símbolo ainda não processado na primeira parte:
-
-$$
-\langle\_xb,q_{ret},.xb\rangle
-\vdash^*
-\langle\_,q_0,xb.xb\rangle.
-$$
-
-Agora o primeiro símbolo ainda não marcado da primeira parte é $b$. A máquina o substitui por $x$:
-
-$$
-\langle\_,q_0,xb.xb\rangle
-\vdash^*
-\langle\_xx,q_b,.xb\rangle
-$$
-
-Ela percorre novamente a fita até a segunda parte e procura o primeiro símbolo ainda não marcado. Nesse caso, encontra $b$, que corresponde ao símbolo armazenado implicitamente no estado:
-
-$$
-\vdash^*
-\langle\_xx,q_b,.xb\rangle
-\vdash^*
-\langle\_xx.x,q_{b2},b\rangle
-$$
-
-$$
+\langle xb,q_a,.ab\rangle
 \vdash
-\langle\_xx.,q_{ret},xx\rangle
+\langle xb.,q_{a2},ab\rangle
+\vdash
+\langle xb,q_{ret},.xb\rangle.
+$$
+
+O símbolo $a$ da segunda parte foi, portanto, marcado. A máquina retorna para a esquerda até alcançar o branco que antecede a entrada e, então, volta a $q_0$ com o cabeçote sobre a primeira posição da entrada:
+
+$$
+\langle xb,q_{ret},.xb\rangle
+\vdash^*
+\langle\varepsilon,q_{ret},\sqcup xb.xb\rangle
+\vdash
+\langle\sqcup,q_0,xb.xb\rangle.
+$$
+
+O estado $q_0$ ignora o símbolo já marcado. O primeiro símbolo ainda não marcado da primeira parte é $b$, que é substituído por $x$:
+
+$$
+\langle\sqcup,q_0,xb.xb\rangle
+\vdash
+\langle\sqcup x,q_0,b.xb\rangle
+\vdash
+\langle\sqcup xx,q_b,.xb\rangle.
+$$
+
+A máquina ultrapassa o separador, ignora o $x$ da segunda parte e encontra o $b$ correspondente ao símbolo memorizado no estado:
+
+$$
+\langle\sqcup xx,q_b,.xb\rangle
+\vdash
+\langle\sqcup xx.,q_{b2},xb\rangle
+\vdash
+\langle\sqcup xx.x,q_{b2},b\rangle
+\vdash
+\langle\sqcup xx.,q_{ret},xx\rangle.
 $$
 
 A máquina retorna novamente ao início da fita. Nesse momento, todos os símbolos da primeira parte e todos os símbolos correspondentes da segunda parte estão marcados:
 
 $$
-\langle\_xx.,q_{ret},xx\rangle
+\langle\sqcup xx.,q_{ret},xx\rangle
 \vdash^*
-\langle\_,q_0,xx.xx\rangle
+\langle\varepsilon,q_{ret},\sqcup xx.xx\rangle
+\vdash
+\langle\sqcup,q_0,xx.xx\rangle.
 $$
 
-Ao percorrer a primeira parte, a máquina não encontra mais símbolos $a$ ou $b$ não marcados e encontra o separador `.`. 
+Ao percorrer a primeira parte, a máquina não encontra mais símbolos $a$ ou $b$ não marcados e alcança o separador `.`, passando para $q_{check}$:
+
 $$
-\langle\_,q_0,xx.xx\rangle
+\langle\sqcup,q_0,xx.xx\rangle
 \vdash^*
-\langle\_xx.,q_{check},xx\rangle
+\langle\sqcup xx,q_0,.xx\rangle
+\vdash
+\langle\sqcup xx.,q_{check},xx\rangle.
 $$
 
-Ela então verifica a segunda parte. Como também não existem símbolos não marcados após o separador, a máquina entra no estado de aceitação:
+Ela então verifica a segunda parte. Como também não existem símbolos não marcados após o separador, a máquina alcança o branco e entra no estado de aceitação:
+
 $$
-\langle\_xx.,q_{check},xx\rangle
+\langle\sqcup xx.,q_{check},xx\rangle
 \vdash^*
-\langle\_xx.xx\_,q_{f},\_\rangle
+\langle\sqcup xx.xx,q_{check},\sqcup\rangle
+\vdash
+\langle\sqcup xx.xx\sqcup,q_f,\sqcup\rangle.
 $$
 
 Assim, a computação termina em um estado de aceitação e, portanto,
@@ -355,17 +373,14 @@ A sequência pode ser resumida por
 
 $$
 \begin{aligned}
-\langle\_,q_0,ab.ab\rangle
-&\vdash^*
-\langle\_,q_0,xb.xb\rangle
-&\vdash^*
-\langle\_,q_0,xx.xx\rangle
-&\vdash^*
-\langle\_xx.xx\_,q_{f},\_\rangle
+&\langle\varepsilon,q_0,ab.ab\rangle\\
+\vdash^*\;&\langle\sqcup,q_0,xb.xb\rangle\\
+\vdash^*\;&\langle\sqcup,q_0,xx.xx\rangle\\
+\vdash^*\;&\langle\sqcup xx.xx\sqcup,q_f,\sqcup\rangle.
 \end{aligned}
 $$
 
-O símbolo $\vdash^*$ representa uma ou mais aplicações da relação de sucessão entre configurações. Dessa forma, é possível omitir os passos intermediários em que a máquina simplesmente percorre a fita, concentrando a representação nos momentos relevantes da computação.
+O símbolo $\vdash^*$ representa zero ou mais aplicações da relação de sucessão entre configurações. Dessa forma, é possível omitir os passos intermediários em que a máquina simplesmente percorre a fita, concentrando a representação nos momentos relevantes da computação.
 
 No simulador, esses passos podem ser acompanhados individualmente. A cada execução de uma transição, a configuração instantânea é atualizada, mostrando o estado corrente, o conteúdo da fita e a posição do cabeçote. Simultaneamente, a transição correspondente pode ser destacada no diagrama da máquina.
 

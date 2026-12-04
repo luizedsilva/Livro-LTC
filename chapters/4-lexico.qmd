@@ -909,12 +909,12 @@ Essa representação permite visualizar o comportamento da máquina, mas, para d
 Para representar uma computação, podemos utilizar o conceito de **configuração instantânea**. Uma configuração instantânea descreve a situação do autômato em um determinado instante da computação e é representada pelo par
 
 $$
-[e,w],
+[q,w],
 $$
 
 em que:
 
--   $e$ representa o **estado atual** do autômato;
+-   $q$ representa o **estado atual** do autômato;
 -   $w$ representa a parte da palavra que ainda não foi processada.
 
 Por exemplo,
@@ -1008,57 +1008,57 @@ Para representar vários passos de uma computação, utilizamos a relação $\vd
 Assim,
 
 $$
-[e,w]\vdash^*[e',w']
+[q,w]\vdash^*[q',w']
 $$
 
-significa que é possível transformar a configuração $[e,w]$ na configuração $[e',w']$ após **zero ou mais passos** de computação.
+significa que é possível transformar a configuração $[q,w]$ na configuração $[q',w']$ após **zero ou mais passos** de computação.
 
 O uso do asterisco é importante porque permite representar também uma computação que não realiza nenhum passo. Dessa forma,
 
 $$
-[e,w]\vdash^*[e,w].
+[q,w]\vdash^*[q,w].
 $$
 
 No caso de uma palavra ser processada completamente, temos uma computação da forma
 
 $$
-[i,w]\vdash^*[f,\epsilon],
+[q_0,w]\vdash^*[f,\varepsilon],
 $$
 
-em que $i$ é o estado inicial e $f$ é um estado final.
+em que $q_0$ é o estado inicial e $f$ é um estado final.
 
 #### Linguagem reconhecida por um autômato
 
 Um autômato finito não reconhece apenas uma palavra. Ao ser utilizado sobre todas as palavras possíveis do alfabeto $\Sigma$, ele determina um conjunto de palavras que são aceitas. Esse conjunto é denominado **linguagem reconhecida** ou **linguagem aceita** pelo autômato.
 
-Seja $A$ um autômato finito definido sobre o alfabeto $\Sigma$. A linguagem reconhecida por $A$ é denotada por $L(A)$ e pode ser definida formalmente por
+Seja $M$ um autômato finito definido sobre o alfabeto $\Sigma$. A linguagem reconhecida por $M$ é denotada por $L(M)$ e pode ser definida formalmente por
 
 $$
-L(A)=
+L(M)=
 \{w\in\Sigma^*
 \mid
-[i,w]\vdash^*[f,\epsilon],
+[q_0,w]\vdash^*[f,\varepsilon],
 \text{ para algum } f\in F
 \}.
 $$
 
 Nessa definição:
 
--   $L(A)$ é a linguagem reconhecida pelo autômato $A$;
+-   $L(M)$ é a linguagem reconhecida pelo autômato $M$;
 -   $w$ é uma palavra pertencente ao alfabeto $\Sigma^*$;
--   $i$ é o estado inicial do autômato;
+-   $q_0$ é o estado inicial do autômato;
 -   $F$ é o conjunto de estados finais;
 -   $f$ é um estado final, isto é, $f\in F$;
--   $\epsilon$ representa a palavra vazia;
+-   $\varepsilon$ representa a palavra vazia;
 -   $\vdash^*$ representa zero ou mais passos da computação.
 
 A expressão
 
 $$
-[i,w]\vdash^*[f,\epsilon]
+[q_0,w]\vdash^*[f,\varepsilon]
 $$
 
-significa, portanto, que o autômato começa no estado inicial $i$, processa completamente a palavra $w$ e termina em algum estado final $f$.
+significa, portanto, que o autômato começa no estado inicial $q_0$, processa completamente a palavra $w$ e termina em algum estado final $f$.
 
 ### Autômatos Finitos Determinísticos
 
@@ -1070,13 +1070,13 @@ Essa propriedade torna os AFDs particularmente adequados para implementação em
 
 #### Definição formal
 
-O Autômato Finito Determinístico (AFD) é matematicamente definido como uma quíntupla.
+O Autômato Finito Determinístico (AFD) é matematicamente definido como uma 5-upla.
 
 ::: {#def-afd}
-Um **Autômato Finito Determinístico (AFD)** é uma quíntupla
+Um **Autômato Finito Determinístico (AFD)** é uma 5-upla
 
 $$
-A=(Q,\Sigma,\delta,i,F),
+M=(Q,\Sigma,\delta,q_0,F),
 $$
 
 onde:
@@ -1084,13 +1084,13 @@ onde:
 -   $Q$ é um conjunto finito de **estados** do autômato;
 -   $\Sigma$ é o **alfabeto de entrada**;
 -   $\delta:Q\times\Sigma\rightarrow Q$ é a **função de transição**;
--   $i\in Q$ é o **estado inicial**;
+-   $q_0\in Q$ é o **estado inicial**;
 -   $F\subseteq Q$ é o conjunto de **estados finais**.
 :::
 
-Cada componente da quíntupla possui uma função específica na definição do comportamento do autômato.
+Cada componente da 5-upla possui uma função específica na definição do comportamento do autômato.
 
-O conjunto $E$ contém todos os estados possíveis da máquina. Como se trata de um autômato finito, esse conjunto deve possuir uma quantidade finita de elementos. Por exemplo,
+O conjunto $Q$ contém todos os estados possíveis da máquina. Como se trata de um autômato finito, esse conjunto deve possuir uma quantidade finita de elementos. Por exemplo,
 
 $$
 Q=\{q_0,q_1,q_2\}.
@@ -1108,7 +1108,7 @@ $$
 \delta:Q\times\Sigma\rightarrow Q,
 $$
 
-para cada estado $q\in E$ e cada símbolo $a\in\Sigma$, existe exatamente um estado $p\in E$ tal que
+para cada estado $q\in Q$ e cada símbolo $a\in\Sigma$, existe exatamente um estado $p\in Q$ tal que
 
 $$
 \delta(q,a)=p.
@@ -1116,7 +1116,7 @@ $$
 
 Essa é justamente a característica que diferencia o AFD de modelos não determinísticos: **cada par (estado, símbolo) possui uma única transição definida**.
 
-O estado $i$ representa o estado em que a computação começa. Finalmente, o conjunto $F$ contém os estados que representam uma computação de aceitação. Uma palavra será aceita quando, depois de todos os seus símbolos serem processados, o autômato estiver em algum estado pertencente a $F$.
+O estado $q_0$ representa o estado em que a computação começa. Finalmente, o conjunto $F$ contém os estados que representam uma computação de aceitação. Uma palavra será aceita quando, depois de todos os seus símbolos serem processados, o autômato estiver em algum estado pertencente a $F$.
 
 #### Exemplo de um AFD
 
@@ -1213,7 +1213,7 @@ A função $\delta$ permite determinar apenas o próximo estado do autômato ap�
 Para isso, definimos a **função de transição estendida**, normalmente representada por $\hat{\delta}$.
 
 ::: {#def-transicao-estendida}
-Seja um AFD $A = (Q,\Sigma,\delta,i,F)$. A função de transição estendida para $A$, $\hat{\delta} : Q \times \Sigma^* \rightarrow Q$, definida recursivamente como:
+Seja um AFD $M = (Q,\Sigma,\delta,q_0,F)$. A função de transição estendida para $M$, $\hat{\delta} : Q \times \Sigma^* \rightarrow Q$, definida recursivamente como:
 
 -   $\hat{\delta}(q,\varepsilon) = q$
 
@@ -1261,8 +1261,8 @@ $$
 &=\hat{\delta}(q_0,01)\\
 &=\hat{\delta}(\delta(q_0,0),1)\\
 &=\hat{\delta}(q_0,1)\\
-&=\hat{\delta}(\delta(q_0,1),\epsilon)\\
-&=\hat{\delta}(q_1,\epsilon)\\
+&=\hat{\delta}(\delta(q_0,1),\varepsilon)\\
+&=\hat{\delta}(q_1,\varepsilon)\\
 &=q_1.
 \end{aligned}
 $$
@@ -1284,7 +1284,7 @@ $$
 \vdash
 [q_0,1]
 \vdash
-[q_1,\epsilon].
+[q_1,\varepsilon].
 $$
 
 As duas formas de representação descrevem a mesma computação. A primeira utiliza a função de transição estendida e a segunda explicita cada configuração intermediária do autômato.
@@ -1296,22 +1296,22 @@ A função de transição estendida permite definir a linguagem reconhecida por 
 Seja
 
 $$
-A=(Q,\Sigma,\delta,i,F).
+M=(Q,\Sigma,\delta,q_0,F).
 $$
 
-A palavra $w\in\Sigma^*$ é aceita por $A$ se, e somente se,
+A palavra $w\in\Sigma^*$ é aceita por $M$ se, e somente se,
 
 $$
-\hat{\delta}(i,w)\in F.
+\hat{\delta}(q_0,w)\in F.
 $$
 
-Consequentemente, a linguagem reconhecida por $A$ é dada por
+Consequentemente, a linguagem reconhecida por $M$ é dada por
 
 $$
-L(A)=
+L(M)=
 \{w\in\Sigma^*
 \mid
-\hat{\delta}(i,w)\in F
+\hat{\delta}(q_0,w)\in F
 \}.
 $$
 
@@ -1364,7 +1364,7 @@ Uma versão simplificada do algoritmo pode ser descrita pelo seguinte código ex
 ``` c
 #include <stdio.h>
 // definição do automato
-// M = (Q, Sigma, T, q_0, F)
+// M = (Q, Sigma, delta, q_0, F), com delta representada pela tabela T
 char *estados = "01";
 char *alfabeto = "01";
 int T[2][2] = {0, 1,
@@ -1801,7 +1801,7 @@ A ideia fundamental da minimização é identificar estados que, embora tenham i
 
 **Definição: Equivalência de estados**
 
-Seja $A = (Q, \Sigma, \delta, s, F)$ um AFD. Dois estados $p,q \in Q$ são equivalentes, denotado por $p \equiv q$, se, e somente se, para toda palavra $w \in \Sigma^*$, vale:
+Seja $M = (Q, \Sigma, \delta, q_0, F)$ um AFD. Dois estados $p,q \in Q$ são equivalentes, denotado por $p \equiv q$, se, e somente se, para toda palavra $w \in \Sigma^*$, vale:
 
 $$
 \hat{\delta}(p,w) \in F \iff \hat{\delta}(q,w) \in F
@@ -2074,7 +2074,7 @@ void show()
 int main(void)
 {
     bool changed;
-    // Para AFD = (Q, Sigma, delta, s, F)
+    // Para AFD = (Q, Sigma, delta, q_0, F)
     // 1. Seja marked uma tabela com todos os pares
     //    NÃO ORDENADOS {p, q}, inicialmente desmarcados
     //    ou seja, {p, q} = {q, p}
@@ -2166,15 +2166,15 @@ O **não determinismo** manifesta-se pela possibilidade de, a partir de um mesmo
 Algumas definições de AFN também permitem a existência de **mais de um estado inicial**. Essa possibilidade, entretanto, não será considerada na definição de AFN adotada neste livro, pois ela não é necessária para caracterizar o não determinismo nem altera o poder de reconhecimento do modelo.
 
 ::: {#def-afn}
-Um AFN é uma quíntupla $(Q,\Sigma,$ $\delta,i,F)$, onde:
+Um AFN é uma 5-upla $(Q,\Sigma,\delta,q_0,F)$, onde:
 
 -   $Q$ é o conjunto finito dos estados do autômato;
 
 -   $\Sigma$ é um alfabeto;
 
--   $\delta:Q\times\Sigma_\varepsilon \rightarrow P(Q)$ é a função de transição;
+-   $\delta:Q\times\Sigma_\varepsilon \rightarrow \mathcal{P}(Q)$ é a função de transição, em que $\Sigma_\varepsilon=\Sigma\cup\{\varepsilon\}$ e $\mathcal{P}(Q)$ é o conjunto das partes de $Q$;
 
--   $i \in Q$ é o estado inicial;
+-   $q_0 \in Q$ é o estado inicial;
 
 -   $F \subseteq Q$ é o conjunto de estados finais.
 :::
@@ -2365,7 +2365,7 @@ Entretanto, existe uma importante observação formal. A função de transição
 de um AFN pode ser definida como
 
 $$
-\delta:Q\times(\Sigma\cup\{\varepsilon\})
+\delta:Q\times\Sigma_\varepsilon
 \longrightarrow\mathcal{P}(Q),
 $$
 
@@ -2416,7 +2416,7 @@ Sejam $A$ e $B$ linguagens. As operações regulares de União, Concatenação e
 ::: {#def-expressao-regular}
 Uma ER sobre uma alfabeto $\Sigma$ é definida recursivamente como:
 
-1.  $\emptyset$, $\lambda$ e $a$ para qualquer $a \in \Sigma$ são expressões regulares; tais que ER's denotam, respectivamente, os conjuntos $\emptyset$, $\{\lambda\}$ e $\{a\}$
+1.  $\emptyset$, $\varepsilon$ e $a$ para qualquer $a \in \Sigma$ são expressões regulares; tais que ER's denotam, respectivamente, os conjuntos $\emptyset$, $\{\varepsilon\}$ e $\{a\}$
 
 2.  Se $r$ e $s$ são expressões regulares, então também são expressões regulares $(r+s)$, $(rs)$ e $r^*$; tais ER's denotam, respectivamente, $L(r) \cup L(s)$, $L(r)L(s)$ e $L(r)^*$.
 :::
@@ -2425,7 +2425,7 @@ Alguns exemplos de ER considerando o alfabeto $\Sigma = \{a, b\}$:
 
 1.  a\*ba\* = {$w \in \Sigma^* | w$ contém um único b}
 
-2.  (a + $\lambda$)b = {$w \in \Sigma^* | w$ começa com a ou nada seguido de b}
+2.  (a + $\varepsilon$)b = {$w \in \Sigma^* | w$ começa com a ou nada seguido de b}
 
 3.  a\*b = {$w \in \Sigma^* | w$ contém zero ou mais a´s finalizado por b}
 
@@ -2600,7 +2600,7 @@ $$
 um AFN, em que a função de transição é dada por
 
 $$
-\delta:Q\times(\Sigma\cup\{\varepsilon\})\rightarrow\mathcal{P}(Q).
+\delta:Q\times\Sigma_\varepsilon\rightarrow\mathcal{P}(Q).
 $$
 
 Para um estado $q\in Q$, define-se o **$\varepsilon$-fecho de $q$** como o conjunto de estados que podem ser alcançados a partir de $q$ utilizando **zero ou mais transições $\varepsilon$**:
@@ -2637,15 +2637,15 @@ Portanto, o $\varepsilon$-fecho de um conjunto $R$ contém todos os estados que 
 
 Esse conceito é fundamental na construção do AFD equivalente a um AFN, pois, ao processar um símbolo da entrada, é necessário considerar não apenas os estados alcançados diretamente pelo símbolo, mas também todos os estados que podem ser alcançados posteriormente por meio de transições $\varepsilon$.
 
-Através de $P(Q)$ e $\varepsilon\text{-fecho}(R)$ podemos construir o AFD $M = \{Q', \Sigma, \delta', i', F'\}$ equivalente ao AFN $N = \{Q, \Sigma, \delta, i, F\}$ da seguinte forma:
+Através de $\mathcal{P}(Q)$ e $\varepsilon\text{-fecho}(R)$ podemos construir o AFD $M = (Q', \Sigma, \delta', q_0', F')$ equivalente ao AFN $N = (Q, \Sigma, \delta, q_0, F)$ da seguinte forma:
 
--   $Q' \subseteq P(Q)$.
+-   $Q' \subseteq \mathcal{P}(Q)$.
 
 -   Para $R \in Q'$, $\delta'(R,a) = \bigcup_{r \in R}\varepsilon\text{-fecho}(\delta(r,a))$
 
--   $i = \varepsilon\text{-fecho}(\{i\})$.
+-   $q_0' = \varepsilon\text{-fecho}(\{q_0\})$.
 
--   $F' = \{R \in Q' | R$ contém um estado de aceitação do $AFN \}$
+-   $F' = \{R \in Q' \mid R \cap F \neq \emptyset\}$, isto é, os conjuntos que contêm algum estado de aceitação do AFN
 
 #### Exemplo de conversão de uma expressão regular para um AFD correspondente
 
@@ -3572,7 +3572,7 @@ As estruturas aninhadas das linguagens de programação, como expressões com pa
 
 3.  Sejam $L_1=\{a,ab\}$ e $L_2=\{\varepsilon,b\}$. Determine $L_1L_2$, $L_2L_1$, $L_1^2$ e as cadeias de $L_2^*$ com comprimento menor ou igual a $3$. A concatenação de linguagens é comutativa?
 
-4.  Construa AFDs completos sobre o alfabeto $\{0,1\}$ que reconheçam as linguagens a seguir. Descreva cada autômato pela quíntupla $(Q,\Sigma,\delta,q_0,F)$ e por seu diagrama.
+4.  Construa AFDs completos sobre o alfabeto $\{0,1\}$ que reconheçam as linguagens a seguir. Descreva cada autômato pela 5-upla $(Q,\Sigma,\delta,q_0,F)$ e por seu diagrama.
 
     a.  Cadeias que terminam em $00$.
     b.  Cadeias com uma quantidade par de símbolos $0$ e uma quantidade ímpar de símbolos $1$.

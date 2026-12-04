@@ -471,7 +471,7 @@ $$
 e
 
 $$
-Z \rightarrow y_1Z \mid y_2Z \mid \cdots \mid y_nZ \mid \lambda.
+Z \rightarrow y_1Z \mid y_2Z \mid \cdots \mid y_nZ \mid \varepsilon.
 $$
 
 A transformação preserva a linguagem gerada pela gramática, mas substitui a recursão à esquerda por uma forma de recursão à direita.
@@ -491,7 +491,7 @@ $$
 e
 
 $$
-Z \rightarrow +EZ \mid *EZ \mid \lambda.
+Z \rightarrow +EZ \mid *EZ \mid \varepsilon.
 $$
 
 A nova gramática não apresenta a recursão à esquerda direta existente na gramática original. Essa transformação é particularmente importante para a construção de analisadores sintáticos descendentes, nos quais a eliminação da recursão à esquerda constitui uma etapa de preparação da gramática.
@@ -523,7 +523,7 @@ Os autômatos com pilha possuem poder computacional equivalente às gramáticas 
 Um autômato com pilha pode ser definido formalmente pela 6-upla
 
 $$
-A=(Q,\Sigma,\Gamma,\delta,q_0,F),
+M=(Q,\Sigma,\Gamma,\delta,q_0,F),
 $$
 
 em que:
@@ -546,7 +546,7 @@ Q\times\Sigma_\varepsilon\times\Gamma_\varepsilon
 \mathcal{P}(Q\times\Gamma_\varepsilon).
 $$
 
-O uso de $\Sigma_\varepsilon$ permite que uma transição seja realizada consumindo ou não um símbolo da entrada. Analogamente, $\Gamma_\varepsilon$ permite representar situações em que não há símbolo da pilha sendo consultado ou inserido.
+em que $\Sigma_\varepsilon=\Sigma\cup\{\varepsilon\}$ e $\Gamma_\varepsilon=\Gamma\cup\{\varepsilon\}$. O uso de $\Sigma_\varepsilon$ permite que uma transição seja realizada consumindo ou não um símbolo da entrada. Analogamente, $\Gamma_\varepsilon$ permite representar situações em que não há símbolo da pilha sendo consultado ou inserido.
 
 A presença da pilha acrescenta ao modelo de autômato finito uma forma de memória potencialmente ilimitada. Embora o conjunto de símbolos disponíveis na pilha seja finito, a quantidade de símbolos armazenados pode crescer durante a computação. Essa característica é fundamental para o reconhecimento de diversas linguagens livres de contexto.
 
@@ -699,16 +699,16 @@ A conversão da gramática livre de contexto para o autômatro de pilha correspo
 
 No nó laço estão representadas todas as regras da gramática:
 
-- No laço de q_laço para q_laço estão o empilhamento dos terminais, por exemplo, $a, a \rightarrow \varepsilon$ que significa que quando o autômato de pilha lê o símbolo $a$ ele empilha o símbolo $a$ e não desempilha nada ($\varepsilon$). Nesta transição estão as regras unitária também, como $S \rightarrow c$, representado como operação de pilha $\varepsilon, S \rightarrow c$.
-- Nas transições q_laço $\rightarrow$ q4 $\rightarrow$ q_laço, estão as operações de pilha correspondentes a regra $X \rightarrow aX$.
-- E nas transições q_laço $\rightarrow$ q2 $\rightarrow$ q3 $\rightarrow$ q_laço, estão as operações de pilha correspondentes a regra $S \rightarrow aXb$.
+- No laço de $q_{\text{laço}}$ para $q_{\text{laço}}$ estão as transições de desempilhamento dos terminais, por exemplo, $a, a \rightarrow \varepsilon$, que significa que, quando o autômato de pilha lê o símbolo $a$ da entrada e há $a$ no topo da pilha, ele desempilha $a$ e não empilha nada ($\varepsilon$). Nesta transição estão as regras unitária também, como $S \rightarrow c$, representado como operação de pilha $\varepsilon, S \rightarrow c$.
+- Nas transições $q_{\text{laço}} \rightarrow q_4 \rightarrow q_{\text{laço}}$, estão as operações de pilha correspondentes a regra $X \rightarrow aX$.
+- E nas transições $q_{\text{laço}} \rightarrow q_2 \rightarrow q_3 \rightarrow q_{\text{laço}}$, estão as operações de pilha correspondentes a regra $S \rightarrow aXb$.
 
 #### Construção de uma GLC a partir de um autômato com pilha
 
 A transformação inversa também é possível. Considere um autômato com pilha
 
 $$
-P=(Q,\Sigma,\Gamma,\delta,q_0,\{q_{\mathrm{aceita}}\}).
+M=(Q,\Sigma,\Gamma,\delta,q_0,\{q_{\mathrm{aceita}}\}).
 $$
 
 Pode-se construir uma gramática
@@ -1044,30 +1044,30 @@ Para construção de Analisadores LL(k), são necessárias duas funções sobre 
 
 #### Função $FIRST$
 
-A função $FIRST$ determina quais símbolos terminais podem aparecer como primeiro símbolo de uma cadeia derivada a partir de um determinado símbolo da gramática. Além dos terminais, o conjunto $FIRST$ pode conter o símbolo $\lambda$, indicando que o símbolo analisado pode derivar a cadeia vazia. O cálculo deve ser realizado para todos os símbolos da gramática e repetido até que nenhum novo elemento possa ser acrescentado a qualquer conjunto $FIRST$.
+A função $FIRST$ determina quais símbolos terminais podem aparecer como primeiro símbolo de uma cadeia derivada a partir de um determinado símbolo da gramática. Além dos terminais, o conjunto $FIRST$ pode conter o símbolo $\varepsilon$, indicando que o símbolo analisado pode derivar a cadeia vazia. O cálculo deve ser realizado para todos os símbolos da gramática e repetido até que nenhum novo elemento possa ser acrescentado a qualquer conjunto $FIRST$.
 
 Inicialmente, considere um símbolo $X$ que seja terminal. Nesse caso, o primeiro símbolo de uma cadeia iniciada por $X$ é necessariamente o próprio $X$. Portanto, seu conjunto $FIRST$ é formado exclusivamente pelo próprio símbolo terminal, isto é, $FIRST(X)=\{X\}$. Por exemplo, se $a$ é um terminal da gramática, então $FIRST(a)=\{a\}$.
 
-Para um símbolo $X$ que seja não terminal, é necessário analisar cada uma das produções que possuem $X$ como lado esquerdo. Considere, por exemplo, uma produção da forma $X\rightarrow Y_1Y_2\ldots Y_k$, em que $k\geq1$. O primeiro símbolo que pode ser produzido a partir de $X$ depende inicialmente de $Y_1$. Assim, todos os terminais pertencentes a $FIRST(Y_1)$, exceto $\lambda$, devem ser acrescentados a $FIRST(X)$.
+Para um símbolo $X$ que seja não terminal, é necessário analisar cada uma das produções que possuem $X$ como lado esquerdo. Considere, por exemplo, uma produção da forma $X\rightarrow Y_1Y_2\ldots Y_k$, em que $k\geq1$. O primeiro símbolo que pode ser produzido a partir de $X$ depende inicialmente de $Y_1$. Assim, todos os terminais pertencentes a $FIRST(Y_1)$, exceto $\varepsilon$, devem ser acrescentados a $FIRST(X)$.
 
-Entretanto, existe uma situação que exige uma análise adicional. Se $\lambda$ pertence a $FIRST(Y_1)$, significa que $Y_1$ pode desaparecer durante a derivação, produzindo a cadeia vazia. Nesse caso, o primeiro símbolo da cadeia derivada de $X$ poderá vir de $Y_2$. Portanto, os elementos de $FIRST(Y_2)$, exceto $\lambda$, também devem ser acrescentados a $FIRST(X)$. Esse processo continua sucessivamente: se $\lambda$ pertence a $FIRST(Y_2)$, deve-se considerar $Y_3$, e assim por diante.
+Entretanto, existe uma situação que exige uma análise adicional. Se $\varepsilon$ pertence a $FIRST(Y_1)$, significa que $Y_1$ pode desaparecer durante a derivação, produzindo a cadeia vazia. Nesse caso, o primeiro símbolo da cadeia derivada de $X$ poderá vir de $Y_2$. Portanto, os elementos de $FIRST(Y_2)$, exceto $\varepsilon$, também devem ser acrescentados a $FIRST(X)$. Esse processo continua sucessivamente: se $\varepsilon$ pertence a $FIRST(Y_2)$, deve-se considerar $Y_3$, e assim por diante.
 
-De maneira geral, para uma produção $X\rightarrow Y_1Y_2\ldots Y_k$, um terminal $a$ deve ser acrescentado a $FIRST(X)$ se $a$ pertence a $FIRST(Y_i)$ para algum $i$, desde que todos os símbolos anteriores $Y_1,\ldots,Y_{i-1}$ possam derivar $\lambda$. Em outras palavras, para que um símbolo pertencente a $FIRST(Y_i)$ possa ser o primeiro símbolo derivado de $X$, todos os símbolos que o precedem na produção precisam ter a possibilidade de desaparecer.
+De maneira geral, para uma produção $X\rightarrow Y_1Y_2\ldots Y_k$, um terminal $a$ deve ser acrescentado a $FIRST(X)$ se $a$ pertence a $FIRST(Y_i)$ para algum $i$, desde que todos os símbolos anteriores $Y_1,\ldots,Y_{i-1}$ possam derivar $\varepsilon$. Em outras palavras, para que um símbolo pertencente a $FIRST(Y_i)$ possa ser o primeiro símbolo derivado de $X$, todos os símbolos que o precedem na produção precisam ter a possibilidade de desaparecer.
 
-Há ainda um caso especial quando todos os símbolos da produção podem derivar $\lambda$. Se $\lambda$ pertence a $FIRST(Y_j)$ para todo $j=1,2,\ldots,k$, então toda a sequência $Y_1Y_2\ldots Y_k$ pode derivar a cadeia vazia. Consequentemente, $\lambda$ deve ser acrescentado a $FIRST(X)$. Por exemplo, se $X\rightarrow ABC$ e $\lambda\in FIRST(A)$, $\lambda\in FIRST(B)$ e $\lambda\in FIRST(C)$, então $\lambda\in FIRST(X)$.
+Há ainda um caso especial quando todos os símbolos da produção podem derivar $\varepsilon$. Se $\varepsilon$ pertence a $FIRST(Y_j)$ para todo $j=1,2,\ldots,k$, então toda a sequência $Y_1Y_2\ldots Y_k$ pode derivar a cadeia vazia. Consequentemente, $\varepsilon$ deve ser acrescentado a $FIRST(X)$. Por exemplo, se $X\rightarrow ABC$ e $\varepsilon\in FIRST(A)$, $\varepsilon\in FIRST(B)$ e $\varepsilon\in FIRST(C)$, então $\varepsilon\in FIRST(X)$.
 
-Finalmente, quando existe diretamente uma produção da forma $X\rightarrow\lambda$, o símbolo $X$ pode produzir a cadeia vazia sem a necessidade de realizar qualquer outra derivação. Nesse caso, $\lambda$ deve ser acrescentado imediatamente ao conjunto $FIRST(X)$.
+Finalmente, quando existe diretamente uma produção da forma $X\rightarrow\varepsilon$, o símbolo $X$ pode produzir a cadeia vazia sem a necessidade de realizar qualquer outra derivação. Nesse caso, $\varepsilon$ deve ser acrescentado imediatamente ao conjunto $FIRST(X)$.
 
-O cálculo de $FIRST$ é, portanto, iterativo. Os conjuntos são inicialmente construídos a partir dos terminais e das produções que permitem derivar $\lambda$. Em seguida, as produções são examinadas repetidamente para propagar os símbolos terminais e $\lambda$ entre os conjuntos $FIRST$. O processo termina quando uma nova passagem por todas as produções não acrescenta nenhum elemento a nenhum conjunto. Nesse momento, diz-se que os conjuntos $FIRST$ atingiram um ponto fixo, e seus conteúdos representam todos os possíveis primeiros símbolos das cadeias que podem ser derivadas a partir dos símbolos da gramática.
+O cálculo de $FIRST$ é, portanto, iterativo. Os conjuntos são inicialmente construídos a partir dos terminais e das produções que permitem derivar $\varepsilon$. Em seguida, as produções são examinadas repetidamente para propagar os símbolos terminais e $\varepsilon$ entre os conjuntos $FIRST$. O processo termina quando uma nova passagem por todas as produções não acrescenta nenhum elemento a nenhum conjunto. Nesse momento, diz-se que os conjuntos $FIRST$ atingiram um ponto fixo, e seus conteúdos representam todos os possíveis primeiros símbolos das cadeias que podem ser derivadas a partir dos símbolos da gramática.
 
 :::{.callout-note title = "Resumo do Cálculo de FIRST"}
 Para calcular $FIRST$ de todos os simbolos $X$ de uma gramática, execute as seguintes regras até que nenhum novo símbolo possa ser acrescentado a qualquer conjunto $FIRST$.
 
 1.  Se $X$ é um símbolo terminal, então $FIRST(X) = \{X\}$
 
-2.  Se $X$ é um não-terminal e $X\rightarrow Y_1Y_2...Y_k$ é uma regra de produção para algum $k \geq 1$, então acrescente $a$ a $FIRST(X)$ se, para algum $i$, $a$ estiver em $FIRST(Y_i)$, e $\lambda$ estiver em todos os $FIRST(Y_1),...,FIRST(Y_{i-1})$. Se $\lambda$ está em $FIRST(Y_j)$ para todo $j=1,2,...,k$, então adicione $\lambda$ a $FIRST(X)$.
+2.  Se $X$ é um não-terminal e $X\rightarrow Y_1Y_2...Y_k$ é uma regra de produção para algum $k \geq 1$, então acrescente $a$ a $FIRST(X)$ se, para algum $i$, $a$ estiver em $FIRST(Y_i)$, e $\varepsilon$ estiver em todos os $FIRST(Y_1),...,FIRST(Y_{i-1})$. Se $\varepsilon$ está em $FIRST(Y_j)$ para todo $j=1,2,...,k$, então adicione $\varepsilon$ a $FIRST(X)$.
 
-3.  Se $X \rightarrow \lambda$ é um regra de produção, então acrescente $\lambda$ a $FIRST(X)$
+3.  Se $X \rightarrow \varepsilon$ é um regra de produção, então acrescente $\varepsilon$ a $FIRST(X)$
 :::
 
 #### Função $FOLLOW$
@@ -1082,7 +1082,7 @@ $$
 
 O marcador $\#$ representa o fim da entrada e é considerado como estando após toda a sentença durante o processo de análise. Portanto, quando o analisador sintático alcançar o final da cadeia de entrada, esse marcador permite identificar que não existem mais símbolos a serem processados.
 
-Considere agora uma produção da forma $A\rightarrow\alpha B\beta$, na qual $B$ é um não terminal e $\beta$ representa a sequência de símbolos que aparece imediatamente após $B$. Nesse caso, todos os símbolos de $FIRST(\beta)$, com exceção de $\lambda$, devem ser acrescentados a $FOLLOW(B)$. Isso ocorre porque qualquer terminal que possa iniciar uma cadeia derivada de $\beta$ poderá aparecer imediatamente depois de $B$ durante uma derivação.
+Considere agora uma produção da forma $A\rightarrow\alpha B\beta$, na qual $B$ é um não terminal e $\beta$ representa a sequência de símbolos que aparece imediatamente após $B$. Nesse caso, todos os símbolos de $FIRST(\beta)$, com exceção de $\varepsilon$, devem ser acrescentados a $FOLLOW(B)$. Isso ocorre porque qualquer terminal que possa iniciar uma cadeia derivada de $\beta$ poderá aparecer imediatamente depois de $B$ durante uma derivação.
 
 Por exemplo, considere a produção:
 
@@ -1090,9 +1090,9 @@ $$
 A\rightarrow \alpha Bcd
 $$
 
-Como a sequência que sucede $B$ começa pelo terminal $c$, temos $c\in FIRST(cd)$. Consequentemente, $c$ deve ser incluído em $FOLLOW(B)$. O mesmo princípio se aplica quando $\beta$ é formada por vários símbolos e seu primeiro símbolo pode desaparecer por derivação de $\lambda$.
+Como a sequência que sucede $B$ começa pelo terminal $c$, temos $c\in FIRST(cd)$. Consequentemente, $c$ deve ser incluído em $FOLLOW(B)$. O mesmo princípio se aplica quando $\beta$ é formada por vários símbolos e seu primeiro símbolo pode desaparecer por derivação de $\varepsilon$.
 
-Existe ainda uma situação importante quando a sequência $\beta$ pode derivar $\lambda$. Considere novamente uma produção da forma $A\rightarrow\alpha B\beta$. Se $\lambda\in FIRST(\beta)$, então $\beta$ pode desaparecer durante a derivação. Nesse caso, os símbolos que podem aparecer depois de $A$ também podem aparecer imediatamente depois de $B$. Portanto, todos os elementos de $FOLLOW(A)$ devem ser acrescentados a $FOLLOW(B)$.
+Existe ainda uma situação importante quando a sequência $\beta$ pode derivar $\varepsilon$. Considere novamente uma produção da forma $A\rightarrow\alpha B\beta$. Se $\varepsilon\in FIRST(\beta)$, então $\beta$ pode desaparecer durante a derivação. Nesse caso, os símbolos que podem aparecer depois de $A$ também podem aparecer imediatamente depois de $B$. Portanto, todos os elementos de $FOLLOW(A)$ devem ser acrescentados a $FOLLOW(B)$.
 
 O mesmo raciocínio se aplica quando $B$ aparece no final da produção, isto é, em uma produção da forma $A\rightarrow\alpha B$. Como não existe nenhum símbolo depois de $B$ nessa produção, tudo aquilo que pode aparecer depois de $A$ também poderá aparecer depois de $B$. Assim, os elementos de $FOLLOW(A)$ devem ser incluídos em $FOLLOW(B)$.
 
@@ -1108,13 +1108,13 @@ $$
 \#\in FOLLOW(S)
 $$
 
-Para uma produção $A\rightarrow\alpha B\beta$, todos os símbolos de $FIRST(\beta)$, exceto $\lambda$, são acrescentados a $FOLLOW(B)$:
+Para uma produção $A\rightarrow\alpha B\beta$, todos os símbolos de $FIRST(\beta)$, exceto $\varepsilon$, são acrescentados a $FOLLOW(B)$:
 
 $$
-FIRST(\beta)-\{\lambda\}\subseteq FOLLOW(B)
+FIRST(\beta)-\{\varepsilon\}\subseteq FOLLOW(B)
 $$
 
-Se $\beta$ puder derivar $\lambda$, ou se $B$ estiver no final da produção, os símbolos de $FOLLOW(A)$ também devem ser acrescentados a $FOLLOW(B)$:
+Se $\beta$ puder derivar $\varepsilon$, ou se $B$ estiver no final da produção, os símbolos de $FOLLOW(A)$ também devem ser acrescentados a $FOLLOW(B)$:
 
 $$
 FOLLOW(A)\subseteq FOLLOW(B)
@@ -1127,9 +1127,9 @@ Para calcular $FOLLOW$ de todos os simbolos NÃO-TERMINAIS $S$ de uma gramática
 
 1.  Coloque $\#$ em $FOLLOW(S)$, onde $S$ é o símbolo inicial da gramática e $\#$ é o marcador de fim de sentença, que é incluido antes da avaliação da sentença.
 
-2.  Se houver uma produção $A \rightarrow \alpha B \beta$, então tudo que está em $FIRST(\beta)$ exceto $\lambda$, deve estar em $FOLLOW(B)$.
+2.  Se houver uma produção $A \rightarrow \alpha B \beta$, então tudo que está em $FIRST(\beta)$ exceto $\varepsilon$, deve estar em $FOLLOW(B)$.
 
-3.  Se houver uma produção $A \rightarrow \alpha B$ ou $A \rightarrow \alpha B \beta$, onde $FIRST(\beta)$ contém $\lambda$, então inclua $FOLLOW(A)$ em $FOLLOW(B)$.
+3.  Se houver uma produção $A \rightarrow \alpha B$ ou $A \rightarrow \alpha B \beta$, onde $FIRST(\beta)$ contém $\varepsilon$, então inclua $FOLLOW(A)$ em $FOLLOW(B)$.
 :::
 
 [**Exemplo:**]{.underline}
@@ -1138,11 +1138,11 @@ Considere a seguinte gramática:
 
   $E \rightarrow TE^{'}$
 
-  $E^{'} \rightarrow +TE^{'} | \lambda$
+  $E^{'} \rightarrow +TE^{'} | \varepsilon$
   
   $T \rightarrow FT^{'}$
   
-  $T^{'} \rightarrow *FT^{'} | \lambda$
+  $T^{'} \rightarrow *FT^{'} | \varepsilon$
   
   $F \rightarrow a | (E)$
 
@@ -1151,9 +1151,9 @@ Considere a seguinte gramática:
 |   | FIRST | FOLLOW |
 |---|:-----:|:------:|
 | $E$ | $\{(, a\}$ | $\{), \#\}$ |
-| $E'$ | $\{+, \lambda\}$ | $\{), \#\}$ |
+| $E'$ | $\{+, \varepsilon\}$ | $\{), \#\}$ |
 | $T$ | $\{(, a\}$ | $\{+, ), \#\}$ |
-| $T'$ | $\{*, \lambda\}$ | $\{+, ), \#\}$ |
+| $T'$ | $\{*, \varepsilon\}$ | $\{+, ), \#\}$ |
 | $F$ | $\{(, a\}$ | $\{*, +, ), \#\}$ |
 
 
@@ -1161,13 +1161,13 @@ Considere a seguinte gramática:
 
 A construção da **tabela de análise preditiva LL(1)** constitui uma etapa fundamental para a implementação de um analisador sintático descendente preditivo. A tabela estabelece, para cada combinação entre um **não terminal da gramática** e um **terminal da entrada**, qual produção deve ser utilizada durante a análise. Dessa forma, o analisador pode determinar a produção a ser aplicada sem realizar retrocesso ou testar diferentes alternativas.
 
-A construção da tabela utiliza diretamente as informações obtidas pelos conjuntos **$FIRST$** e **$FOLLOW$** da gramática. O conjunto $FIRST$ permite identificar quais terminais podem iniciar uma cadeia derivada a partir do lado direito de uma produção. Já o conjunto $FOLLOW$ é utilizado quando essa cadeia pode derivar a palavra vazia $\lambda$, indicando que a produção pode ser escolhida com base no símbolo que aparece imediatamente após o não terminal analisado.
+A construção da tabela utiliza diretamente as informações obtidas pelos conjuntos **$FIRST$** e **$FOLLOW$** da gramática. O conjunto $FIRST$ permite identificar quais terminais podem iniciar uma cadeia derivada a partir do lado direito de uma produção. Já o conjunto $FOLLOW$ é utilizado quando essa cadeia pode derivar a palavra vazia $\varepsilon$, indicando que a produção pode ser escolhida com base no símbolo que aparece imediatamente após o não terminal analisado.
 
 Considere uma produção $A\rightarrow\alpha$. Inicialmente, devem ser considerados todos os terminais pertencentes a $FIRST(\alpha)$. Para cada terminal $a\in FIRST(\alpha)$, a produção $A\rightarrow\alpha$ é inserida na posição $T[A,a]$ da tabela. Isso significa que, quando o analisador estiver considerando o não terminal $A$ e o próximo símbolo da entrada for $a$, a produção $A\rightarrow\alpha$ poderá ser utilizada.
 
-Entretanto, existe uma situação particular quando $\alpha$ pode derivar a palavra vazia. Nesse caso, $\lambda\in FIRST(\alpha)$, e não existe necessariamente um terminal de $FIRST(\alpha)$ que determine diretamente a escolha da produção. A decisão passa então a depender dos símbolos que podem aparecer imediatamente depois de $A$. Por isso, para cada terminal $b\in FOLLOW(A)$, a produção $A\rightarrow\alpha$ é inserida na posição $T[A,b]$.
+Entretanto, existe uma situação particular quando $\alpha$ pode derivar a palavra vazia. Nesse caso, $\varepsilon\in FIRST(\alpha)$, e não existe necessariamente um terminal de $FIRST(\alpha)$ que determine diretamente a escolha da produção. A decisão passa então a depender dos símbolos que podem aparecer imediatamente depois de $A$. Por isso, para cada terminal $b\in FOLLOW(A)$, a produção $A\rightarrow\alpha$ é inserida na posição $T[A,b]$.
 
-Assim, a construção da tabela pode ser entendida como uma combinação das informações fornecidas por $FIRST$ e $FOLLOW$: **$FIRST$** determina os terminais que podem iniciar a derivação do lado direito da produção, enquanto **$FOLLOW$** determina os terminais que permitem selecionar uma produção quando seu lado direito pode desaparecer por meio de uma derivação para $\lambda$.
+Assim, a construção da tabela pode ser entendida como uma combinação das informações fornecidas por $FIRST$ e $FOLLOW$: **$FIRST$** determina os terminais que podem iniciar a derivação do lado direito da produção, enquanto **$FOLLOW$** determina os terminais que permitem selecionar uma produção quando seu lado direito pode desaparecer por meio de uma derivação para $\varepsilon$.
 
 O algoritmo percorre todas as produções da gramática e preenche progressivamente as células da tabela. Ao final do processo, cada célula $T[A,a]$ indica a produção que deve ser utilizada quando o topo da pilha contém o não terminal $A$ e o próximo símbolo da entrada é o terminal $a$. Para uma gramática LL(1), cada célula da tabela deve conter **no máximo uma produção**. Caso duas ou mais produções diferentes sejam inseridas na mesma célula, existe um conflito, indicando que a gramática não possui uma tabela de análise preditiva LL(1) determinística para aquela situação.
 
@@ -1175,9 +1175,9 @@ O algoritmo percorre todas as produções da gramática e preenche progressivame
 
 Para cada produção $A\rightarrow\alpha$ da gramática, são aplicadas as seguintes regras:
 
-1. Para cada terminal $a\in FIRST(\alpha)$, **exceto $\lambda$**, adiciona-se a produção $A\rightarrow\alpha$ à posição $T[A,a]$.
+1. Para cada terminal $a\in FIRST(\alpha)$, **exceto $\varepsilon$**, adiciona-se a produção $A\rightarrow\alpha$ à posição $T[A,a]$.
 
-2. Se $\lambda\in FIRST(\alpha)$, então, para cada terminal $b\in FOLLOW(A)$, adiciona-se a produção $A\rightarrow\alpha$ à posição $T[A,b]$.
+2. Se $\varepsilon\in FIRST(\alpha)$, então, para cada terminal $b\in FOLLOW(A)$, adiciona-se a produção $A\rightarrow\alpha$ à posição $T[A,b]$.
 
 Dessa maneira, a tabela fornece ao analisador uma forma direta de selecionar a produção adequada a partir de apenas dois elementos: **o não terminal que está no topo da pilha e o próximo terminal da entrada**. Isso caracteriza o princípio fundamental da análise **LL(1)**: a entrada é lida da esquerda para a direita, produz-se uma derivação mais à esquerda e utiliza-se apenas **um símbolo de antecipação** (*lookahead*) para determinar a produção a ser aplicada.
 
@@ -1186,9 +1186,9 @@ A tabela LL(1) preditiva para a gramática de expressões sem recursão à esque
 |   | $a$ | $+$ | $*$ | $($ | $)$ | $\#$ |
 |:--:|:---:|:---:|:---:|:---:|:---:|:---:|
 | $E$ | $E \rightarrow TE'$ |  |  | $E \rightarrow TE'$ |  |  |
-| $E'$ |  | $E' \rightarrow +TE'$ |  |  | $E' \rightarrow \lambda$ | $E' \rightarrow \lambda$ |
+| $E'$ |  | $E' \rightarrow +TE'$ |  |  | $E' \rightarrow \varepsilon$ | $E' \rightarrow \varepsilon$ |
 | $T$ | $T \rightarrow FT'$ |  |  | $T \rightarrow FT'$ |  |  |
-| $T'$ |  | $T' \rightarrow \lambda$ | $T' \rightarrow *FT'$ |  | $T' \rightarrow \lambda$ | $T' \rightarrow \lambda$ |
+| $T'$ |  | $T' \rightarrow \varepsilon$ | $T' \rightarrow *FT'$ |  | $T' \rightarrow \varepsilon$ | $T' \rightarrow \varepsilon$ |
 | $F$ | $F \rightarrow a$ |  |  | $F \rightarrow (E)$ |  |  |
 
 : Tabela de análise preditiva LL(1) {#tbl-tabela-ll1}
@@ -1254,7 +1254,7 @@ $$
 Após o reconhecimento do segundo $a$, o próximo símbolo da entrada é `)`. Como $)$ pertence a $FOLLOW(E')$, a tabela preditiva determina a utilização da produção:
 
 $$
-E'\rightarrow\lambda.
+E'\rightarrow\varepsilon.
 $$
 
 Dessa forma, o conteúdo entre parênteses é concluído, resultando em:
@@ -1275,16 +1275,16 @@ $$
 F\rightarrow a.
 $$
 
-Depois do reconhecimento do último $a$, o próximo símbolo é o marcador de fim de sentença $\#$. Nesse caso, tanto $T'$ quanto $E'$ podem ser substituídos por $\lambda$, utilizando as produções:
+Depois do reconhecimento do último $a$, o próximo símbolo é o marcador de fim de sentença $\#$. Nesse caso, tanto $T'$ quanto $E'$ podem ser substituídos por $\varepsilon$, utilizando as produções:
 
 $$
-T'\rightarrow\lambda
+T'\rightarrow\varepsilon
 $$
 
 e
 
 $$
-E'\rightarrow\lambda.
+E'\rightarrow\varepsilon.
 $$
 
 A derivação é concluída quando todos os símbolos não terminais são eliminados e toda a entrada é reconhecida. Assim, obtém-se:
@@ -1304,7 +1304,7 @@ Uma gramática G não recursiva à esquerda é LL(1)se e somente se, sempre que 
 
 2.  no máximo um dos dois, $\alpha$ ou $\beta$, deriva a palavra vazia; e
 
-3.  se $\beta \overset{*}{\Rightarrow} \lambda$, então a interseção de $FIRST(\alpha)$ e $FOLLOW(A)$ é vazia;
+3.  se $\beta \overset{*}{\Rightarrow} \varepsilon$, então a interseção de $FIRST(\alpha)$ e $FOLLOW(A)$ é vazia;
 :::
 
 ### Análise sintática LR
@@ -3465,7 +3465,7 @@ programa
 cabecalho
   &\rightarrow T\_PROGRAMA \quad T\_IDENTIF \\
 variaveis
-  &\rightarrow \lambda \\
+  &\rightarrow \varepsilon \\
   &\mid declaracao\_variaveis \\[3pt]
 declaracao\_variaveis
   &\rightarrow tipo \quad lista\_variaveis \quad
@@ -3486,7 +3486,7 @@ $$
 \begin{aligned}
 lista\_comandos
   &\rightarrow comando \quad lista\_comandos \\
-  &\mid \lambda \\[3pt]
+  &\mid \varepsilon \\[3pt]
 comando
   &\rightarrow entrada\_saida \\
   &\mid repeticao \\
