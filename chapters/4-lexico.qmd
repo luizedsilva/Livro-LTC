@@ -2273,7 +2273,19 @@ Alguns exemplos de ER considerando o alfabeto $\Sigma = \{a, b\}$:
 A classe das linguagens regulares é fechada em relação às operações de união, concatenação e fecho de Kleene.
 :::
 
-O fechamento sob a união já foi demonstrado na @sec-fechamento-uniao, por meio do produto de AFDs. As construções a seguir fornecem uma demonstração alternativa, com AFNs, que se estende naturalmente à concatenação e ao fecho de Kleene.
+::: {.proof}
+Sejam $L(A)$ e $L(B)$ linguagens regulares, reconhecidas pelos AFNs $A$ e $B$ (todo AFD é, em particular, um AFN), cujos conjuntos de estados são disjuntos. Basta construir AFNs para $L(A)\cup L(B)$, $L(A)L(B)$ e $L(A)^*$, pois, pelo @thm-afn-afd, demonstrado na próxima seção, todo AFN possui um AFD equivalente. Em cada construção, criam-se um novo estado inicial $q_i$ e um novo estado final $q_f$, único estado final do resultado, e os estados finais originais deixam de ser finais.
+
+- **União** (@fig-uniao-vieira): $q_i$ tem transições $\varepsilon$ para os estados iniciais de $A$ e de $B$, e os antigos estados finais de ambos têm transições $\varepsilon$ para $q_f$. Toda computação que aceita $w$ escolhe, na primeira transição, um dos dois autômatos e o percorre de seu estado inicial até um de seus estados finais. Assim, $w$ é aceita se, e somente se, $w\in L(A)$ ou $w\in L(B)$.
+
+- **Concatenação** (@fig-concatena-vieira): $q_i$ tem uma transição $\varepsilon$ para o estado inicial de $A$; os antigos estados finais de $A$ têm transições $\varepsilon$ para o estado inicial de $B$; e os antigos estados finais de $B$ têm transições $\varepsilon$ para $q_f$. Como a única passagem de $A$ para $B$ ocorre a partir de um estado final de $A$, toda computação que aceita $w$ lê um prefixo $x$ percorrendo $A$ até um estado final e o sufixo restante $y$ percorrendo $B$ até um estado final. Logo, $w$ é aceita se, e somente se, $w=xy$ com $x\in L(A)$ e $y\in L(B)$.
+
+- **Fecho de Kleene** (@fig-kleene-vieira): $q_i$ tem transições $\varepsilon$ para o estado inicial de $A$ e para $q_f$; os antigos estados finais de $A$ têm transições $\varepsilon$ para $q_f$; e $q_f$ tem uma transição $\varepsilon$ de volta para $q_i$. A transição de $q_i$ para $q_f$ garante a aceitação de $\varepsilon$. Cada volta pelo ciclo $q_i\to A\to q_f\to q_i$ lê uma cadeia de $L(A)$. Portanto, $w$ é aceita se, e somente se, $w=w_1w_2\cdots w_k$, com $k\geq0$ e cada $w_i\in L(A)$, isto é, $w\in L(A)^*$.
+
+Em cada caso, obtém-se um AFN que reconhece a linguagem desejada. Logo, as três linguagens são regulares.
+:::
+
+O fechamento sob a união já foi demonstrado na @sec-fechamento-uniao, por meio do produto de AFDs. As construções usadas na demonstração acima, que se estendem naturalmente à concatenação e ao fecho de Kleene, são detalhadas a seguir.
 
 A construção de autômatos finitos não determinísticos (AFNs) a partir de expressões regulares pode ser realizada de forma incremental, combinando autômatos menores por meio de operações sobre linguagens. Neste processo, cada operação é representada por uma estrutura de estados e transições que permite construir um AFN equivalente à expressão regular considerada [@vieira; @sipser].
 
@@ -2355,12 +2367,12 @@ A tabela a seguir resume as construções da variante com menos estados.
 ### Conversão de AFN para AFD
 
 ::: {#thm-afn-afd}
-Para todo Autômato Finito Não Determinístico existe um Autômato Finito Determinístico correspondente.
+Para todo autômato finito não determinístico, existe um autômato finito determinístico equivalente.
 :::
 
-A demonstração pode ser realizada através da simulação da execução em paralelo da computação do AFN [@rabin; @vieira; @lewis; @sipser].
+A ideia da demonstração é simular, em paralelo, todas as computações possíveis do AFN [@rabin; @vieira; @lewis; @sipser].
 
-Basicamente, ao invés de mudar para um único estado a cada transição, no AFN poderemos nos deslocar para um conjunto de estados possíveis, dado o não determinismo de algumas transições.
+Basicamente, em vez de mudar para um único estado a cada transição, no AFN poderemos nos deslocar para um conjunto de estados possíveis, dado o não determinismo de algumas transições.
 
 Como visto anteriormente, um conjunto com $k$ elementos possui $2^k$ subconjuntos. Assim, para um conjunto de estados
 
@@ -2437,7 +2449,22 @@ Através de $\mathcal{P}(Q)$ e $\varepsilon\text{-fecho}(R)$ podemos construir o
 
 -   $q_0' = \varepsilon\text{-fecho}(\{q_0\})$.
 
--   $F' = \{R \in Q' \mid R \cap F \neq \emptyset\}$, isto é, os conjuntos que contêm algum estado final do AFN
+-   $F' = \{R \in Q' \mid R \cap F \neq \emptyset\}$, isto é, os conjuntos que contêm algum estado final do AFN.
+
+A correção dessa construção demonstra o @thm-afn-afd.
+
+::: {.proof}
+Seja $N=(Q,\Sigma,\delta,q_0,F)$ um AFN e seja $M$ o AFD construído acima. Mostramos, por indução no comprimento de $w\in\Sigma^*$, que $\hat{\delta}'(q_0',w)$ é exatamente o conjunto dos estados em que $N$ pode estar após ler $w$, incluindo os alcançados por transições $\varepsilon$.
+
+**Passo base.** Para $w=\varepsilon$, temos $\hat{\delta}'(q_0',\varepsilon)=q_0'=\varepsilon\text{-fecho}(\{q_0\})$, que é o conjunto dos estados alcançáveis a partir de $q_0$ sem consumir símbolos.
+
+**Passo indutivo.** Seja $w=xa$, com $a\in\Sigma$, e suponha que $R=\hat{\delta}'(q_0',x)$ seja o conjunto dos estados em que $N$ pode estar após ler $x$. Após ler $xa$, $N$ pode estar em qualquer estado obtido a partir de algum $r\in R$ por uma transição com $a$, seguida de zero ou mais transições $\varepsilon$. Esse conjunto é
+$$
+\bigcup_{r\in R}\varepsilon\text{-fecho}(\delta(r,a))=\delta'(R,a)=\hat{\delta}'(q_0',xa).
+$$
+
+Assim, $N$ aceita $w$ se, e somente se, algum estado em que $N$ pode estar após ler $w$ é final, isto é, se, e somente se, $\hat{\delta}'(q_0',w)\cap F\neq\emptyset$, o que equivale a $\hat{\delta}'(q_0',w)\in F'$. Logo, $L(M)=L(N)$. Como $Q'\subseteq\mathcal{P}(Q)$ é finito e $\delta'$ associa a cada par $(R,a)$ um único estado, $M$ é um AFD.
+:::
 
 #### Exemplo de conversão de uma expressão regular para um AFD correspondente
 
