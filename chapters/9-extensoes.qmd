@@ -367,7 +367,7 @@ O registro é uma estrutura de dados heterogênea, formada por um conjunto de va
     ```
     programa registro1
     def                       //  Representacao      Memoria
-      inteiro a               //   y              +-------+
+      inteiro a               //   y               +-------+
       logico b                //  +---------+    0 |       | x
     fimdef c                  //  | x       |      +-------+
                               //  | +-----+ |    1 |       | a  | x  | y
