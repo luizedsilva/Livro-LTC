@@ -327,7 +327,7 @@ A implementação pode seguir uma sequência incremental:
 5. Organizar variáveis locais e registros de ativação para permitir chamadas recursivas.
 6. Incorporar passagem por referência e, se necessário, mecanismos de acesso a escopos externos.
 
-A MVS precisará oferecer instruções ou mecanismos equivalentes para preservar o endereço de retorno, transferir o controle para o subprograma e restaurar a execução do chamador. Se o conjunto de instruções atual não oferecer esses recursos, será necessário ampliá-lo ou implementar uma convenção de chamada usando as instruções existentes.
+A MVS precisa oferecer instruções para preservar o endereço de retorno, transferir o controle para o subprograma e restaurar a execução do chamador. Como o conjunto de instruções apresentado no @sec-maquinas não oferece esses recursos, a máquina virtual é ampliada na seção seguinte com as instruções necessárias.
 
 A pilha de execução, a árvore de ativação e o registro de ativação descrevem aspectos complementares desse processo. A árvore representa a relação entre as chamadas; a pilha mantém as ativações vivas; e cada registro reúne os dados e o contexto necessários à execução de uma rotina.
 
@@ -530,7 +530,7 @@ A inclusão dessas construções exige que o compilador reconheça novos element
 - declarações de funções e procedimentos;
 - listas de parâmetros formais;
 - tipos de parâmetros e de retorno;
-- comandos de retorno;
+- atribuição do valor de retorno ao nome da função;
 - chamadas de funções e procedimentos;
 - listas de argumentos efetivos.
 
@@ -650,7 +650,7 @@ programa
     T_INICIO lista_comandos T_FIM 
 
 cabecalho 
-  : T_PROGRAMA T_IDENTIF ;
+  : T_PROG T_IDENTIF ;
 
 rotinas 
   : /* vazia */
@@ -774,7 +774,7 @@ Quando o programa executa `quadrado(5)`, o ambiente de execução disponibiliza 
 
 Se a função `quadrado` for chamada novamente antes de a execução anterior terminar, cada ativação deverá preservar seu próprio valor de `x` e seu próprio endereço de retorno. Esse requisito é fundamental para permitir recursão.
 
-No compilador para a MVS, será necessário definir como os parâmetros e as variáveis locais serão organizados na memória e como o endereço de retorno será preservado. Caso a máquina virtual não ofereça diretamente essas operações, será necessário implementar uma convenção de chamada por meio das instruções disponíveis ou ampliar o conjunto de instruções da máquina.
+No compilador para a MVS, os parâmetros e as variáveis locais são organizados no registro de ativação com endereços relativos ao registrador base, e o endereço de retorno é preservado pelas instruções `SVCP` e `RTSP`, apresentadas na extensão da máquina virtual.
 
 ### Geração de código para chamadas
 
@@ -795,7 +795,7 @@ o compilador deverá gerar código que, conceitualmente, realize as seguintes op
 5. Execute o corpo da função e obtenha o resultado.
 6. Retorne ao chamador e disponibilize o valor retornado para completar a atribuição.
 
-O código concreto dependerá das instruções oferecidas pela MVS. Se a máquina virtual possuir instruções específicas para chamada e retorno, elas poderão ser utilizadas diretamente. Caso contrário, será necessário construir uma sequência equivalente usando desvios, pilha e posições de memória reservadas para o controle das chamadas.
+Na MVS estendida, esses passos são realizados pelas instruções específicas para chamada e retorno: `SVCP` e `DSVS` no chamador, `ENSP` na entrada do subprograma e `RTSP` no seu encerramento, como mostram os exemplos de tradução a seguir.
 
 É importante distinguir a chamada do subprograma de sua declaração. A declaração define o corpo da função ou do procedimento, enquanto a chamada transfere a execução para esse corpo em um ponto específico do programa.
 
@@ -812,7 +812,7 @@ inicio
 fimfunc
 ```
 
-O compilador deverá verificar se a expressão retornada é compatível com o tipo da função. Também deverá definir as regras para funções que terminam sem executar um comando de retorno, incluindo a possibilidade de rejeitar essas situações durante a análise semântica.
+O compilador deverá verificar se a expressão retornada é compatível com o tipo da função. Também deverá definir as regras para funções que terminam sem atribuir um valor ao seu nome, incluindo a possibilidade de rejeitar essas situações durante a análise semântica.
 
 Na geração de código, o resultado poderá ser colocado em uma posição da pilha, em um espaço reservado no registro de ativação ou em outro local definido pela convenção de chamada. A instrução de retorno deverá restaurar o fluxo de execução e disponibilizar o valor ao chamador.
 
@@ -960,7 +960,7 @@ programa rotina
   proc p(ref inteiro s)
     inteiro z
   inicio
-    se s > 1
+    se s < 2
        entao y <- 1
        senao z <- s - 1
              p(z)
@@ -1024,7 +1024,7 @@ Essa distinção é particularmente importante para a geração de código. Quan
 
 Assim, a tabela de símbolos mantém as informações necessárias para que o compilador gere corretamente o código de acesso às variáveis, respeitando seus escopos e os mecanismos de passagem de parâmetros.
 
-Observação sobre o exemplo: na chamada `p(x)`, o parâmetro formal `s` recebe uma referência à variável global `x`. Portanto, quando o procedimento executa `s <- 1`, está modificando diretamente o conteúdo de `x`. Essa característica permite ilustrar o efeito da passagem por referência sobre as variáveis do programa chamador.
+Observação sobre o exemplo: na chamada `p(x)`, o parâmetro formal `s` recebe uma referência à variável global `x`; nas chamadas recursivas `p(z)`, recebe uma referência à variável local `z` da ativação anterior. Assim, toda leitura de `s` acessa diretamente a variável utilizada como argumento, e qualquer atribuição a `s` modificaria essa variável no ambiente do chamador.
 
 ![Exemplo de compilação de rotina com passagem de parâmetro por referência](/chapters/images/exemplo2.png){#fig-exemplo2 width="90%"}
 
@@ -1037,8 +1037,8 @@ E o resultado do código compilado para MVS é:
 L1	ENSP
 	AMEM	1
 	CRVI	-3
-	CRCT	1
-	CMMA
+	CRCT	2
+	CMME
 	DSVF	L2
 	CRCT	1
 	ARZG	1
@@ -1074,7 +1074,7 @@ L0	NADA
 
 O código apresentado corresponde à tradução para a máquina virtual MVS de um programa que declara um procedimento recursivo `p`, cujo parâmetro inteiro `s` é passado por referência. O procedimento também utiliza uma variável local `z` e uma variável global `y`.
 
-A implementação contém uma estrutura condicional que verifica se o parâmetro `s` é maior que um. Caso a condição seja verdadeira, atribui o valor um à variável global `y`. Caso contrário, calcula um novo valor para `z`, realiza uma chamada recursiva e, após o retorno, multiplica o resultado armazenado em `y` pelo valor de `s`.
+A implementação contém uma estrutura condicional que verifica se o parâmetro `s` é menor que dois. Caso a condição seja verdadeira, atribui o valor um à variável global `y`. Caso contrário, calcula um novo valor para `z`, realiza uma chamada recursiva e, após o retorno, multiplica o resultado armazenado em `y` pelo valor de `s`.
 
 _Inicialização do programa_
 
@@ -1094,20 +1094,20 @@ O procedimento é identificado pelo rótulo `L1` e possui um parâmetro inteiro 
 L1  ENSP
     AMEM    1
     CRVI    -3
-    CRCT    1
-    CMMA
+    CRCT    2
+    CMME
     DSVF    L2
 ```
 
 A instrução `ENSP` inicia a execução do procedimento, preparando o ambiente necessário para a chamada. Em seguida, `AMEM 1` reserva uma posição de memória para a variável local `z`.
 
-As instruções `CRVI -3` e `CRCT 1` carregam na pilha o valor do parâmetro `s` e a constante um, respectivamente. Como o parâmetro é passado por referência, `CRVI` realiza o acesso indireto à memória para recuperar seu conteúdo.
+As instruções `CRVI -3` e `CRCT 2` carregam na pilha o valor do parâmetro `s` e a constante dois, respectivamente. Como o parâmetro é passado por referência, `CRVI` realiza o acesso indireto à memória para recuperar seu conteúdo.
 
-A instrução `CMMA` compara os dois valores, verificando se `s` é maior que um. O resultado é utilizado pela instrução `DSVF L2`, que realiza um desvio para o rótulo `L2` caso a condição seja falsa.
+A instrução `CMME` compara os dois valores, verificando se `s` é menor que dois. O resultado é utilizado pela instrução `DSVF L2`, que realiza um desvio para o rótulo `L2` caso a condição seja falsa.
 
 Dessa maneira, o procedimento apresenta dois caminhos de execução, determinados pelo resultado da comparação.
 
-_Primeiro caminho: quando s é maior que 1_
+_Primeiro caminho: quando s é menor que 2_
 
 ```{.mvs}
     CRCT    1
@@ -1115,7 +1115,7 @@ _Primeiro caminho: quando s é maior que 1_
     DSVS    L3
 ```
 
-Quando a condição `s > 1` é verdadeira, a execução prossegue nesse trecho.
+Quando a condição `s < 2` é verdadeira, a execução prossegue nesse trecho. Esse é o caso base da recursão.
 
 A instrução `CRCT 1` carrega a constante um na pilha, enquanto `ARZG 1` armazena esse valor na posição global correspondente à variável `y`.
 
@@ -1125,9 +1125,9 @@ $$ y \leftarrow 1 $$
 
 Em seguida, `DSVS L3` realiza um desvio para o rótulo `L3`, evitando a execução do trecho correspondente ao outro caminho da condição.
 
-_Segundo caminho: quando s é menor ou igual a 1_
+_Segundo caminho: quando s é maior ou igual a 2_
 
-Quando a condição `s > 1` é falsa, a execução é direcionada para o rótulo `L2`.
+Quando a condição `s < 2` é falsa, a execução é direcionada para o rótulo `L2`.
 
 ```{.mvs}
 L2  NADA
@@ -1146,7 +1146,7 @@ $$ z \leftarrow s-1 $$
 
 O resultado é armazenado na variável local `z` por meio de `ARZL 0`.
 
-Na sequência, o código prepara uma chamada recursiva. A instrução `CREL 0` recupera o endereço da variável local `z`, e `SVCP` prepara a passagem do parâmetro por referência. Finalmente, `DSVS L1` transfere o fluxo de execução para o início do próprio procedimento.
+Na sequência, o código prepara uma chamada recursiva. A instrução `CREL 0` empilha o endereço da variável local `z`, preparando a passagem do parâmetro por referência, e `SVCP` salva o endereço de retorno da chamada. Finalmente, `DSVS L1` transfere o fluxo de execução para o início do próprio procedimento.
 
 Observe que a chamada recursiva recebe uma referência à variável local `z`, e não uma cópia de seu conteúdo.
 
@@ -1222,33 +1222,30 @@ Finalmente, `DMEM 2` libera as posições de memória reservadas para as variáv
 
 _Análise do comportamento do programa_
 
-Considerando a entrada inicial `x = 4`, a execução segue o seguinte caminho:
+O procedimento `p` calcula, na variável global `y`, o fatorial do valor recebido em `s`. Considerando a atribuição inicial `x <- 4`, a execução segue o seguinte caminho:
 
-1. O programa armazena o valor quatro na variável global `x`.
-2. Realiza a chamada `p(x)`, passando uma referência à variável global.
-3. O procedimento verifica a condição `s > 1`.
-4. Como `s = 4`, a condição é verdadeira.
-5. A variável global `y` recebe o valor um.
-6. O procedimento retorna ao programa principal.
-7. Os valores de `x` e `y` são apresentados.
+1. O programa armazena o valor quatro na variável global `x` e realiza a chamada `p(x)`, passando uma referência a `x`.
+2. Como `s = 4` não é menor que dois, o procedimento calcula `z <- 3` e chama `p(z)`.
+3. Na segunda ativação, `s = 3`; calcula-se `z <- 2` (na variável local dessa ativação) e chama-se `p(z)`.
+4. Na terceira ativação, `s = 2`; calcula-se `z <- 1` e chama-se `p(z)`.
+5. Na quarta ativação, `s = 1`. Como a condição `s < 2` é verdadeira, `y` recebe o valor um e a ativação termina.
+6. Ao retornar, cada ativação executa `y <- y * s` com o seu próprio valor de `s`: $y=1\times2=2$, depois $y=2\times3=6$ e, por fim, $y=6\times4=24$.
+7. O programa principal apresenta os valores de `x` e `y`.
 
-Resultado da execução para x = 4
+Resultado da execução para `x <- 4`:
 
 | Variável | Valor |
 | -------- | ----- |
 | x        | 4     |
-| y        | 1     |
+| y        | 24    |
 
 _Saída do programa_
 
 ```
 4
-1
+24
 ```
 
-Observação importante sobre a recursividade: apesar de o código possuir uma chamada recursiva, ela não é executada quando o parâmetro é maior que um. Para valores menores ou iguais a um, o procedimento calcula `z = s - 1` e realiza uma nova chamada com esse valor. Como a condição de parada continua sendo `s > 1`, essa recursão não termina para esses valores.
-
-Portanto, o código demonstra a tradução de uma chamada recursiva com passagem de parâmetros por referência, mas sua condição de parada e a operação de decremento não formam uma recursão com término garantido. Para utilizar esse exemplo didaticamente como uma recursão que efetivamente termina, seria necessário ajustar a condição ou o cálculo do próximo argumento.
 
 **Exemplo 3**
 
@@ -1367,11 +1364,11 @@ Quando o parâmetro é maior que zero, a execução prossegue com as seguintes i
 
 Nesse trecho, o compilador gera o código necessário para realizar uma nova chamada à própria função. Inicialmente, `AMEM 1` reserva uma posição de memória para armazenar o resultado da chamada recursiva.
 
-As instruções `CRVL -3` e `CRCT 1` carregam o valor do parâmetro atual e a constante um. Em seguida, `SUBT` calcula a diferença entre esses valores, produzindo \\(n-1\\).
+As instruções `CRVL -3` e `CRCT 1` carregam o valor do parâmetro atual e a constante um. Em seguida, `SUBT` calcula a diferença entre esses valores, produzindo $n-1$.
 
-A instrução `SVCP` prepara os parâmetros para a chamada da função, e `DSVS L1` transfere o fluxo de execução para o início da própria rotina.
+O argumento $n-1$ fica no topo da pilha, pronto para ser associado ao parâmetro da nova ativação. A instrução `SVCP` salva o endereço de retorno da chamada, e `DSVS L1` transfere o fluxo de execução para o início da própria rotina.
 
-Dessa maneira, a função passa a executar uma nova instância de si mesma, agora com o argumento \\(n-1\\). Esse processo se repete até que a condição de parada seja satisfeita.
+Dessa maneira, a função passa a executar uma nova instância de si mesma, agora com o argumento $n-1$. Esse processo se repete até que a condição de parada seja satisfeita.
 
 Após o retorno da chamada recursiva, a execução prossegue com:
 
@@ -1436,12 +1433,12 @@ Na sequência, o programa prepara a chamada da função:
 
 - `AMEM 1`: reserva uma posição de memória para armazenar o resultado da função;
 - `CRVG 0`: recupera o valor armazenado na posição zero da memória global, que será utilizado como argumento;
-- `SVCP`: prepara os parâmetros para a chamada da função;
+- `SVCP`: salva o endereço de retorno da chamada;
 - `DSVS L1`: transfere o fluxo de execução para o início da função recursiva.
 
 Quando a função termina sua execução, a instrução `RTSP 1` retorna ao programa principal, disponibilizando o resultado calculado. A instrução `ESCR` apresenta esse resultado na saída padrão.
 
-Finalmente, `DMEM 1` libera a posição de memória reservada para o resultado da chamada, enquanto `FIMP` encerra a execução do programa.
+O resultado da função, deixado no topo da pilha pelo retorno, é consumido por `ESCR`. Finalmente, `DMEM 1` libera a posição de memória da variável global `x`, reservada no início do programa, enquanto `FIMP` encerra a execução do programa.
 
 _Exemplo de execução da função recursiva_
 
@@ -1449,7 +1446,7 @@ A @fig-registro-mvs2 apresenta a configuração da MVS no instante imediatamente
 
 Na pilha de dados `M`, observa-se a organização dos registros de ativação correspondentes às três chamadas da função. Cabe destacar que a principal diferença entre o registro de ativação da chamada inicial e os registros das chamadas recursivas está no endereço de retorno. Na chamada inicial, o endereço de retorno corresponde à instrução `30`, que será executada após o término da função. Já nas chamadas recursivas, o endereço de retorno corresponde à instrução `14`, localizada no próprio corpo da função, permitindo que a execução retorne ao ponto imediatamente posterior à chamada recursiva.
 
-![Simulação da execução do exemplo 2 na MVS](/chapters/images/registro-mvs2.png){#fig-registro-mvs2 width="60%"} 
+![Simulação da execução do exemplo 3 na MVS](/chapters/images/registro-mvs2.png){#fig-registro-mvs2 width="60%"} 
 
 Esse exemplo permite observar aspectos importantes da tradução de funções recursivas para a máquina virtual MVS.
 
@@ -1464,7 +1461,7 @@ Por fim, observa-se que a tradução de uma função recursiva exige que o compi
 
 A ampliação do compilador existente exige alterações coordenadas na gramática, na análise semântica, na tabela de símbolos e na geração de código.
 
-No arquivo de especificação do Bison, será necessário incluir produções para declarações de funções e procedimentos, parâmetros formais, listas de argumentos, chamadas e comandos de retorno. As ações semânticas deverão registrar as informações das declarações, verificar as chamadas e emitir as instruções correspondentes.
+No arquivo de especificação do Bison, será necessário incluir produções para declarações de funções e procedimentos, parâmetros formais, listas de argumentos, chamadas e atribuição do valor de retorno ao nome da função. As ações semânticas deverão registrar as informações das declarações, verificar as chamadas e emitir as instruções correspondentes.
 
 A tabela de símbolos deverá armazenar as informações adicionais dos subprogramas e dos seus parâmetros. A organização por escopos permitirá distinguir variáveis globais, parâmetros e variáveis locais. Para verificar uma chamada, o compilador deverá comparar os argumentos efetivos com a assinatura registrada para a função ou o procedimento.
 
@@ -1504,7 +1501,7 @@ A inclusão de funções, procedimentos e passagem de parâmetros representa uma
 
 O projeto permite integrar diversos conceitos estudados ao longo do livro: gramáticas livres de contexto, tradução dirigida por sintaxe, análise semântica, tabela de símbolos, geração de código e organização da memória. Ao implementar esses recursos, o estudante passa a compreender como abstrações presentes nas linguagens de alto nível são traduzidas para operações executáveis por uma máquina virtual.
 
-A implementação deve ser realizada de maneira incremental, definindo primeiro a sintaxe e a semântica das novas construções e, em seguida, estabelecendo a convenção de chamada e o código correspondente. Como as instruções específicas para chamadas e retornos dependem da arquitetura da MVS, essa etapa também pode exigir a extensão da máquina virtual utilizada nos projetos anteriores.
+A implementação deve ser realizada de maneira incremental, definindo primeiro a sintaxe e a semântica das novas construções e, em seguida, estabelecendo a convenção de chamada e o código correspondente. Essa etapa se apoia nas instruções para chamadas e retornos acrescentadas à MVS neste capítulo, que estendem a máquina virtual utilizada nos projetos anteriores.
 
 Ao final, o compilador deverá ser capaz de traduzir programas estruturados em subprogramas, verificar a consistência das declarações e chamadas e gerar código que preserve o comportamento esperado durante a execução. Esse resultado constitui uma base para futuras extensões, como parâmetros opcionais, sobrecarga de funções, tipos estruturados e mecanismos mais sofisticados de gerenciamento de memória.
 

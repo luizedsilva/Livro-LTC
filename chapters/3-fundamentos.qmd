@@ -22,7 +22,7 @@ $$
 Também é possível definir um conjunto por meio de uma propriedade que caracteriza seus elementos. Essa forma de representação é particularmente útil quando o conjunto possui muitos elementos ou é infinito. Por exemplo, o conjunto dos números pares pode ser definido por:
 
 $$
-pares = \{n \mid n = 2m,; m \in \mathbb{N}\}
+\text{pares} = \{n \mid n = 2m,\; m \in \mathbb{N}\}
 $$
 
 A expressão significa que o conjunto é formado por todos os elementos $n$ que podem ser escritos como duas vezes algum número natural $m$.
@@ -33,7 +33,7 @@ $$
 7 \in \{1,7,34\}
 $$
 
-Essa expressão deve ser lida como "7 pertence ao conjunto ${1,7,34}$". Quando um elemento não pertence a um conjunto, utiliza-se o símbolo $\notin$. Assim, podemos escrever:
+Essa expressão deve ser lida como "7 pertence ao conjunto $\{1,7,34\}$". Quando um elemento não pertence a um conjunto, utiliza-se o símbolo $\notin$. Assim, podemos escrever:
 
 $$
 5 \notin \{1,7,34\}
@@ -368,7 +368,7 @@ $$
 f(x)=(x+1)\bmod 5.
 $$
 
-Como $\mathbb{Z}_5={0,1,2,3,4}$, podemos representar essa função pela tabela:
+Como $\mathbb{Z}_5=\{0,1,2,3,4\}$, podemos representar essa função pela tabela:
 
 |  $x$   |  0  |  1  |  2  |  3  |  4  |
 |:------:|:---:|:---:|:---:|:---:|:---:|
@@ -1341,7 +1341,7 @@ Essas leis fornecem regras para transformar e simplificar expressões booleanas.
 
 Embora vários operadores possam ser utilizados na construção de expressões booleanas, nem todos são necessários. Um conjunto de operadores é denominado **completo** quando qualquer função booleana pode ser expressa utilizando apenas os operadores desse conjunto.
 
-Por exemplo, ${\neg,\wedge}$ é um conjunto completo. A partir da negação e da conjunção podemos representar a disjunção utilizando a Lei de De Morgan:
+Por exemplo, $\{\neg,\wedge\}$ é um conjunto completo. A partir da negação e da conjunção podemos representar a disjunção utilizando a Lei de De Morgan:
 
 $$
 P\vee Q
@@ -1615,7 +1615,7 @@ $$
 um número par e considere os vértices
 
 $$
-V={0,1,\ldots,n-1}.
+V=\{0,1,\ldots,n-1\}.
 $$
 
 Inicialmente, conectamos os vértices formando um ciclo:
@@ -1635,7 +1635,7 @@ $$
 adicionamos a aresta
 
 $$
-{i,i+n/2}.
+\{i,i+n/2\}.
 $$
 
 Cada vértice recebe exatamente uma nova aresta. Portanto, todos os vértices passam a possuir grau
@@ -1738,7 +1738,9 @@ A ideia fundamental é semelhante à de uma sequência de dominós. Primeiro dem
 
 Considere o teorema:
 
-Teorema: $$
+Teorema:
+
+$$
 \sum_{i = 0}^n i = 
 \frac{n(n+1)}{2},
 \qquad n\geq0.
@@ -1764,7 +1766,9 @@ Portanto, a propriedade é verdadeira para $n=0$.
 
 Hipótese de indução
 
-Agora assumimos que a propriedade é verdadeira para um número natural arbitrário $n$. Ou seja, assumimos que $$
+Agora assumimos que a propriedade é verdadeira para um número natural arbitrário $n$. Ou seja, assumimos que
+
+$$
 \sum_{i = 0}^n i = 
 \frac{n(n+1)}{2}.
 $$
@@ -1775,12 +1779,16 @@ Essa afirmação é denominada hipótese de indução.
 
 #### Passo indutivo
 
-Queremos demonstrar que $$
+Queremos demonstrar que
+
+$$
 \sum_{i = 0}^{n + 1}  i = 
 \frac{(n+1)(n+2)}{2}.
 $$
 
-Começamos pela soma: $$
+Começamos pela soma:
+
+$$
 \sum_{i = 0}^{n + 1}  i = 
 \sum_{i=0}^{n}i+(n+1).
 $$

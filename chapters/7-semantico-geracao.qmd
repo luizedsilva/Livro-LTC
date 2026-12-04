@@ -261,7 +261,7 @@ $$
 
 O símbolo $L$ representa uma linha de entrada, $E$ representa uma expressão e $\textit{num}$ representa um número reconhecido pelo analisador léxico. O atributo $\textit{num.lexval}$ corresponde ao valor numérico associado ao token.
 
-Podemos definir um atributo sintetizado \\(val\\) para os símbolos \\(L\\) e \\(E\\), conforme as seguintes regras semânticas.
+Podemos definir um atributo sintetizado $val$ para os símbolos $L$ e $E$, conforme as seguintes regras semânticas.
 
 | Produção                                     | Regra semântica               |
 | -------------------------------------------- | ----------------------------- |
@@ -278,23 +278,16 @@ Considere a expressão:
 3 + 4 * 5
 ```
 
-Supondo que a gramática atribua precedência maior à multiplicação do que à adição, a árvore sintática terá a multiplicação como subexpressão da adição. Os atributos sintetizados serão calculados das folhas em direção à raiz:
+Supondo que a gramática atribua precedência maior à multiplicação do que à adição, a árvore sintática terá a multiplicação como subexpressão da adição. Os atributos sintetizados serão calculados das folhas em direção à raiz, como mostra a tabela a seguir.
 
-$E.val = 23$
-
-3 + 20
-
-3
-
-Valor: 3
-
-\+
-
-Adição
-
-$E.val = 20$
-
-4 × 5
+| Nó da árvore | Produção aplicada | Cálculo do atributo |
+|:--|:--|:--|
+| folha `3` | $E \rightarrow \textit{num}$ | $E.val = 3$ |
+| folha `4` | $E \rightarrow \textit{num}$ | $E.val = 4$ |
+| folha `5` | $E \rightarrow \textit{num}$ | $E.val = 5$ |
+| `4 * 5` | $E \rightarrow E_1 * E_2$ | $E.val = 4 \times 5 = 20$ |
+| `3 + 4 * 5` | $E \rightarrow E_1 + E_2$ | $E.val = 3 + 20 = 23$ |
+| linha completa | $L \rightarrow E\ \backslash n$ | $L.val = 23$ |
 
 A multiplicação é avaliada antes da adição, e o resultado é sintetizado até a raiz.
 
@@ -495,7 +488,7 @@ void yyerror(char *);
 %token ABRE
 %token FECHA
 
-%start linha
+%start calculo
 
 %left MAIS MENOS 
 %left VEZES DIV
@@ -647,7 +640,7 @@ Considere o comando:
 resultado <- 10 + 20
 ```
 
-Suponha que o analisador léxico associe o endereço `3` à variável `resultado`. Durante a análise sintática, a expressão `10 + 20` é reconhecida, e suas ações semânticas emitem as instruções correspondentes. Ao final, a ação da atribuição armazena o resultado no endereço da variável.
+Suponha que a tabela de símbolos associe o endereço `3` à variável `resultado`. Durante a análise sintática, a expressão `10 + 20` é reconhecida, e suas ações semânticas emitem as instruções correspondentes. Ao final, a ação da atribuição armazena o resultado no endereço da variável.
 
 O código gerado será semelhante a:
 
@@ -660,29 +653,12 @@ ARZG    3
 
 A execução ocorre na seguinte ordem:
 
-CRCT 10
-
-Carregamento da primeira constante
-
-O valor `10` é colocado no topo da pilha.
-
-CRCT 20
-
-Carregamento da segunda constante
-
-O valor `20` é empilhado sobre o valor anterior.
-
-SOMA
-
-Operação aritmética
-
-Os valores `10` e `20` são removidos da pilha, somados, e o resultado `30` é colocado no topo.
-
-ARZG 3
-
-Armazenamento do resultado
-
-O valor `30` é armazenado no endereço associado à variável `resultado`.
+| Instrução | Ação | Efeito na pilha |
+|:--|:--|:--|
+| `CRCT 10` | Carregamento da primeira constante | O valor `10` é colocado no topo da pilha. |
+| `CRCT 20` | Carregamento da segunda constante | O valor `20` é empilhado sobre o valor anterior. |
+| `SOMA` | Operação aritmética | Os valores `10` e `20` são removidos da pilha, somados, e o resultado `30` é colocado no topo. |
+| `ARZG 3` | Armazenamento do resultado | O valor `30` é retirado da pilha e armazenado no endereço `3`, associado à variável `resultado`. |
 
 O exemplo demonstra a relação entre a estrutura sintática do comando, as ações semânticas executadas pelo analisador e o código produzido para a MVS. A atribuição é reconhecida como um comando completo, mas as instruções de cálculo da expressão são emitidas antes da instrução de armazenamento.
 
@@ -773,7 +749,7 @@ Cada elemento da tabela contém três informações:
 - `end`: endereço associado à variável na memória da MVS;
 - `tipo`: tipo da variável, que pode ser inteiro (`INT`) ou lógico (`LOG`).
 
-A constante `TAMTAB` estabelece a capacidade máxima da tabela, de 100 identificadores. A variável `topotab` indica a quantidade de posições ocupadas e, consequentemente, a próxima posição disponível para inserção.
+A constante `TAMTAB` estabelece a capacidade máxima da tabela, de 100 identificadores. A variável `topotab` indica o índice do último elemento inserido; ela começa com o valor $-1$, que representa a tabela vazia, e a próxima inserção ocorre na posição `topotab + 1`.
 
 #### Inserção de identificadores
 
@@ -781,13 +757,13 @@ A função `inseresimbolo` recebe uma estrutura contendo as informações de uma
 
 A detecção de identificadores duplicados evita que duas declarações utilizem o mesmo nome, conforme as regras adotadas por essa implementação. Caso o nome já esteja registrado, a função chama `yyerror` para informar o problema.
 
-Durante a análise das declarações, o compilador preenche os campos da estrutura `elemTab` e chama essa função para registrar cada variável. O endereço é atribuído sequencialmente por meio da variável `contaVar`, enquanto o tipo é obtido da declaração correspondente.
+Durante a análise das declarações, o compilador preenche os campos da estrutura `elemtab` e chama essa função para registrar cada variável. O endereço é atribuído sequencialmente por meio da variável `contavar`, enquanto o tipo é obtido da declaração correspondente.
 
 #### Busca de identificadores
 
 A função `buscasimbolo` procura um identificador pelo nome e retorna sua posição na tabela. Ela é utilizada quando o programa faz referência a uma variável, seja em uma expressão, em uma atribuição ou em um comando de leitura.
 
-Se o identificador não estiver cadastrado, a função comunica o erro por meio de `yyerror`. Caso seja encontrado, o compilador pode consultar seus campos `end` e `tip` para gerar o código apropriado e verificar a compatibilidade de tipos.
+Se o identificador não estiver cadastrado, a função comunica o erro por meio de `yyerror`. Caso seja encontrado, o compilador pode consultar seus campos `end` e `tipo` para gerar o código apropriado e verificar a compatibilidade de tipos.
 
 A tabela de símbolos desempenha, portanto, duas funções importantes: permite verificar se as variáveis foram declaradas e fornece os endereços e tipos necessários às etapas seguintes da compilação.
 
@@ -863,7 +839,7 @@ Os rótulos são necessários porque as estruturas de controle geram desvios no 
 
 #### Tokens e precedência dos operadores
 
-As diretivas `%token` declaram os símbolos terminais reconhecidos pelo analisador léxico. Entre eles estão os tokens que representam as palavras reservadas da linguagem, como `T_PROGRAMA`, `T_INICIO`, `T_FIM`, `T_LEIA`, `T_ESCREVA`, `T_ENQTO` e `T_SE`.
+As diretivas `%token` declaram os símbolos terminais reconhecidos pelo analisador léxico. Entre eles estão os tokens que representam as palavras reservadas da linguagem, como `T_PROG`, `T_INICIO`, `T_FIM`, `T_LEIA`, `T_ESCREVA`, `T_ENQTO` e `T_SE`.
 
 Também são declarados tokens para identificadores, números, tipos, operadores aritméticos, operadores relacionais e operadores lógicos.
 
@@ -954,7 +930,7 @@ A ação semântica armazena o tipo reconhecido na variável global `tipo`. Em s
       }
 ```
 
-O nome do identificador é copiado de `atomo`, que contém o texto reconhecido pelo analisador léxico. O campo `tip` recebe o tipo da declaração e o campo `end` recebe o próximo endereço disponível. A variável `contavar` é incrementada a cada declaração.
+O nome do identificador é copiado de `atomo`, que contém o texto reconhecido pelo analisador léxico. O campo `tipo` recebe o tipo da declaração e o campo `end` recebe o próximo endereço disponível. A variável `contavar` é incrementada a cada declaração.
 
 Por exemplo, para as declarações:
 

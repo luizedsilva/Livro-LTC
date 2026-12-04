@@ -294,9 +294,9 @@ Os erros podem ser classificados de acordo com a fase em que são identificados.
 
 Quando um erro é identificado, o módulo de tratamento de erros deve produzir uma mensagem que permita compreender sua causa e, quando possível, sua localização no programa fonte. Informações como número da linha, posição aproximada e descrição do problema são particularmente úteis.
 
-Após identificar um erro, existem duas estratégias gerais. A primeira é interromper o processo de compilação, estratégia conhecida como **modo de pânico**. É uma abordagem simples e adequada quando a continuação da análise não é segura ou quando não se deseja realizar recuperação de erros.
+Após identificar um erro, existem duas estratégias gerais. A primeira é interromper o processo de compilação no primeiro erro encontrado. É uma abordagem simples e adequada quando a continuação da análise não é segura ou quando não se deseja realizar recuperação de erros.
 
-A segunda estratégia consiste em tentar **recuperar-se do erro**, permitindo que a análise continue. Nesse caso, o compilador procura determinar um ponto a partir do qual possa continuar o processamento sem comprometer completamente a análise das construções seguintes.
+A segunda estratégia consiste em tentar **recuperar-se do erro**, permitindo que a análise continue. Nesse caso, o compilador procura determinar um ponto a partir do qual possa continuar o processamento sem comprometer completamente a análise das construções seguintes. A técnica mais simples de recuperação é o **modo de pânico**: ao encontrar um erro, o analisador descarta *tokens* da entrada até encontrar um *token* de sincronização, como um delimitador de comando ou uma palavra reservada que inicia uma nova construção, e retoma a análise a partir desse ponto.
 
 A recuperação de erros é importante porque permite identificar vários problemas em uma única execução do compilador. Em vez de corrigir um erro, recompilar o programa e somente então descobrir o próximo, o programador pode receber um conjunto de mensagens referentes a diferentes problemas encontrados no código.
 

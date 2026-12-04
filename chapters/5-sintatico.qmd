@@ -877,7 +877,7 @@ $$
 a^ib^ic^i.
 $$
 
-Isso contradiz a primeira condição do lema do bombeamento, segundo a qual a cadeia bombeada deveria continuar pertencendo à linguagem para todo $i\geq0$.
+Isso contradiz a terceira condição do lema do bombeamento, segundo a qual a cadeia bombeada deveria continuar pertencendo à linguagem para todo $i\geq0$.
 
 Portanto, a hipótese inicial é falsa e concluímos que
 
@@ -1231,7 +1231,7 @@ A derivação começa com o símbolo inicial $E$. Como o primeiro símbolo da se
 
 Para o não terminal $F$, o símbolo de antecipação também é `(`. Portanto, a tabela determina a produção $F\rightarrow(E)$. Dessa maneira, a análise passa a considerar o conteúdo existente entre os parênteses.
 
-Dentro dos parênteses, o próximo símbolo é novamente `(`? Não. O primeiro símbolo é $a$. Assim, para o não terminal $E$, utiliza-se $E\rightarrow TE'$, e para $T$ utiliza-se $T\rightarrow FT'$. Como o próximo símbolo é $a$, a produção selecionada para $F$ é $F\rightarrow a$.
+Dentro dos parênteses, o próximo símbolo é $a$. Assim, para o não terminal $E$, utiliza-se $E\rightarrow TE'$, e para $T$ utiliza-se $T\rightarrow FT'$. Como o próximo símbolo é $a$, a produção selecionada para $F$ é $F\rightarrow a$.
 
 Após reconhecer o primeiro $a$, o próximo símbolo da entrada é `+`. Nesse momento, para o não terminal $E'$, a tabela indica a produção:
 
@@ -2476,12 +2476,6 @@ O simulador apresentado a seguir implementa esse processo de forma automática. 
 ::: {.simulacao url="/p5js/lr/" height="600" image="/printscreen/lr.png" qrcode="/qrcode/lr.png"}
 :::
 
-A seção deve enfatizar que os conflitos são problemas relacionados à construção das ações do analisador sintático, e não simplesmente à execução de operações na pilha. Também é importante distinguir três conceitos: ambiguidade da gramática, conflito na tabela de análise e resolução de conflitos por meio de precedência e associatividade.
-
-Há ainda um ajuste conceitual importante no exemplo original: a gramática apresentada para expressões é ambígua, mas nem todo conflito de análise LR implica necessariamente uma gramática ambígua. Uma gramática não ambígua também pode apresentar conflitos para uma determinada classe de analisadores LR, como LR(0) ou SLR(1).
-
-Abaixo está uma versão revisada, mantendo a sequência didática e a notação utilizada no capítulo, mas aprofundando a discussão dos dois tipos de conflito e o papel do Yacc/Bison.
-
 ## Yacc/Bison – Geradores de Analisadores Sintáticos
 
 Ferramentas como **Yacc** (*Yet Another Compiler Compiler*) e **Bison** são geradores de analisadores sintáticos. A partir de uma especificação gramatical, essas ferramentas constroem automaticamente um analisador, normalmente baseado em técnicas de análise sintática ascendente da família LR [@levine].
@@ -2575,7 +2569,7 @@ Existem dois tipos principais de conflitos:
 - **Conflito deslocamento-redução (*shift-reduce conflict*):** ocorre quando o analisador pode escolher entre deslocar o próximo símbolo da entrada ou realizar uma redução.
 - **Conflito redução-redução (*reduce-reduce conflict*):** ocorre quando duas ou mais produções podem ser utilizadas para realizar uma redução na mesma situação.
 
-Esses conflitos podem estar relacionados à ambiguidade da gramática, à insuficiência de informações utilizadas pelo método de análise ou à forma como as produções foram especificadas.
+Esses conflitos podem estar relacionados à ambiguidade da gramática, à insuficiência de informações utilizadas pelo método de análise ou à forma como as produções foram especificadas. É importante distinguir três conceitos: a ambiguidade da gramática, o conflito na tabela de análise e a resolução de conflitos por meio de precedência e associatividade. Toda gramática ambígua produz conflitos, mas nem todo conflito indica uma gramática ambígua: uma gramática não ambígua também pode apresentar conflitos para uma determinada classe de analisadores LR, como LR(0) ou SLR(1).
 
 #### Conflito deslocamento-redução (*shift-reduce conflict*)
 
@@ -2873,7 +2867,7 @@ Uma declaração poderia ser:
 %left '*' '/'
 ```
 
-Nesse caso, são declarados cinco tokens e estabelecidas regras de precedência e associatividade para os operadores aritméticos.
+Nesse caso, são declarados quatro tokens e estabelecidas regras de precedência e associatividade para os operadores aritméticos.
 
 Quando são utilizados caracteres literais diretamente nas produções, como `'+'`, `'-'` e `'a'`, não é necessário declarar esses caracteres com `%token`. O analisador léxico deve simplesmente retornar o código correspondente ao caractere.
 
@@ -3371,10 +3365,10 @@ A existência dessas duas ações para a mesma situação caracteriza o conflito
 
 No exemplo 3, a declaração %left '-' permite ao Bison resolver essa situação. Consequentemente, o relatório não deverá apresentar o conflito como pendente.
 
-No exemplo 4, por outro lado, a situação envolve o terminal 'e'. A declaração %left '-' não fornece informações para resolver essa situação, razão pela qual o conflito permanece.
-
 É importante distinguir o autômato gerado pelo Bison da tabela de análise sintática. O autômato representa os estados e as transições utilizados pelo analisador, enquanto a tabela de análise associa os estados e os símbolos de antecipação às ações de deslocamento, redução, aceitação ou erro. O relatório textual permite examinar essa relação de maneira mais detalhada.
-Relação entre o autômato e os conflitos
+
+#### Relação entre o autômato e os conflitos
+
 É interessante observar que a visualização gráfica permite acompanhar a construção do autômato que serve de base ao analisador sintático. Entretanto, a simples observação dos estados e das transições não é suficiente para compreender todos os conflitos.
 
 Para isso, recomenda-se utilizar conjuntamente os três recursos:
@@ -3463,7 +3457,7 @@ programa
   &\quad T\_INICIO
      \quad lista\_comandos \quad T\_FIM \\
 cabecalho
-  &\rightarrow T\_PROGRAMA \quad T\_IDENTIF \\
+  &\rightarrow T\_PROG \quad T\_IDENTIF \\
 variaveis
   &\rightarrow \varepsilon \\
   &\mid declaracao\_variaveis \\[3pt]
@@ -3475,7 +3469,7 @@ tipo
   &\rightarrow T\_LOGICO \\
   &\mid T\_INTEIRO \\
 lista\_variaveis
-  &\rightarrow T\_IDENTIF \quad lista\_variaveis \\
+  &\rightarrow lista\_variaveis \quad T\_IDENTIF \\
   &\mid T\_IDENTIF
 \end{aligned}
 $$
@@ -3488,13 +3482,11 @@ lista\_comandos
   &\rightarrow comando \quad lista\_comandos \\
   &\mid \varepsilon \\[3pt]
 comando
-  &\rightarrow entrada\_saida \\
+  &\rightarrow leitura \\
+  &\mid escrita \\
   &\mid repeticao \\
   &\mid selecao \\
   &\mid atribuicao \\[3pt]
-entrada\_saida
-  &\rightarrow leitura \\
-  &\mid escrita \\[3pt]
 leitura
   &\rightarrow T\_LEIA \quad T\_IDENTIF \\[3pt]
 escrita
@@ -3541,14 +3533,14 @@ termo
 \end{aligned}
 $$
 
-Os símbolos não terminais (variáveis da gramática) estão grafados com letras minúsculas e são: *programa*, *cabecalho*, *variaveis*, *declaracao_variaveis*, *tipo*, *lista_variaveis*, *lista_comandos*, *comando*, *entrada_saida*, *leitura*, *escrita*, *repeticao*, *condicao*, *atribuicao*, *expressao* e *termo*. O símbolo de partida é o não-terminal *programa*.
+Os símbolos não terminais (variáveis da gramática) estão grafados com letras minúsculas e são: *programa*, *cabecalho*, *variaveis*, *declaracao_variaveis*, *tipo*, *lista_variaveis*, *lista_comandos*, *comando*, *leitura*, *escrita*, *repeticao*, *selecao*, *atribuicao*, *expressao* e *termo*. O símbolo de partida é o não terminal *programa*.
 
-Os símbolos terminais (alfabeto da gramática) estão representados pelas constantes com o prefixo `T_`como: T_PROGRAMA, T_INICIO, T_FIM, T_IDENTIF, T_INTEIRO, T_LOGICO, T_LEIA, T_ESCREVA, T_ENQTO, T_FACA, T_FIMENQTO, T_SE, T_ENTAO, T_SENAO, T_FIMSE, T_ATRIB, T_VEZES, T_DIV, T_MAIS, T_MENOS, T_MAIOR, T_MENOR, T_IGUAL, T_E, T_OU, T_V, T_F, T_NAO, T_ABRE e T_FECHA. Essas constantes representam codificações numéricas dos símbolos que são reconhecidos e retornados pelo analisador léxico.
+Os símbolos terminais (alfabeto da gramática) estão representados pelas constantes com o prefixo `T_`como: T_PROG, T_INICIO, T_FIM, T_IDENTIF, T_INTEIRO, T_LOGICO, T_LEIA, T_ESCREVA, T_ENQTO, T_FACA, T_FIMENQTO, T_SE, T_ENTAO, T_SENAO, T_FIMSE, T_ATRIB, T_VEZES, T_DIV, T_MAIS, T_MENOS, T_MAIOR, T_MENOR, T_IGUAL, T_E, T_OU, T_NUMERO, T_V, T_F, T_NAO, T_ABRE e T_FECHA. Essas constantes representam codificações numéricas dos símbolos que são reconhecidos e retornados pelo analisador léxico.
 
 Para bison, os tokens são definidoss como na listagem seguinte:
 
 ```c 
-%token T_PROGRAMA
+%token T_PROG
 %token T_INICIO
 %token T_FIM
 %token T_IDENTIF
@@ -3581,7 +3573,7 @@ programa
       T_INICIO lista_comandos T_FIM
     ;
 cabecalho
-    : T_PROGRAMA T_IDENTIF
+    : T_PROG T_IDENTIF
     ;
 variaveis
     : /* vazio */
@@ -3684,6 +3676,8 @@ E                 { return T_E; }
 OU                { return T_OU; }
 NAO               { return T_NAO; }
 "<-"              { return T_ATRIB; }
+"("               { return T_ABRE; }
+")"               { return T_FECHA; }
 
 {identificador}   { return T_IDENTIF; }
 {numero}          { return T_NUMERO; }

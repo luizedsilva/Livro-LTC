@@ -1363,12 +1363,12 @@ Uma versão simplificada do algoritmo pode ser descrita pelo seguinte código ex
 
 ``` c
 #include <stdio.h>
-// definição do automato
+#include <string.h>
+// definição do autômato
 // M = (Q, Sigma, delta, q_0, F), com delta representada pela tabela T
-char *estados = "01";
 char *alfabeto = "01";
-int T[2][2] = {0, 1,
-               0, 1};
+int T[2][2] = {{0, 1},
+               {0, 1}};
 char inicial = 0;
 char *finais = "1";
 
@@ -1387,18 +1387,24 @@ int main()
     do
     {
         printf("Cadeia de entrada (usando o alfabeto: %s): ", alfabeto);
-        scanf("%s", entrada);
-        printf("|%s|\n", entrada);
+        scanf("%19s", entrada);
         if (entrada[0] != '.')
         {
             int i = 0;
             int estado = inicial;
             while (entrada[i])
             {
-                estado = T[estado][entrada[i] - 'a'];
+                // coluna da tabela: posição do símbolo no alfabeto
+                char *p = strchr(alfabeto, entrada[i]);
+                if (p == NULL)
+                {
+                    estado = -1; // símbolo fora do alfabeto
+                    break;
+                }
+                estado = T[estado][p - alfabeto];
                 i++;
             }
-            if (pertence(estado, finais))
+            if (estado >= 0 && pertence(estado, finais))
                 puts("aceita!");
             else
                 puts("rejeita");
@@ -1725,9 +1731,9 @@ $$
 
 O estado $(q_1,p_1)$ pertence à definição formal do conjunto de estados finais, pois ambas as componentes são finais. Entretanto, esse estado é inalcançável: uma palavra sobre $\{a,b\}$ não pode terminar simultaneamente em $a$ e em $b$.
 
-A @fig-uniao contém a representação gráfica do autômato produto, incluindo os quatro estados definidos pela construção cartesiana.
+A @fig-afd-uniao contém a representação gráfica do autômato produto, incluindo os quatro estados definidos pela construção cartesiana.
 
-![Autômato união de $A_1$ e $A_2$](/chapters/images/afd-uniao.png){#afd-uniao width="50%"}
+![Autômato união de $A_1$ e $A_2$](/chapters/images/afd-uniao.png){#fig-afd-uniao width="50%"}
 
 ##### Simulação do reconhecimento
 
@@ -2025,7 +2031,9 @@ for (int p = 0; p < NSTATES; p++)
 
 Para o autômato apresentado, a inicialização marca todos os pares constituídos por um estado final e um não final. Portanto, são inicialmente marcados os pares formados por um estado do conjunto $\{0,1,2\}$ e outro do conjunto $\{3,4,5\}$.
 
-Na etapa de propagação, verifica-se que os estados 1 e 2 são distinguíveis, pois, para qualquer um dos dois símbolos, suas transições levam a estados pertencentes a classes diferentes. Consequentemente, o par $\{1,2\}$ é marcado.
+Na etapa de propagação, verifica-se que o estado 0 é distinguível dos estados 1 e 2. Com o primeiro símbolo, por exemplo, o estado 0 vai para o estado 1, que não é final, enquanto o estado 1 vai para o estado 3, que é final; como o par $\{1,3\}$ já está marcado, o par $\{0,1\}$ também é marcado. De forma análoga, o par $\{0,2\}$ é marcado.
+
+Já os estados 1 e 2 não são distinguíveis. Com o primeiro símbolo, eles vão para os estados 3 e 4; com o segundo, para os estados 4 e 3. Como o par $\{3,4\}$ nunca é marcado, o par $\{1,2\}$ também permanece desmarcado.
 
 Por outro lado, os estados 3, 4 e 5 são equivalentes. Todos são estados finais e, independentemente do símbolo processado, suas transições levam ao estado 5, que também é final.
 
@@ -2033,10 +2041,10 @@ Assim, os estados equivalentes identificados pelo algoritmo são:
 
 $$
 Q/{\equiv} =
-\{\{0\},\{1\},\{2\},\{3,4,5\}\}
+\{\{0\},\{1,2\},\{3,4,5\}\}
 $$
 
-O AFD minimizado possui, portanto, quatro estados, correspondentes às quatro classes de equivalência.
+O AFD minimizado possui, portanto, três estados, correspondentes às três classes de equivalência. Essa é exatamente a saída produzida pelo programa: `{ 0 }`, `{ 1 2 }` e `{ 3 4 5 }`.
 
 É importante destacar que o programa apresentado realiza a identificação dos estados equivalentes, mas não implementa a construção da matriz de transições do autômato minimizado. Essa construção pode ser realizada posteriormente, utilizando as classes de equivalência como novos estados.
 
@@ -2441,6 +2449,8 @@ A construção de autômatos finitos não determinísticos (AFNs) a partir de ex
 
 Considere que $A$ e $B$ são AFNs que reconhecem, respectivamente, as linguagens $L(A)$ e $L(B)$. As construções apresentadas permitem obter novos autômatos que reconhecem a união, a concatenação e o fecho de Kleene dessas linguagens.
 
+As construções a seguir correspondem ao **método de Thompson**, que traduz sistematicamente uma expressão regular em um AFN: constroem-se autômatos para as expressões menores e combinam-se esses autômatos de acordo com as operações presentes na expressão regular [@thompson]. Em cada operação são criados um novo estado inicial e um novo estado final, ligados ao restante do autômato por transições $\varepsilon$, de modo que todo autômato construído possui um único estado final.
+
 #### Operação de união
 
 A operação de união entre duas linguagens $L(A)$ e $L(B)$ produz uma linguagem que contém todas as palavras reconhecidas por pelo menos um dos dois autômatos. Sua definição é:
@@ -2503,13 +2513,11 @@ A demonstração da construção de AFNs para a operação de fecho de Kleene es
 
 ![Construção de uma AFN $A$ para reconhecer $A^*$](/chapters/images/kleene-vieira.png){#fig-kleene-vieira width="60%"}
 
-#### Construção de AFNs pelo método de Thompson
+#### Variante com menos estados
 
-O método de Thompson permite traduzir sistematicamente uma expressão regular em um autômato finito não determinístico (AFN). A ideia central é construir autômatos para expressões menores e combiná-los de acordo com as operações presentes na expressão regular [@thompson].
+Uma variante das construções anteriores, apresentada por @sipser, cria novos estados apenas quando necessário e preserva os estados finais dos autômatos originais. O autômato resultante reconhece a mesma linguagem, mas costuma ter menos estados e menos transições $\varepsilon$. Essa é a variante utilizada no simulador apresentado adiante.
 
-Nesta abordagem, as operações de união, concatenação e fecho de Kleene são implementadas por meio de transições $\varepsilon$ e, quando necessário, pela criação de novos estados. Uma transição $\varepsilon$ permite passar de um estado a outro sem consumir nenhum símbolo da palavra de entrada.
-
-Considere que $A$ e $B$ são AFNs que reconhecem as linguagens $L(A)$ e $L(B)$, respectivamente. A seguir, são apresentadas as regras para construir os autômatos correspondentes às operações de união, concatenação e fecho de Kleene.
+Considere novamente que $A$ e $B$ são AFNs que reconhecem as linguagens $L(A)$ e $L(B)$, respectivamente.
 
 #### União de duas linguagens
 
@@ -2552,6 +2560,8 @@ A demonstração da construção de AFNs para a operação de fecho de Kleene es
 ![Construção de uma AFN $A$ para reconhecer $A^*$](/chapters/images/kleene-sipser.png){#fig-kleene-sipser width="60%"}
 
 #### Resumo das operações
+
+A tabela a seguir resume as construções da variante com menos estados.
 
 | Operação | Modificações no AFN | Estados finais do resultado |
 |---|---|---|
@@ -2673,8 +2683,7 @@ Para exemplificar todo o processo de conversão de uma expressão regular para u
 
 6.  A tradução do AFN = $(\{q_0,q_1,q_2,q_3,q_4,q_5,q_6,q_7,q_8,q_9,q_{10},q_{11}\}, \{0,1\}, \delta,q_0,\{q_1\})$ da @fig-zeroestrelaumouzero para o AFD = $(\{q_0', q_1', q_2', q_3'\}, \{0,1\}, \delta', q_0', \{q_1', q_2'\})$ correspondente da @fig-afd é realizada conforme os passos seguintes. Primeiro o estado inicial para AFD correspondente é calculado como: $$q_0' = \varepsilon\text{-fecho}(q_0) = \{q_0, q_2, q_4, q_6, q_{10}, q_7, q_8\}$$ A função de transição $\delta'$ é calculada até a idempotência, da seguinte forma:
 
-    \$
-
+    $$
     \begin{array}{ll}
             \delta'(q_0', 0) =  & \bigcup_{q \in q_0'}\varepsilon\text{-fecho}(\delta(q,0)) = \\
                 &  \varepsilon\text{-fecho}(\delta(q_4,0)) \cup \varepsilon\text{-fecho}(\delta(q_{10},0)) = \\
@@ -2696,12 +2705,13 @@ Para exemplificar todo o processo de conversão de uma expressão regular para u
                 & \varepsilon\text{-fecho}(\delta(q_8,1)) = \\
                 & \{q_9,q_3,q_1\} = q_2' \\
             \end{array}
+    $$
 
-    \$
+    Como nenhum estado de $q_2'=\{q_1,q_3,q_9\}$ possui transições, $\delta'(q_2',0)=\delta'(q_2',1)=\emptyset$. Para não sobrecarregar a figura, o estado $\emptyset$ (estado de erro, ou poço) e as transições que levam a ele foram omitidos da @fig-afd.
 
-    E o conjunto de estados finais $F = \{q_1', q_2'\}$, pois são os estados do AFD que contém o estado final $q_1$ do AFN.
+    O conjunto de estados finais é $F' = \{q_1', q_2'\}$, pois são os estados do AFD que contêm o estado final $q_1$ do AFN.
 
-    ![AFD equivalente ao AFN da Figura @fig-zeroestrelaumouzero](/chapters/images/afd.png){#fig-afd width="100%"}
+    ![AFD equivalente ao AFN da @fig-zeroestrelaumouzero](/chapters/images/afd.png){#fig-afd width="100%"}
 
 O resultado desse processo todo é um autômato finito determinístico correspondente a expressão regular informada.
 
@@ -3147,7 +3157,7 @@ Alguns exemplos de correspondências entre expressões regulares para Lex e os s
 |        [^ab]          | qualquer símbolo exceto a ou b.      |
 |        [a^b]          | a ou \^ ou b                         |
 |        [a\|b]         | a ou \| ou b                         |
-|          ab           | a ou b                               |
+|         a\|b          | a ou b                               |
 
 : Exemplos de Expressões Regulares para Lex
 :::
@@ -3424,7 +3434,7 @@ int main (void) {
 }
 ```
 
-A exclusão dos comentários tem um tratamento especial na sintaxe Lex/Flex. A marca de início de comentário, normalmente representada por uma sequência de símbolos como /\* e (\*, determina uma configuração especial para o autômato. A partir dessa sequência, o analisador léxico deve descartar todos os símbolos, exceto a marca de fim de linha que é utilizada na contagem de linhas do arquivo fonte. Essa contagem é necessária para que as rotinas de tratamento de erro possam indicar a linha correta do erro. E quando o autômato identifica a sequência que fecha o comentário (/\* ou \*)), o autômato deve retornar ao seu estado normal. A @fig-af-coment representa o autômato para o tratamento de comentário de linhas. O autômato vai para o estado X quando encontra a marca de início de comentário. Nesse estado, o autômato consome os símbolos da entrada, quando encontra a sequência que marca o fim do comentário, o autômato volta ao estado inicial de aceitação.
+A exclusão dos comentários tem um tratamento especial na sintaxe Lex/Flex. A marca de início de comentário, normalmente representada por uma sequência de símbolos como /\* e (\*, determina uma configuração especial para o autômato. A partir dessa sequência, o analisador léxico deve descartar todos os símbolos, exceto a marca de fim de linha que é utilizada na contagem de linhas do arquivo fonte. Essa contagem é necessária para que as rotinas de tratamento de erro possam indicar a linha correta do erro. E quando o autômato identifica a sequência que fecha o comentário (\*/ ou \*)), o autômato deve retornar ao seu estado normal. A @fig-af-coment representa o autômato para o tratamento de comentário de linhas. O autômato vai para o estado X quando encontra a marca de início de comentário. Nesse estado, o autômato consome os símbolos da entrada, quando encontra a sequência que marca o fim do comentário, o autômato volta ao estado inicial de aceitação.
 
 ![Comentário para autômatos de estados finitos](/chapters/images/automato-comentario.png){#fig-af-coment width="70%"}
 
@@ -3453,6 +3463,7 @@ entao         printf("%3d|%11s: reservada\n", nlin, yytext);
 senao         printf("%3d|%11s: reservada\n", nlin, yytext);
 fimse         printf("%3d|%11s: reservada\n", nlin, yytext);
 enquanto      printf("%3d|%11s: reservada\n", nlin, yytext);
+faca          printf("%3d|%11s: reservada\n", nlin, yytext);
 fimenquanto   printf("%3d|%11s: reservada\n", nlin, yytext);
 inteiro       printf("%3d|%11s: reservada (tipo)\n", nlin, yytext);
 logico        printf("%3d|%11s: reservada (tipo)\n", nlin, yytext);
@@ -3528,7 +3539,7 @@ A saída produzida como resultado do classificador de símbolos (analisador léx
   9|          a: identificador
   9|          <: menor
   9|          b: identificador
-  9|       faca: identificador
+  9|       faca: reservada
  10|    escreva: reservada
  10|          a: identificador
  11|          a: identificador
@@ -3594,7 +3605,7 @@ As estruturas aninhadas das linguagens de programação, como expressões com pa
     c.  Cadeias sobre $\{a,b\}$ que contêm no máximo dois símbolos $a$.
     d.  Cadeias sobre $\{0,1\}$ em que todo símbolo $1$ é imediatamente seguido por um símbolo $0$.
 
-10. Converta a expressão regular $(a+b)^*abb$ em um AFN utilizando o método de Thompson. Em seguida, obtenha o AFD equivalente por meio do $\varepsilon$-fecho e minimize-o. Confira os resultados no simulador de conversão de expressões regulares em autômatos.
+10. Converta a expressão regular $(a+b)^*abb$ em um AFN utilizando o método de Thompson. Em seguida, obtenha o AFD equivalente por meio do $\varepsilon$-fecho e minimize-o. Confira os resultados no simulador de conversão de expressões regulares em autômatos, lembrando que o simulador utiliza a variante com menos estados: o AFN obtido pode ser diferente, mas o AFD mínimo deve ser o mesmo.
 
 11. Mostre que, se $A$ é uma linguagem regular, então $A^R=\{w^R\mid w\in A\}$ também é regular. (Sugestão: a partir de um AFD para $A$, construa um AFN invertendo o sentido das transições.)
 

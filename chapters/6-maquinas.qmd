@@ -221,7 +221,7 @@ $$
 
 não pertence.
 
-Uma Máquina de Turing pode reconhecer essa linguagem utilizando a fita como memória de trabalho. A estratégia consiste em comparar, da esquerda para a direita, os símbolos da primeira ocorrência de $w$ com os símbolos correspondentes da segunda ocorrência. Para controlar os símbolos que já foram comparados, a máquina pode substituí-los por símbolos auxiliares. Neste exemplo, utilizaremos $x$ para marcar símbolos $a$ já processados e $y$ para marcar símbolos $b$ já processados.
+Uma Máquina de Turing pode reconhecer essa linguagem utilizando a fita como memória de trabalho. A estratégia consiste em comparar, da esquerda para a direita, os símbolos da primeira ocorrência de $w$ com os símbolos correspondentes da segunda ocorrência. Para controlar os símbolos que já foram comparados, a máquina pode substituí-los por símbolos auxiliares. Neste exemplo, utilizaremos o símbolo $x$ para marcar os símbolos já processados, sejam eles $a$ ou $b$: o símbolo marcado fica registrado no estado da máquina.
 
 Inicialmente, a palavra de entrada encontra-se na fita:
 
@@ -1114,7 +1114,7 @@ i \leftarrow 1
 $$
 
 $$
-d \leftarrow 0
+d \leftarrow -1
 $$
 
 A instrução `FIMP` indica o encerramento da execução. Assim, um programa completo em MVS normalmente começa com `INPP`, reserva espaço para as variáveis globais quando necessário e termina com `FIMP`.
@@ -1206,7 +1206,7 @@ fimse
 
 A tradução utiliza uma instrução condicional e uma instrução de desvio incondicional. Primeiro, o código que avalia `E` coloca um valor lógico no topo da pilha. Em seguida, `DSVF` desvia para o trecho correspondente ao caso falso. Ao final do primeiro ramo, `DSVS` evita que a execução continue indevidamente pelo segundo ramo.
 
-O esquema geral para tradução da estrutura de seleção a linguagem Simples está representado na @fig-selecao.
+O esquema geral para a tradução da estrutura de seleção da linguagem Simples está representado na @fig-selecao.
 
 ![Esquema de tradução da estrutura de seleção](/chapters/images/selecao.png){#fig-selecao width="40%"}
 
@@ -1224,7 +1224,7 @@ se A
 fimse
 ```
 
-Supondo que os valores lógicos sejam representados por `1` para verdadeiro e `0` para falso, a tradução apresentada nos slides é:
+Supondo que os valores lógicos sejam representados por `1` para verdadeiro e `0` para falso, a tradução é:
 
 ```{.mvs}
     CRCT  1
@@ -1258,7 +1258,7 @@ fimenquanto
 
 A condição precisa ser avaliada antes de cada execução do corpo. Se for verdadeira, o corpo é executado e o controle retorna ao ponto de avaliação. Se for falsa, a execução desvia para a instrução posterior ao laço.
 
-O esquema geral para tradução da estrutura de seleção a linguagem Simples está representado na @fig-repeticao.
+O esquema geral para a tradução da estrutura de repetição da linguagem Simples está representado na @fig-repeticao.
 
 ![Esquema de tradução da estrutura de repetição](/chapters/images/repeticao.png){#fig-repeticao width="40%"}
 
@@ -1340,7 +1340,7 @@ Para traduzir um programa completo, é necessário inicializar a máquina, reser
 
 As instruções de controle utilizadas são:
 
-- `INPP`: inicializa a máquina, definindo $s=-1$, $i=1$ e $d=0$.
+- `INPP`: inicializa a máquina, definindo $s=-1$, $i=1$ e $d=-1$.
 - `AMEM n`: reserva espaço para as variáveis globais, avançando o topo da pilha em `n` posições.
 - `FIMP`: finaliza a execução.
 
@@ -1362,7 +1362,7 @@ inicio
 fimprograma
 ```
 
-A tradução apresentada nos slides é:
+A tradução é:
 
 ```{.mvs}
     INPP
@@ -1443,7 +1443,7 @@ Exemplo de programa que soma dois valores:
 
 O programa coloca os valores 10 e 20 na pilha, soma os operandos, apresenta o resultado no terminal e encerra a execução.
 
-Execute o programa passo a passo e observe as alterações na pilha e nos registradores de controle. O registrador `s` indica a próxima posição livre da pilha, enquanto `i` indica a próxima instrução a ser executada.
+Execute o programa passo a passo e observe as alterações na pilha e nos registradores de controle. O registrador `i` indica a próxima instrução a ser executada. Observe que, no simulador, o registrador `s` é exibido como a próxima posição livre da pilha, isto é, uma posição acima do topo; na convenção adotada no texto e no interpretador apresentado ao final do capítulo, `s` indica o próprio topo da pilha.
 
 No exemplo, `CRCT` insere valores na pilha, `SOMA` substitui os dois operandos pelo resultado 30 e `ESCR` apresenta esse resultado no terminal.
 
