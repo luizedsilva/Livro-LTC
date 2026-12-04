@@ -16,9 +16,9 @@ Em paralelo, o projeto do compilador da linguagem Simples foi construído de for
 |:-----:|:--------:|:----------------------|:-----------|
 | 1 | 4 | Analisador léxico | Flex |
 | 2 | 5 | Analisador sintático | Bison |
-| 3 | 7 | Análise semântica e geração de código para a MVS | Bison e C |
 | — | 6 | Interpretador da Máquina Virtual Simples | C |
-| — | 8 | Funções, procedimentos e parâmetros | Bison, C e MVS estendida |
+| 3 | 7 | Análise semântica e geração de código para a MVS | Bison e C |
+| 4 | 8 | Funções, procedimentos e parâmetros | Bison, C e MVS estendida |
 | Extensões | 9 | Árvore sintática, vetor, registro, função com retorno e código MIPS | Bison, C, Graphviz e MARS |
 
 : Etapas do projeto do compilador da linguagem Simples. {#tbl-projeto}
@@ -54,11 +54,11 @@ Cada uma dessas separações foi demonstrada ao longo do livro:
 
 -   A linguagem $\{0^n1^n\mid n\geq0\}$ é livre de contexto, mas **não é regular**, como mostra o lema do bombeamento para linguagens regulares (@sec-bombeamento-regular). O mesmo vale para a linguagem dos parênteses balanceados.
 -   A linguagem $\{a^nb^nc^n\mid n\geq0\}$ é decidível, pois uma máquina de Turing pode verificar as três quantidades, mas **não é livre de contexto**, como mostra o lema do bombeamento para linguagens livres de contexto.
--   A linguagem $A_{MT}$, formada pelos pares $\langle M,w\rangle$ em que a máquina de Turing $M$ aceita a cadeia $w$, é Turing-reconhecível, pois basta simular $M$ sobre $w$, mas **não é decidível**, como mostra o argumento da diagonalização.
+-   A linguagem $A_{MT}$, formada pelos pares $\langle M,w\rangle$ em que a máquina de Turing $M$ aceita a cadeia $w$, é Turing-reconhecível, pois basta simular $M$ sobre $w$, mas **não é decidível**, como mostra o argumento diagonal.
 
 Os dois lemas do bombeamento têm a mesma natureza: ambos exploram a finitude de algum componente do modelo (o número de estados de um autômato finito ou o número de variáveis de uma gramática) para mostrar que cadeias suficientemente longas contêm trechos que podem ser repetidos. Por isso, ambos são utilizados para provar que uma linguagem **não** pertence a uma classe, e nenhum deles é suficiente para provar que uma linguagem pertence a ela.
 
-A decidibilidade também varia ao longo da hierarquia. Para linguagens regulares, os problemas de aceitação, vacuidade e equivalência são decidíveis. Para linguagens livres de contexto, a aceitação e a vacuidade continuam decidíveis, mas a equivalência entre gramáticas deixa de ser. Para máquinas de Turing, até mesmo a aceitação e o problema da parada são indecidíveis. Quanto mais poderoso o modelo, menos se pode decidir algoritmicamente sobre ele.
+A decidibilidade também varia ao longo da hierarquia. Para linguagens regulares, os problemas de pertinência, vacuidade e equivalência são decidíveis. Para linguagens livres de contexto, a pertinência e a vacuidade continuam decidíveis, mas a equivalência entre gramáticas deixa de ser. Para máquinas de Turing, até mesmo a aceitação e o problema da parada são indecidíveis. Quanto mais poderoso o modelo, menos se pode decidir algoritmicamente sobre ele.
 
 ## Da teoria ao compilador
 
@@ -117,7 +117,7 @@ Os resultados de indecidibilidade, por sua vez, explicam por que certas verifica
 
 Este livro procurou mostrar que a teoria das linguagens formais e a construção de compiladores são duas faces de um mesmo assunto. Os autômatos e as gramáticas não são apenas objetos matemáticos: são os modelos que fundamentam ferramentas como Flex e Bison e que determinam a divisão de um compilador em etapas. Do mesmo modo, a construção de um compilador real dá significado concreto a conceitos abstratos como estado, configuração, derivação e computação.
 
-O compilador da linguagem Simples, construído ao longo dos capítulos, é deliberadamente pequeno, mas contém os elementos essenciais de um compilador real: análise léxica, análise sintática, análise semântica, geração de código e um ambiente de execução com suporte a subprogramas. A partir dele, o estudo pode ser aprofundado em várias direções, como a construção de representações intermediárias, a otimização de código, a alocação de registros e a geração de código para arquiteturas reais [@aho; @louden], ou, no lado teórico, o estudo das linguagens sensíveis ao contexto, da complexidade computacional e das reduções entre problemas [@sipser; @hopcroft].
+O compilador da linguagem Simples, construído ao longo dos capítulos, é deliberadamente pequeno, mas contém os elementos essenciais de um compilador real: análise léxica, análise sintática, análise semântica, geração de código e um ambiente de execução com suporte a subprogramas. A partir dele, o estudo pode ser aprofundado em várias direções, como a construção de representações intermediárias, a otimização de código, a alocação de registradores e a geração de código para arquiteturas reais [@aho; @louden], ou, no lado teórico, o estudo das linguagens sensíveis ao contexto, da complexidade computacional e das reduções entre problemas [@sipser; @hopcroft].
 
 ## Exercícios
 

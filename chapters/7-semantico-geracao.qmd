@@ -160,7 +160,7 @@ Nessa produção, $E$ representa a expressão reconhecida, enquanto $E_1$ e $T$ 
 
 Podemos associar à produção uma regra semântica que constrói a representação pós-fixada da expressão:
 
-$$ E.code = E_1.code \mathbin{\\|} T.code \mathbin{\\|} \text{"+"} $$
+$$ E.code = E_1.code \mathbin{\|} T.code \mathbin{\|} \text{"+"} $$
 
 O operador `|` representa a concatenação de cadeias de caracteres. A regra estabelece que a representação da expressão resultante é formada pela concatenação do código de $E_1$, do código de $T$ e do operador de adição.
 
@@ -194,7 +194,7 @@ $$ E \rightarrow E_1 + T $$
 
 Uma definição dirigida por sintaxe pode especificar a construção do código pós-fixado por meio da regra:
 
-$$ E.code = E_1.code \mathbin{\\|} T.code \mathbin{\\|} \text{"+"} $$
+$$ E.code = E_1.code \mathbin{\|} T.code \mathbin{\|} \text{"+"} $$
 
 Já um esquema de tradução pode executar uma ação que imprime o operador quando a produção é reconhecida, desde que os códigos dos operandos já tenham sido produzidos na ordem apropriada.
 
@@ -1145,6 +1145,48 @@ A geração de código para comandos condicionais e laços exige mais do que a e
 
 A variável `rotulo` gera identificadores únicos para esses pontos do código. A pilha auxiliar armazena os rótulos que ainda precisam ser utilizados, permitindo que o compilador os recupere quando chegar ao final de uma estrutura de controle.
 
+#### Comando de seleção
+
+A produção `selecao` implementa a estrutura condicional `se ... entao ... senao ... fimse`.
+
+Após reconhecer a condição, o compilador verifica se ela é lógica. Em seguida, emite `DSVF` para desviar para o bloco alternativo caso a condição seja falsa.
+
+Quando o bloco `entao` termina, o compilador emite `DSVS` para saltar o bloco `senao` e define o rótulo que marca o início desse bloco. Finalmente, ao reconhecer `fimse`, define o rótulo de encerramento.
+
+Assim, os comandos condicionais são traduzidos por meio de desvios explícitos, sem exigir que a MVS tenha uma instrução única que represente toda a estrutura `se ... senao`.
+
+A utilização de rótulos permite que o código gerado represente a escolha entre dois caminhos de execução, preservando o comportamento definido pelo programa-fonte.
+
+```{.c}
+selecao
+    : T_SE expressao T_ENTAO
+        { 
+            int t = desempilha('t');
+            if (t != LOG)
+                yyerror("Incompatibilidade de tipo na condição da seleção");
+            fprintf(yyout, "\tDSVF\tL%d\n", ++rotulo);
+            empilha(rotulo, 'r'); 
+        } 
+      lista_comandos T_SENAO 
+        { 
+            int x = desempilha('r');
+            fprintf(yyout, "\tDSVS\tL%d\n", ++rotulo);
+            fprintf(yyout, "L%d\tNADA\n", x);
+            empilha(rotulo, 'r');
+        }
+      lista_comandos T_FIMSE
+        { 
+            int y = desempilha('r');
+            fprintf(yyout, "L%d\tNADA\n", y); 
+        }
+    ;
+```
+
+
+As ações semânticas incluídas nas regras de derivação para a tradução da estrutura de seleção estão representadas na @fig-arvore-selecao.
+
+![Árvore de derivação para a estrutura de seleção](/chapters/images/arvore-selecao.png){#fig-arvore-selecao width="90%"}
+
 #### Comando de repetição
 
 A produção `repeticao` reconhece a estrutura `enquanto ... faca ... fimenquanto`. Seu funcionamento pode ser resumido em três etapas:
@@ -1187,51 +1229,9 @@ Ao final do corpo, a ação semântica recupera os rótulos da pilha e emite o d
 
 Essa estratégia traduz uma estrutura de alto nível em operações de controle de fluxo mais simples, que podem ser executadas pela máquina virtual.
 
-As ações semânticas incluídas nas regras de derivação para tradução da estrutura de repetição está representada na @fig-arvore-repeticao.
+As ações semânticas incluídas nas regras de derivação para a tradução da estrutura de repetição estão representadas na @fig-arvore-repeticao.
 
 ![Árvore de derivação para a estrutura de repetição](/chapters/images/arvore-repeticao.png){#fig-arvore-repeticao width="90%"}
-
-#### Comando de seleção
-
-A produção `selecao` implementa a estrutura condicional `se ... entao ... senao ... fimse`.
-
-Após reconhecer a condição, o compilador verifica se ela é lógica. Em seguida, emite `DSVF` para desviar para o bloco alternativo caso a condição seja falsa.
-
-Quando o bloco `entao` termina, o compilador emite `DSVS` para saltar o bloco `senao` e define o rótulo que marca o início desse bloco. Finalmente, ao reconhecer `fimse`, define o rótulo de encerramento.
-
-Assim, os comandos condicionais são traduzidos por meio de desvios explícitos, sem exigir que a MVS tenha uma instrução única que represente toda a estrutura `se ... senao`.
-
-A utilização de rótulos permite que o código gerado represente a escolha entre dois caminhos de execução, preservando o comportamento definido pelo programa-fonte.
-
-```{.c}
-selecao
-    : T_SE expressao T_ENTAO
-        { 
-            int t = desempilha('t');
-            if (t != LOG)
-                yyerror("Incompatibilidade de tipo na condição da seleção");
-            fprintf(yyout, "\tDSVF\tL%d\n", ++rotulo);
-            empilha(rotulo, 'r'); 
-        } 
-      lista_comandos T_SENAO 
-        { 
-            int x = desempilha('r');
-            fprintf(yyout, "\tDSVS\tL%d\n", ++rotulo);
-            fprintf(yyout, "L%d\tNADA\n", x);
-            empilha(rotulo, 'r');
-        }
-      lista_comandos T_FIMSE
-        { 
-            int y = desempilha('r');
-            fprintf(yyout, "L%d\tNADA\n", y); 
-        }
-    ;
-```
-
-
-As ações semânticas incluídas nas regras de derivação para tradução da estrutura de seleção está representada na @fig-arvore-selecao.
-
-![Árvore de derivação para a estrutura de seleção](/chapters/images/arvore-selecao.png){#fig-arvore-selecao width="90%"}
 
 ### Programa principal e arquivos de entrada e saída
 
@@ -1504,6 +1504,8 @@ int tipo;            // tipo da variavel
 %left T_MAIOR T_MENOR
 %left T_MAIS T_MENOS
 %left T_VEZES T_DIV
+
+%start programa
 
 %%
 programa
@@ -1846,7 +1848,7 @@ Essa abordagem permite estudar a tradução de uma linguagem simples sem introdu
 
 5.  Escreva um esquema de tradução que converta expressões aritméticas da notação infixa para a notação pós-fixa, para uma gramática com os operadores `+`, `-`, `*` e `/` e com parênteses. Mostre a tradução de `9 - 5 + 2` e de `9 - (5 + 2) * 3`.
 
-6.  Estenda a calculadora implementada com Lex/Flex e Yacc/Bison para aceitar subtração, divisão, o operador de menos unário e um operador de potência associativo à direita. Utilize as declarações `%left`, `%right` e `%prec` para definir a precedência e a associatividade.
+6.  Estenda a calculadora implementada com Lex/Flex e Yacc/Bison para aceitar o operador de menos unário e um operador de potência associativo à direita. Utilize as declarações `%left`, `%right` e `%prec` para definir a precedência e a associatividade.
 
 7.  Explique a diferença entre a pilha de análise e a pilha de valores do Yacc/Bison e o significado das pseudovariáveis `$$`, `$1`, `$2` e `$3` nas ações semânticas.
 

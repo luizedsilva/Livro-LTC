@@ -42,7 +42,7 @@ $$
 A \rightarrow aAc
 $$
 
-pode ser utilizada para acrescentar simultaneamente um símbolo `a` à esquerda e um símbolo `c` à direita de uma cadeia. A produção $A \rightarrow B$ permite substituir a variável $A$ por $B$, enquanto $B \rightarrow `b` encerra o processo de geração, produzindo o símbolo terminal `b`.
+pode ser utilizada para acrescentar simultaneamente um símbolo `a` à esquerda e um símbolo `c` à direita de uma cadeia. A produção $A \rightarrow B$ permite substituir a variável $A$ por $B$, enquanto $B \rightarrow b$ encerra o processo de geração, produzindo o símbolo terminal `b`.
 
 #### Geração de uma cadeia
 
@@ -440,7 +440,7 @@ $$
 
 em que $n$ é o tamanho da cadeia de entrada e $|G|$ representa o tamanho da gramática. A utilização de programação dinâmica evita a repetição de cálculos para as mesmas substrings e permite obter um procedimento sistemático para a análise de cadeias geradas por GLCs em Forma Normal de Chomsky.
 
-O exemplo interativo seguinte simula esse algoritmo. A partir de um gramática na Forma Normal de Chomsky e um sentença o simulador preenche a tabela dinâmica de controi todas as árvores de derivação para a sentença dada, se esta for reconhecida pela linguagem reconhecida pela gramática FNC.
+O exemplo interativo seguinte simula esse algoritmo. A partir de uma gramática na forma normal de Chomsky e de uma sentença, o simulador preenche a tabela dinâmica e constrói todas as árvores de derivação da sentença, caso ela pertença à linguagem gerada pela gramática.
 
 ::: {.simulacao url="/p5js/cyk/" height="600" image="/printscreen/cyk.png" qrcode="/qrcode/cyk.png"}
 :::
@@ -620,7 +620,7 @@ Os componentes de $M_1$ são:
 
 A capacidade adicional fornecida pela pilha permite reconhecer outras linguagens que não podem ser reconhecidas por autômatos finitos. 
 
-Um exemplo apresentado representado na @fig-ap1
+Um exemplo é a linguagem representada na @fig-ap1
 
 $$
 L(M_2)=
@@ -687,21 +687,21 @@ A construção de um autômato com pilha a partir de uma GLC pode ser feita de f
 
 ![Modelo de conversão GLC para AP](/chapters/images/modelo-glc-ap.png){#fig-modelo-glc-ap width="80%"}
 
-Inicialmente, o símbolo inicial da gramática é colocado na pilha. O autômato utiliza as produções da gramática para substituir uma variável pelo lado direito de uma produção. Esse processo pode ser realizado por transições que não consomem símbolos da entrada, conforme ilustrado na transformacão do autômato 1 para o autômato 2 na @fig-modelo-glc-ap.
+Inicialmente, o símbolo inicial da gramática é colocado na pilha. O autômato utiliza as produções da gramática para substituir uma variável pelo lado direito de uma produção. Esse processo pode ser realizado por transições que não consomem símbolos da entrada, conforme ilustrado na transformação do autômato 1 para o autômato 2 na @fig-modelo-glc-ap.
 
 Quando o topo da pilha é um terminal, o autômato compara esse terminal com o próximo símbolo da entrada. Se forem iguais, o símbolo é consumido e retirado da pilha. Dessa maneira, a pilha mantém uma representação da parte da derivação que ainda precisa ser reconhecida.
 
 O procedimento estabelece uma correspondência entre uma derivação da gramática e uma computação do autômato. A aceitação ocorre quando toda a entrada foi consumida e a representação da derivação foi processada.
 
-A conversão da gramática livre de contexto para o autômatro de pilha correspondente está representado na @fig-glc-ap.
+A conversão da gramática livre de contexto para o autômato com pilha correspondente está representada na @fig-glc-ap.
 
 ![Conversão GLC para AP](/chapters/images/glc-ap.png){#fig-glc-ap width="80%"}
 
 No nó laço estão representadas todas as regras da gramática:
 
-- No laço de $q_{\text{laço}}$ para $q_{\text{laço}}$ estão as transições de desempilhamento dos terminais, por exemplo, $a, a \rightarrow \varepsilon$, que significa que, quando o autômato com pilha lê o símbolo $a$ da entrada e há $a$ no topo da pilha, ele desempilha $a$ e não empilha nada ($\varepsilon$). Nesta transição estão as regras unitária também, como $S \rightarrow c$, representado como operação de pilha $\varepsilon, S \rightarrow c$.
-- Nas transições $q_{\text{laço}} \rightarrow q_4 \rightarrow q_{\text{laço}}$, estão as operações de pilha correspondentes a regra $X \rightarrow aX$.
-- E nas transições $q_{\text{laço}} \rightarrow q_2 \rightarrow q_3 \rightarrow q_{\text{laço}}$, estão as operações de pilha correspondentes a regra $S \rightarrow aXb$.
+- No laço de $q_{\text{laço}}$ para $q_{\text{laço}}$ estão as transições de desempilhamento dos terminais, por exemplo, $a, a \rightarrow \varepsilon$, que significa que, quando o autômato com pilha lê o símbolo $a$ da entrada e há $a$ no topo da pilha, ele desempilha $a$ e não empilha nada ($\varepsilon$). No mesmo laço ficam as produções cujo lado direito tem um único símbolo, como $S \rightarrow c$, representada pela operação de pilha $\varepsilon, S \rightarrow c$.
+- Nas transições $q_{\text{laço}} \rightarrow q_4 \rightarrow q_{\text{laço}}$, estão as operações de pilha correspondentes à regra $X \rightarrow aX$.
+- E nas transições $q_{\text{laço}} \rightarrow q_2 \rightarrow q_3 \rightarrow q_{\text{laço}}$, estão as operações de pilha correspondentes à regra $S \rightarrow aXb$.
 
 #### Construção de uma GLC a partir de um autômato com pilha
 
@@ -928,7 +928,7 @@ $$
 
 pode representar a estrutura:
 
-![extrutura sintática da expressão](/chapters/images/expressao.png){width="40%"}
+![Estrutura sintática da expressão](/chapters/images/expressao.png){width="40%"}
 
 
 A árvore evidencia que a multiplicação de $b$ por $c$ constitui uma subestrutura da expressão e que seu resultado é utilizado como segundo operando da adição.
@@ -961,7 +961,7 @@ $$
 
 em que $S$ é o símbolo inicial da gramática.
 
-Quando a cadeia não pode ser derivada a partir do símbolo inicial, o analisador sintático identifica uma **erro sintático**. Nesse caso, o compilador normalmente informa a ocorrência do erro e sua localização aproximada no programa-fonte.
+Quando a cadeia não pode ser derivada a partir do símbolo inicial, o analisador sintático identifica um **erro sintático**. Nesse caso, o compilador normalmente informa a ocorrência do erro e sua localização aproximada no programa-fonte.
 
 ### Árvore de derivação e árvore sintática
 
@@ -1028,9 +1028,9 @@ O objetivo principal da análise sintática é decidir se uma cadeia pertence ou
 
 ### Análise sintática LL
 
-Os analisadores descendentes (*top-down*) podem ser construídos com uma classe de gramática chamada LL(1) [@aho; @louden]. O primeiro \"L\" se refere a forma como é lida a cadeia de entrada na análise, nesse caso da esquerda para direita (*Left-to-right*). O segundo \"L\" se refere a forma como é obtida a sequência de derivação para obtenção da sentença avaliada, nesse caso derivação mais à esquerda (*leftmost*). O número \"1\" se refere ao número de símbolos a frente deve-se olhar para decidir que regra da gramática deve ser utilizada.
+Os analisadores descendentes (*top-down*) podem ser construídos com uma classe de gramática chamada LL(1) [@aho; @louden]. O primeiro \"L\" se refere à forma como é lida a cadeia de entrada na análise, nesse caso da esquerda para a direita (*Left-to-right*). O segundo \"L\" se refere à forma como é obtida a sequência de derivação para obtenção da sentença avaliada, nesse caso derivação mais à esquerda (*leftmost*). O número \"1\" se refere ao número de símbolos à frente que se deve olhar para decidir que regra da gramática deve ser utilizada.
 
-Para construção de Analisadores LL(k), são necessárias duas funções sobre símbolos da gramática: função *FIRST* e *FOLLOW*. A @fig-firstfollow é usada para ilustrar o cálculo dessas funções. Intuitivamente, todos os símbolos que iniciam derivações de $A$ compõe o conjunto [*FIRST* de A]{.underline} (por exemplo, o terminal [c]{.underline} da Figura). Todo símbolo terminal que segue o símbolo [A]{.underline} em qualquer derivação faz parte do conjunto [*FOLLOW* de A]{.underline} (por exemplo, o terminal [a]{.underline} da @fig-firstfollow.
+Para a construção de analisadores LL(k), são necessárias duas funções sobre símbolos da gramática: função *FIRST* e *FOLLOW*. A @fig-firstfollow é usada para ilustrar o cálculo dessas funções. Intuitivamente, todos os símbolos que iniciam derivações de $A$ compõem o conjunto [*FIRST* de A]{.underline} (por exemplo, o terminal [c]{.underline} da Figura). Todo símbolo terminal que segue o símbolo [A]{.underline} em qualquer derivação faz parte do conjunto [*FOLLOW* de A]{.underline} (por exemplo, o terminal [a]{.underline} da @fig-firstfollow).
 
 ![Ilustração para os conjuntos First/Follow](/chapters/images/first-follow.png){#fig-firstfollow width="60%"}
 
@@ -1053,13 +1053,13 @@ Finalmente, quando existe diretamente uma produção da forma $X\rightarrow\vare
 O cálculo de $FIRST$ é, portanto, iterativo. Os conjuntos são inicialmente construídos a partir dos terminais e das produções que permitem derivar $\varepsilon$. Em seguida, as produções são examinadas repetidamente para propagar os símbolos terminais e $\varepsilon$ entre os conjuntos $FIRST$. O processo termina quando uma nova passagem por todas as produções não acrescenta nenhum elemento a nenhum conjunto. Nesse momento, diz-se que os conjuntos $FIRST$ atingiram um ponto fixo, e seus conteúdos representam todos os possíveis primeiros símbolos das cadeias que podem ser derivadas a partir dos símbolos da gramática.
 
 :::{.callout-note title = "Resumo do Cálculo de FIRST"}
-Para calcular $FIRST$ de todos os simbolos $X$ de uma gramática, execute as seguintes regras até que nenhum novo símbolo possa ser acrescentado a qualquer conjunto $FIRST$.
+Para calcular $FIRST$ de todos os símbolos $X$ de uma gramática, execute as seguintes regras até que nenhum novo símbolo possa ser acrescentado a qualquer conjunto $FIRST$.
 
 1.  Se $X$ é um símbolo terminal, então $FIRST(X) = \{X\}$
 
 2.  Se $X$ é um não terminal e $X\rightarrow Y_1Y_2...Y_k$ é uma regra de produção para algum $k \geq 1$, então acrescente $a$ a $FIRST(X)$ se, para algum $i$, $a$ estiver em $FIRST(Y_i)$, e $\varepsilon$ estiver em todos os $FIRST(Y_1),...,FIRST(Y_{i-1})$. Se $\varepsilon$ está em $FIRST(Y_j)$ para todo $j=1,2,...,k$, então adicione $\varepsilon$ a $FIRST(X)$.
 
-3.  Se $X \rightarrow \varepsilon$ é um regra de produção, então acrescente $\varepsilon$ a $FIRST(X)$
+3.  Se $X \rightarrow \varepsilon$ é uma regra de produção, então acrescente $\varepsilon$ a $FIRST(X)$
 :::
 
 #### Função $FOLLOW$
@@ -1093,11 +1093,11 @@ O cálculo de $FOLLOW$ é, portanto, um processo **iterativo**. Inicialmente, co
 O processo termina quando uma nova passagem por todas as produções não acrescenta nenhum novo símbolo a nenhum conjunto $FOLLOW$. Nesse momento, os conjuntos atingiram um **ponto fixo** e contêm todos os símbolos que podem aparecer imediatamente após cada não terminal em alguma derivação possível da gramática.
 
 :::{.callout-note title = "Resumo do cálculo de FOLLOW"}
-Para calcular $FOLLOW$ de todos os simbolos não terminais $S$ de uma gramática, execute as seguintes regras até que nenhum novo símbolo possa ser acrescentado a qualquer conjunto $FOLLOW$.
+Para calcular $FOLLOW$ de todos os símbolos não terminais $A$ de uma gramática, execute as seguintes regras até que nenhum novo símbolo possa ser acrescentado a qualquer conjunto $FOLLOW$.
 
-1.  Coloque $\#$ em $FOLLOW(S)$, onde $S$ é o símbolo inicial da gramática e $\#$ é o marcador de fim de sentença, que é incluido antes da avaliação da sentença.
+1.  Coloque $\#$ em $FOLLOW(S)$, onde $S$ é o símbolo inicial da gramática e $\#$ é o marcador de fim de sentença, que é incluído antes da avaliação da sentença.
 
-2.  Se houver uma produção $A \rightarrow \alpha B \beta$, então tudo que está em $FIRST(\beta)$ exceto $\varepsilon$, deve estar em $FOLLOW(B)$.
+2.  Se houver uma produção $A \rightarrow \alpha B \beta$, então tudo que está em $FIRST(\beta)$, exceto $\varepsilon$, deve estar em $FOLLOW(B)$.
 
 3.  Se houver uma produção $A \rightarrow \alpha B$ ou $A \rightarrow \alpha B \beta$, onde $FIRST(\beta)$ contém $\varepsilon$, então inclua $FOLLOW(A)$ em $FOLLOW(B)$.
 :::
@@ -1151,7 +1151,7 @@ Para cada produção $A\rightarrow\alpha$ da gramática, são aplicadas as segui
 
 Dessa maneira, a tabela fornece ao analisador uma forma direta de selecionar a produção adequada a partir de apenas dois elementos: **o não terminal que está no topo da pilha e o próximo terminal da entrada**. Isso caracteriza o princípio fundamental da análise **LL(1)**: a entrada é lida da esquerda para a direita, produz-se uma derivação mais à esquerda e utiliza-se apenas **um símbolo de antecipação** (*lookahead*) para determinar a produção a ser aplicada.
 
-A tabela LL(1) preditiva para a gramática de expressões sem recursão à esquerda apresentada anteriormente,  é:
+A tabela LL(1) preditiva para a gramática de expressões sem recursão à esquerda apresentada anteriormente é:
 
 |   | $a$ | $+$ | $*$ | $($ | $)$ | $\#$ |
 |:--:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -1268,7 +1268,7 @@ O exemplo mostra como a tabela preditiva LL(1) permite determinar, de forma dete
 A seguinte definição permite identificar as gramáticas LL(1):
 
 ::: {#def-gll}
-Uma gramática G não recursiva à esquerda é LL(1)se e somente se, sempre que $A \rightarrow \alpha$ e $A \rightarrow \beta$ são regras de produção de G, ocorre que:
+Uma gramática G não recursiva à esquerda é LL(1) se, e somente se, sempre que $A \rightarrow \alpha$ e $A \rightarrow \beta$ são regras de produção de G, ocorre que:
 
 1.  a interseção dos conjuntos $FIRST(\alpha)$ e $FIRST(\beta)$ é vazia;
 
@@ -1283,7 +1283,7 @@ Os analisadores **LR** formam a principal classe de analisadores ascendentes [@k
 
 A letra **R** (*Rightmost*) está relacionada à derivação mais à direita. Mais precisamente, um analisador LR reconstrói, em ordem inversa, uma **derivação mais à direita** da sentença. Assim, enquanto uma derivação convencional parte do símbolo inicial e substitui sucessivamente o não terminal mais à direita, o analisador LR parte da sentença e realiza reduções que desfazem essas substituições.
 
-O número associado ao analisador, como em **LR(1)**, indica a quantidade de símbolos de antecipação (*lookahead*) utilizados para tomar as decisões de análise. No caso do LR(1), cada decisão é realizada considerando o próximo símbolo da cadeia de entrada. Existem diferentes famílias de analisadores LR, como LR(0), SLR(1), LALR(1) e LR(1), que diferem principalmente na forma como os estados e as informações de antecipação são construídos e utilizados.
+O número associado ao analisador, como em **LR(1)**, indica a quantidade de símbolos de antecipação (*lookahead*) utilizados para tomar as decisões de análise. No caso do LR(1), cada decisão é realizada considerando o próximo símbolo da cadeia de entrada. Existem diferentes famílias de analisadores LR, como LR(0), SLR(1), LALR(1) e LR(1), que diferem principalmente na forma como os estados e as informações de antecipação são construídos e utilizados. Neste capítulo, a tabela é construída pelo método **SLR(1)** (*Simple LR*): os estados são formados por itens LR(0), e as reduções são decididas com base nos conjuntos $FOLLOW$. O Bison, apresentado mais adiante, utiliza o método LALR(1).
 
 #### A ideia da análise ascendente
 
@@ -1301,27 +1301,15 @@ $$
 X\rightarrow X_1X_2\ldots X_n.
 $$
 
-Se a sequência $X_1X_2\ldots X_n$ corresponde ao lado direito de uma produção e representa uma parte da derivação que pode ser substituída por $X$, o analisador pode realizar a redução:
+Se a sequência $X_1X_2\ldots X_n$ corresponde ao lado direito de uma produção e representa uma parte da derivação que pode ser substituída por $X$, o analisador pode substituir essa sequência por $X$, passando de $\beta X_1X_2\ldots X_n\gamma$ para $\beta X\gamma$.
+
+Esse processo corresponde à operação inversa de uma etapa de derivação. Na derivação, o não terminal $X$ é substituído por $X_1X_2\ldots X_n$:
 
 $$
-\beta X_1X_2\ldots X_n\gamma
-\Rightarrow
-\beta X\gamma.
+\beta X\gamma\Rightarrow\beta X_1X_2\ldots X_n\gamma.
 $$
 
-Esse processo corresponde à operação inversa de uma etapa de derivação. Na derivação, o não terminal $X$ seria substituído por $X_1X_2\ldots X_n$:
-
-$$
-X\Rightarrow X_1X_2\ldots X_n.
-$$
-
-Na análise ascendente, realiza-se justamente o caminho inverso:
-
-$$
-X_1X_2\ldots X_n\Rightarrow X.
-$$
-
-Essa operação é denominada **redução**. Durante a redução, a sequência de símbolos $X_1X_2\ldots X_n$ é reconhecida como uma instância do lado direito de uma produção e é substituída pelo seu lado esquerdo, o não terminal $X$.
+Na análise ascendente, percorre-se esse passo no sentido inverso. Essa operação é denominada **redução**. Durante a redução, a sequência de símbolos $X_1X_2\ldots X_n$ é reconhecida como uma instância do lado direito de uma produção e é substituída pelo seu lado esquerdo, o não terminal $X$.
 
 A operação de redução pode também ser interpretada graficamente como a construção de uma parte da árvore sintática. Os símbolos $X_1,X_2,\ldots,X_n$ correspondem aos filhos do nó $X$. Ao realizar a redução, esses símbolos são agrupados sob um novo nó cuja raiz é $X$.
 
@@ -1588,7 +1576,7 @@ Após essa remoção, o não terminal $A$ passa a representar a estrutura que fo
 
 ### Construção da tabela de análise sintática LR
 
-Já dispomos de um método automático para realizar a análise sintática de linguagens de programação: o **algoritmo de análise LR(k)**. Nesse método, o processo de reconhecimento da sintaxe é orientado por uma **tabela de análise**, construída a partir da gramática que descreve a linguagem.
+Já dispomos de um método automático para realizar a análise sintática de linguagens de programação: o **algoritmo de análise LR**. Nesse método, o processo de reconhecimento da sintaxe é orientado por uma **tabela de análise**, construída a partir da gramática que descreve a linguagem.
 
 Surge, portanto, uma questão fundamental: **como construir essa tabela de análise e, principalmente, como determinar as ações que devem ser armazenadas em suas células?**
 
@@ -1982,13 +1970,13 @@ $$
 introduzimos um novo símbolo inicial $S'$ e a produção:
 
 $$
-S'\rightarrow S.
+S'\rightarrow S\#,
 $$
 
-O estado inicial é então definido por:
+em que $\#$ é o marcador de fim da entrada. O estado inicial é então definido por:
 
 $$
-I_0=FECHO(\{S'\rightarrow\bullet S\}).
+I_0=FECHO(\{S'\rightarrow\bullet S\#\}).
 $$
 
 A partir de $I_0$, aplicamos sucessivamente a operação $TRANSFERE$ para todos os símbolos que aparecem imediatamente após o ponto. Cada conjunto obtido representa um novo estado. O processo continua até que nenhuma nova coleção de itens seja produzida.
@@ -2043,7 +2031,7 @@ $$
 A\rightarrow\alpha\bullet,
 $$
 
-esse item indica a possibilidade de realizar uma redução pela produção $A\rightarrow\alpha$. Os símbolos de entrada para os quais essa redução é realizada são determinados pelas informações de antecipação; no método adotado neste capítulo, são os símbolos de $FOLLOW(A)$, como se verá na construção da tabela.
+esse item indica a possibilidade de realizar uma redução pela produção $A\rightarrow\alpha$. Os símbolos de entrada para os quais essa redução é realizada são determinados pelas informações de antecipação; no método SLR(1), adotado neste capítulo, são os símbolos de $FOLLOW(A)$, como se verá na construção da tabela.
 
 Finalmente, quando o estado contém o item da produção aumentada
 
@@ -2069,18 +2057,18 @@ $$
 
 O processo de construção da tabela deixa, portanto, de depender de decisões intuitivas. As funções $FECHO$ e $TRANSFERE$ permitem construir automaticamente os estados do analisador, enquanto a interpretação dos itens permite determinar as ações de deslocamento, redução, aceitação e erro.
 
-> **Observação:** os conceitos de item, fecho e transferência apresentados nesta seção correspondem à ideia fundamental da construção dos estados LR. Nas versões LR(1), os itens também incorporam explicitamente um símbolo de antecipação (*lookahead*), sendo representados, por exemplo, como $[A\rightarrow\alpha\bullet\beta,a]$. Essa informação adicional será utilizada posteriormente para determinar com precisão em quais símbolos de entrada uma redução deve ser realizada.
+> **Observação:** os conceitos de item, fecho e transferência apresentados nesta seção correspondem à ideia fundamental da construção dos estados LR. Nas versões LR(1), os itens também incorporam explicitamente um símbolo de antecipação (*lookahead*), sendo representados, por exemplo, como $[A\rightarrow\alpha\bullet\beta,a]$. Essa informação adicional permite determinar com mais precisão em quais símbolos de entrada uma redução deve ser realizada; esse refinamento, utilizado pelos métodos LR(1) e LALR(1), não é desenvolvido neste livro [@aho].
 
-:::{.callout-note title = "Coleção de estado LR(k)"}
+:::{.callout-note title = "Coleção de estados LR(0)"}
 
-1.  Adota-se o estado $e_0 = FECHO ( \{ S^{'} \rightarrow \bullet S\# \} )$ como sendo o valor inicial da coleção $C$. Observe que deve ser acrescentada à gramática, uma regra para caracterizar o instante que a sentença toda será reduzida para o símbolo inicial. O símbolo terminal \# é artificialmente acrescentado a gramática para marcar o fim da sentença que será analisada.
+1.  Adota-se o estado $e_0 = FECHO ( \{ S^{'} \rightarrow \bullet S\# \} )$ como sendo o valor inicial da coleção $C$. Observe que deve ser acrescentada à gramática uma regra para caracterizar o instante em que a sentença toda será reduzida para o símbolo inicial. O símbolo terminal \# é artificialmente acrescentado à gramática para marcar o fim da sentença que será analisada.
 
-2.  Se existe um estado $e$ de $C$ e um símbolo $X$ de $\Sigma$ (vocabulário) tais que $e^{'} = TRANSFERE (e, X) \neq \emptyset$ e $e^{'} \notin C$, então $e^{'}$ é acrescentado à coleção $C$.
+2.  Se existe um estado $e$ de $C$ e um símbolo $X$ do vocabulário $V\cup\Sigma$ tais que $e^{'} = TRANSFERE (e, X) \neq \emptyset$ e $e^{'} \notin C$, então $e^{'}$ é acrescentado à coleção $C$.
 
 3.  O passo 2 é repetido até que não se possam acrescentar mais estados à coleção C.
 :::
 
-C é o conjunto de estado tipo LR(0) da gramática.
+Ao final, $C$ é a coleção de estados LR(0) da gramática.
 
 **Exemplo**
 
@@ -2292,7 +2280,7 @@ Cada um desses estados corresponde a uma linha da tabela de análise LR. As tran
 
 #### Construção da tabela de análise
 
-A definição das ações de deslocamento e redução da tabela LR é realizada a partir dos resultados dos cálculos da coleção de estados da gramática. Os **deslocamentos** (*shift*) são determinados pela função de transição $\operatorname{TRANSFERE}(e_j,x)=e_i$. Assim, quando existe uma transição do estado $e_j$ para o estado $e_i$ ao consumir o símbolo $x$, na linha correspondente ao estado $e_j$ e na coluna correspondente ao símbolo $x$ da tabela, é inserida a operação $e_i$, indicando que o analisador deve consumir o símbolo $x$ e empilhar o estado $e_i$. Já as **reduções** (*reduce*) são determinadas pelos estados que contêm itens completos. Por exemplo, se o estado $e_j$ contém o item $A \rightarrow \alpha\bullet$ e essa regra se refere a produção $r_i$, então, para cada símbolo $x \in FOLLOW(A)$, na linha correspondente ao estado $e_j$ e na coluna correspondente a $x$, insere-se a ação $r_i$, indicando que o analisador deve realizar uma redução utilizando a regra de produção $i$. Dessa forma, os deslocamentos são obtidos diretamente das transições entre os estados, enquanto as reduções são determinadas pelos itens completos e pelo conjunto $FOLLOW$ do não terminal produzido.
+A definição das ações de deslocamento e redução da tabela LR é realizada a partir dos resultados dos cálculos da coleção de estados da gramática. Os **deslocamentos** (*shift*) são determinados pela função de transição $\operatorname{TRANSFERE}(e_j,x)=e_i$. Assim, quando existe uma transição do estado $e_j$ para o estado $e_i$ ao consumir o símbolo $x$, na linha correspondente ao estado $e_j$ e na coluna correspondente ao símbolo $x$ da tabela, é inserida a operação $e_i$, indicando que o analisador deve consumir o símbolo $x$ e empilhar o estado $e_i$. Já as **reduções** (*reduce*) são determinadas pelos estados que contêm itens completos. Por exemplo, se o estado $e_j$ contém o item $A \rightarrow \alpha\bullet$ e essa regra se refere à produção $r_i$, então, para cada símbolo $x \in FOLLOW(A)$, na linha correspondente ao estado $e_j$ e na coluna correspondente a $x$, insere-se a ação $r_i$, indicando que o analisador deve realizar uma redução utilizando a regra de produção $i$. Dessa forma, os deslocamentos são obtidos diretamente das transições entre os estados, enquanto as reduções são determinadas pelos itens completos e pelo conjunto $FOLLOW$ do não terminal produzido.
 
 
 Para a gramática considerada, a tabela obtida é exatamente a @tbl-analise-lr, utilizada anteriormente na apresentação do algoritmo de análise.
@@ -2416,10 +2404,10 @@ Esses conflitos podem estar relacionados à ambiguidade da gramática, à insufi
 Considere novamente a gramática:
 
 $$
-\begin{array}{rcl}\
-E &\rightarrow& E+E\\\
-E &\rightarrow& E*E\\\
-E &\rightarrow& id\
+\begin{array}{rcl}
+E &\rightarrow& E+E\\
+E &\rightarrow& E*E\\
+E &\rightarrow& id
 \end{array}
 $$
 
@@ -2470,10 +2458,10 @@ Essas propriedades podem ser incorporadas diretamente à gramática. Uma alterna
 ::: center
 
 $$
-\begin{array}{rcl}\
-E &\rightarrow& E+T \mid T\\\
-T &\rightarrow& T*F \mid F\\\
-F &\rightarrow& (E) \mid id\
+\begin{array}{rcl}
+E &\rightarrow& E+T \mid T\\
+T &\rightarrow& T*F \mid F\\
+F &\rightarrow& (E) \mid id
 \end{array}
 $$
 
@@ -2534,10 +2522,10 @@ Dessa maneira, Yacc/Bison podem utilizar as informações de precedência e asso
 Outro exemplo clássico de conflito deslocamento-redução ocorre na construção de comandos condicionais. Considere a seguinte gramática simplificada:
 
 $$
-\begin{array}{rcl}\
-S &\rightarrow& \text{if } E \text{ then } S\\\
-S &\rightarrow& \text{if } E \text{ then } S \text{ else } S\\\
-S &\rightarrow& \text{outro}\
+\begin{array}{rcl}
+S &\rightarrow& \text{if } E \text{ then } S\\
+S &\rightarrow& \text{if } E \text{ then } S \text{ else } S\\
+S &\rightarrow& \text{outro}
 \end{array}
 $$
 
@@ -2568,15 +2556,15 @@ O segundo tipo de conflito ocorre quando duas ou mais reduções diferentes pode
 Considere a seguinte gramática:
 
 $$
-\begin{array}{rcl}\
-S &\rightarrow& A\\\
-S &\rightarrow& B\\\
-A &\rightarrow& id\\\
-B &\rightarrow& id\
+\begin{array}{rcl}
+S &\rightarrow& A\\
+S &\rightarrow& B\\
+A &\rightarrow& id\\
+B &\rightarrow& id
 \end{array}
 $$
 
-Quando o analisador reconhece o token (id), existem duas possibilidades de redução:
+Quando o analisador reconhece o token $id$, existem duas possibilidades de redução:
 
 $$
 A\rightarrow id
@@ -2598,11 +2586,11 @@ A ocorrência desse conflito geralmente indica um problema na especificação da
 
 Uma possível solução consiste em revisar a gramática, eliminando produções desnecessárias ou reorganizando sua estrutura para que cada situação de análise determine uma única redução.
 
-Por exemplo, se (A) e (B) representam apenas duas formas de descrever a mesma construção, pode-se simplificar a gramática:
+Por exemplo, se $A$ e $B$ representam apenas duas formas de descrever a mesma construção, pode-se simplificar a gramática:
 
 $$
-\begin{array}{rcl}\
-S &\rightarrow& id\
+\begin{array}{rcl}
+S &\rightarrow& id
 \end{array}
 $$
 
@@ -2794,7 +2782,7 @@ Nesse caso, o token `NUM` e o não terminal `expr` possuem valores semânticos d
 
 As ações semânticas são fundamentais na construção de compiladores, pois permitem realizar operações como avaliação de expressões, construção de árvores sintáticas, verificação de informações e geração de código intermediário.
 
-#### Seção de subrotinas do usuário
+#### Seção de sub-rotinas do usuário
 
 A terceira seção começa após o segundo delimitador `%%`. Nela são incluídas as funções auxiliares necessárias à execução do analisador sintático.
 
@@ -3083,7 +3071,7 @@ int main(void) {
 
 ```
 
-Para gerar o analisar (considerando que o código anterior está no arquivo `exemplo.y`):
+Para gerar o analisador (considerando que o código anterior está no arquivo `exemplo.y`):
 
 ```
 bison -v -d -g exemplo.y -o exemplo.c
@@ -3167,7 +3155,7 @@ $$
 S\rightarrow a\ S\ \bullet\ c
 $$
 
-O ponto indica a posição atual do reconhecimento da produção. Nesse caso, o analisador já reconheceu a sequência $a\ S\$ e espera reconhecer $c$ para ter esse item completo.
+O ponto indica a posição atual do reconhecimento da produção. Nesse caso, o analisador já reconheceu a sequência $a\ S$ e espera reconhecer $c$ para ter esse item completo.
 
 Já o item:
 
@@ -3221,13 +3209,13 @@ Uma distinção importante para o estudo de compiladores: o autômato gerado pel
 
 ## Projeto, parte 2: construção do analisador sintático
 
-Na **Parte 1**, foi implementada uma versão do analisador léxico responsável por percorrer o programa-fonte e identificar os tokens presentes na entrada. Para algumas classes de tokens, como `T_NUMERO` e `T_IDENTIF`, o analisador léxico também armazena, na variável global `atomo`, o lexema correspondente ao token reconhecido. Dessa forma, além de identificar a classe léxica do elemento encontrado, o analisador mantém a informação necessária para que esse lexema possa ser utilizada nas etapas posteriores do processo de compilação.
+Na **Parte 1**, foi implementada uma versão do analisador léxico responsável por percorrer o programa-fonte e identificar os tokens presentes na entrada. Para algumas classes de tokens, como `T_NUMERO` e `T_IDENTIF`, o analisador léxico também armazena, na variável global `atomo`, o lexema correspondente ao token reconhecido. Dessa forma, além de identificar a classe léxica do elemento encontrado, o analisador mantém a informação necessária para que esse lexema possa ser utilizado nas etapas posteriores do processo de compilação.
 
 Nesta **segunda etapa**, o analisador léxico será integrado ao analisador sintático, que será gerado automaticamente a partir da especificação da gramática utilizando a ferramenta **Bison**. O objetivo é avançar da identificação isolada dos tokens para o reconhecimento da estrutura sintática dos programas escritos na linguagem definida para o projeto.
 
 A linguagem utilizada para a construção do compilador é uma versão didática denominada **linguagem `Simples`**. Essa linguagem foi especialmente concebida para facilitar o desenvolvimento e a compreensão de uma primeira versão de um compilador. Por esse motivo, sua estrutura é deliberadamente reduzida, contendo apenas os elementos necessários para explorar as principais etapas da construção de um compilador, desde a análise léxica e sintática até as etapas posteriores.
 
-A linguagem `Simples` possui apenas os tipos de dados **`lógico`** e **`inteiro`**. As declarações de variáveis seguem uma sintaxe inspirada em linguagens da família C, enquanto os comandos disponíveis incluem operações de entrada e saída, atribuição, seleção e repetição. Entre os comandos definidos pela linguagem estão `leia VARIAVEL`, para leitura de valores; `escreva expressão`, para saída de resultados; atribuições utilizando o operador `<-`; além das estruturas condicionais `se ... entao ... senao ... fimse` e de repetição `enquanto ... faca ... fimenquanto`.
+A linguagem `Simples` possui apenas os tipos de dados **`logico`** e **`inteiro`**. As declarações de variáveis seguem uma sintaxe inspirada em linguagens da família C, enquanto os comandos disponíveis incluem operações de entrada e saída, atribuição, seleção e repetição. Entre os comandos definidos pela linguagem estão `leia VARIAVEL`, para leitura de valores; `escreva expressão`, para saída de resultados; atribuições utilizando o operador `<-`; além das estruturas condicionais `se ... entao ... senao ... fimse` e de repetição `enquanto ... faca ... fimenquanto`.
 
 Um programa simples escrito nessa linguagem pode ser representado pelo seguinte exemplo:
 
@@ -3353,9 +3341,9 @@ $$
 
 Os símbolos não terminais (variáveis da gramática) estão grafados com letras minúsculas e são: *programa*, *cabecalho*, *variaveis*, *declaracao_variaveis*, *tipo*, *lista_variaveis*, *lista_comandos*, *comando*, *leitura*, *escrita*, *repeticao*, *selecao*, *atribuicao*, *expressao* e *termo*. O símbolo de partida é o não terminal *programa*.
 
-Os símbolos terminais (alfabeto da gramática) estão representados pelas constantes com o prefixo `T_`como: T_PROG, T_INICIO, T_FIM, T_IDENTIF, T_INTEIRO, T_LOGICO, T_LEIA, T_ESCREVA, T_ENQTO, T_FACA, T_FIMENQTO, T_SE, T_ENTAO, T_SENAO, T_FIMSE, T_ATRIB, T_VEZES, T_DIV, T_MAIS, T_MENOS, T_MAIOR, T_MENOR, T_IGUAL, T_E, T_OU, T_NUMERO, T_V, T_F, T_NAO, T_ABRE e T_FECHA. Essas constantes representam codificações numéricas dos símbolos que são reconhecidos e retornados pelo analisador léxico.
+Os símbolos terminais (alfabeto da gramática) estão representados pelas constantes com o prefixo `T_`, como: T_PROG, T_INICIO, T_FIM, T_IDENTIF, T_INTEIRO, T_LOGICO, T_LEIA, T_ESCREVA, T_ENQTO, T_FACA, T_FIMENQTO, T_SE, T_ENTAO, T_SENAO, T_FIMSE, T_ATRIB, T_VEZES, T_DIV, T_MAIS, T_MENOS, T_MAIOR, T_MENOR, T_IGUAL, T_E, T_OU, T_NUMERO, T_V, T_F, T_NAO, T_ABRE e T_FECHA. Essas constantes representam codificações numéricas dos símbolos que são reconhecidos e retornados pelo analisador léxico.
 
-Para bison, os tokens são definidoss como na listagem seguinte:
+Para o Bison, os tokens são definidos como na listagem seguinte:
 
 ```c 
 %token T_PROG
@@ -3368,9 +3356,9 @@ Para bison, os tokens são definidoss como na listagem seguinte:
 ...
 ```
 
-Os códigos utilizados aqui são os mesmos retornados pelo analisador léxico. Basta incluir o arquivo de cabeçalho que é gerado com a declaração dessas contantes pela ferramenta bison.
+Os códigos utilizados aqui são os mesmos retornados pelo analisador léxico. Basta incluir o arquivo de cabeçalho que é gerado com a declaração dessas constantes pela ferramenta Bison.
 
-Como pode ser observado, a gramatica de expressões usada na linguagem Simples é ambígua. Essa ambiguidade é resolvida definindo-se prioridade entre as operações para a ferramenta Yacc. Fazemos isso com a seguinte declaração:
+Como pode ser observado, a gramática de expressões usada na linguagem Simples é ambígua. Essa ambiguidade é resolvida definindo-se prioridade entre as operações para a ferramenta Yacc. Fazemos isso com a seguinte declaração:
 
 ```c 
 %left T_E T_OU
@@ -3380,9 +3368,9 @@ Como pode ser observado, a gramatica de expressões usada na linguagem Simples �
 %left T_VEZES T_DIV
 ```
 
-Com essa declaração, definimos que a multiplicação e a divisão tem associatividade mais à esquerda e precedência sobre a soma e a subtração. Soma e subtração tem precedência sobre Operadores relacionais Maior, Menor e Igual. Os operadores relacionais tem precedência sobre os operadores lógicos E e OU.
+Com essa declaração, definimos que a multiplicação e a divisão têm associatividade mais à esquerda e precedência sobre a soma e a subtração. Soma e subtração têm precedência sobre os operadores relacionais Maior, Menor e Igual. Os operadores relacionais têm precedência sobre os operadores lógicos E e OU.
 
-Algumas das regras de produção da gramática SIMPLES, usando a notação de bison, ficam assim:
+Algumas das regras de produção da gramática Simples, usando a notação do Bison, ficam assim:
 
 ```c
 programa
@@ -3761,13 +3749,13 @@ simples: lexico.l sintatico.y ;\
 	gcc lexico.c sintatico.c -o simples
 
 limpa: ;\ 
-	rm simples lexico.c sintatico.c sintatico.h sintatico.output simples
+	rm simples lexico.c sintatico.c sintatico.h sintatico.output
 
 ```
 
 ### Simulador do analisador sintático para linguagem Simples
 
-O exemplo interativo a seguir, demonstra o processo de construção da árvore sintática para um programa. Para o programa-fonte digitado, após clicar no botão 'Construir Árvore', são gerados e calculados os tokens e os nós da árvore sintática. As folhas da árvore estão relacionadas as informações do código.
+O exemplo interativo a seguir demonstra o processo de construção da árvore sintática para um programa. Para o programa-fonte digitado, após clicar no botão 'Construir Árvore', são gerados e calculados os tokens e os nós da árvore sintática. As folhas da árvore estão relacionadas às informações do código.
 
 ::: {.simulacao url="/p5js/syntaxTree/" height="400" image="/printscreen/syntaxTree.png" qrcode="/qrcode/syntaxTree.png"}
 :::

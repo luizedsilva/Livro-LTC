@@ -631,7 +631,7 @@ $$
 A linguagem $A_{\mathrm{GLC}}$ é decidível.
 :::
 
-**Demonstração.** Constrói-se uma máquina de Turing $M_6$ que recebe $\langle G,w\rangle$ e executa os seguintes passos:
+**Demonstração.** Constrói-se uma máquina de Turing $M_5$ que recebe $\langle G,w\rangle$ e executa os seguintes passos:
 
 1. Converte $G$ para a forma normal de Chomsky, preservando a linguagem gerada, com o tratamento apropriado para a cadeia vazia.
 2. Se $w$ possui comprimento $n\geq 1$, enumera as derivações possíveis com $2n-1$ passos de produção. Se $w=\varepsilon$, verifica separadamente se a gramática gera a cadeia vazia.
@@ -642,7 +642,7 @@ Na forma normal de Chomsky, as produções são, em geral, da forma $A\rightarro
 
 Como a gramática possui um número finito de produções, existe apenas um número finito de derivações com esse limite de passos. Logo, a enumeração termina. Se a cadeia pertence à linguagem, uma derivação correspondente será encontrada; caso contrário, nenhuma derivação enumerada produzirá a cadeia.
 
-Assim, $M_6$ termina para toda entrada e responde corretamente. Portanto, $A_{\mathrm{GLC}}$ é decidível.
+Assim, $M_5$ termina para toda entrada e responde corretamente. Portanto, $A_{\mathrm{GLC}}$ é decidível.
 
 A demonstração é baseada na existência de um limite finito para a busca. A conversão para a forma normal de Chomsky restringe a estrutura das derivações e torna possível examinar sistematicamente as alternativas em um espaço finito.
 
@@ -658,7 +658,7 @@ $$
 A linguagem $V_{\mathrm{GLC}}$ é decidível.
 :::
 
-**Demonstração.** A ideia é verificar se o símbolo inicial da gramática pode gerar alguma cadeia composta exclusivamente por terminais. Para isso, constrói-se uma máquina de Turing $M_7$ que realiza uma marcação progressiva dos símbolos da gramática:
+**Demonstração.** A ideia é verificar se o símbolo inicial da gramática pode gerar alguma cadeia composta exclusivamente por terminais. Para isso, constrói-se uma máquina de Turing $M_6$ que realiza uma marcação progressiva dos símbolos da gramática:
 
 1. Marca todos os símbolos terminais.
 2. Marca também qualquer variável $A$ para a qual exista uma produção $A\rightarrow U_1U_2\cdots U_k$ em que todos os símbolos do lado direito já estejam marcados. Uma produção $A\rightarrow\varepsilon$ também permite marcar $A$, pois seu lado direito não contém símbolos que precisem ser gerados.
@@ -671,7 +671,7 @@ Como a gramática possui um número finito de variáveis, o procedimento não po
 
 Se o símbolo inicial for marcado, existe uma derivação que produz uma cadeia terminal, e a linguagem não é vazia. Se não for marcado após o encerramento do procedimento, nenhuma derivação a partir do símbolo inicial poderá produzir uma cadeia terminal. Logo, a linguagem é vazia.
 
-Portanto, $M_7$ decide $V_{\mathrm{GLC}}$.
+Portanto, $M_6$ decide $V_{\mathrm{GLC}}$.
 
 ##### Equivalência de gramáticas livres de contexto
 
@@ -691,6 +691,8 @@ $$
 A linguagem $EQ_{\mathrm{GLC}}$ não é decidível.
 :::
 
+A demonstração desse resultado utiliza a técnica de redução a partir de outros problemas indecidíveis, que foge ao escopo deste livro; ela pode ser encontrada em @sipser e @hopcroft.
+
 Esse resultado estabelece um contraste importante entre linguagens regulares e linguagens livres de contexto. Para AFDs, a equivalência pode ser decidida por meio da construção da diferença simétrica e do teste de vacuidade. Para gramáticas livres de contexto, não existe um algoritmo geral que sempre termine e determine corretamente se duas gramáticas arbitrárias geram a mesma linguagem.
 
 A existência de algoritmos para decidir a pertinência de uma cadeia e a vacuidade de uma gramática não implica que o problema de equivalência também seja decidível. Cada problema precisa ser analisado individualmente. Uma propriedade pode ser decidível enquanto outra, aparentemente relacionada, é indecidível.
@@ -705,14 +707,14 @@ Toda linguagem livre de contexto é uma linguagem decidível.
 
 **Demonstração.** Seja $A$ uma linguagem livre de contexto. Por definição, existe uma gramática livre de contexto $G$ tal que $L(G)=A$.
 
-Construímos uma máquina de Turing $M_8$ que recebe uma cadeia $w$ e executa o seguinte procedimento:
+Construímos uma máquina de Turing $M_7$ que recebe uma cadeia $w$ e executa o seguinte procedimento:
 
-1. Executa $M_6$ sobre a entrada $\langle G,w\rangle$.
-2. Se $M_6$ aceitar, aceita $w$; caso contrário, rejeita $w$.
+1. Executa $M_5$ sobre a entrada $\langle G,w\rangle$.
+2. Se $M_5$ aceitar, aceita $w$; caso contrário, rejeita $w$.
 
-Como $M_6$ decide se uma cadeia é gerada por uma gramática livre de contexto, o procedimento sempre termina. Além disso, como $L(G)=A$, a cadeia $w$ será aceita exatamente quando pertencer a $A$.
+Como $M_5$ decide se uma cadeia é gerada por uma gramática livre de contexto, o procedimento sempre termina. Além disso, como $L(G)=A$, a cadeia $w$ será aceita exatamente quando pertencer a $A$.
 
-Logo, $M_8$ decide $A$, e toda linguagem livre de contexto é decidível.
+Logo, $M_7$ decide $A$, e toda linguagem livre de contexto é decidível.
 
 Esse teorema mostra que o problema de pertinência para uma gramática livre de contexto é decidível, mesmo que a equivalência entre duas gramáticas livres de contexto não seja. É importante distinguir a pergunta “esta cadeia pertence à linguagem?” da pergunta “estas duas gramáticas geram exatamente a mesma linguagem?”.
 
@@ -1332,6 +1334,7 @@ As instruções de controle utilizadas são:
 
 - `INPP`: inicializa a máquina, definindo $s=-1$, $i=1$ e $d=-1$.
 - `AMEM n`: reserva espaço para as variáveis globais, avançando o topo da pilha em `n` posições.
+- `DMEM n`: libera as `n` posições reservadas, antes do encerramento.
 - `FIMP`: finaliza a execução.
 
 Considere o programa:
@@ -1387,6 +1390,7 @@ L4  NADA
     ARZG  0
     DSVS  L1
 L2  NADA
+    DMEM  2
     FIMP
 ```
 
@@ -1396,7 +1400,7 @@ O primeiro laço, identificado por `L1` e `L2`, controla os valores de `i`. Para
 
 No laço interno, o programa calcula e exibe `i + j`. Depois, incrementa `j` e retorna a `L3` para testar novamente a condição `j < 10`. Quando essa condição se torna falsa, a execução sai do laço interno, incrementa `i` e retorna a `L1`.
 
-Quando `i < 10` deixa de ser verdadeira, a execução prossegue para `L2` e alcança `FIMP`, encerrando o programa.
+Quando `i < 10` deixa de ser verdadeira, a execução prossegue para `L2`, libera as variáveis com `DMEM 2` e alcança `FIMP`, encerrando o programa.
 
 O exemplo reúne os principais mecanismos da MVS: manipulação da pilha, leitura e armazenamento de variáveis, operações aritméticas, comparação, desvios condicionais e desvios incondicionais. Ele mostra como estruturas de alto nível podem ser representadas por uma sequência de instruções simples.
 

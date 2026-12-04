@@ -497,7 +497,7 @@ inicio
 fimfunc
 ```
 
-A função `soma` recebe dois parâmetros inteiros, `a` e `b`, e retorna a soma de seus valores. O tipo declarado após os parâmetros indica que o resultado da função é inteiro.
+A função `soma` recebe dois parâmetros inteiros, `a` e `b`, e retorna a soma de seus valores. O tipo declarado entre a palavra `func` e o nome da função indica que o resultado é inteiro.
 
 Um procedimento pode ser declarado da seguinte forma:
 
@@ -1010,7 +1010,7 @@ Observação sobre o exemplo: na chamada `p(x)`, o parâmetro formal `s` recebe 
 E o resultado do código compilado para MVS é:
 
 ```{.mvs}
-    INPP
+	INPP
 	AMEM	2
 	DSVS	L0
 L1	ENSP

@@ -169,8 +169,12 @@ A análise sintática verifica se a sequência de *tokens* produzida pelo analis
                 p3 = p2->irmao;
                 printf("\tINPP\n");
                 NUM_VAR = 0;
-                geracod(p2);
+                geracod(p2);   /* DVR: conta as variáveis em NUM_VAR */
+                if (NUM_VAR > 0)
+                    printf("\tAMEM\t%d\n", NUM_VAR);
                 geracod(p3);
+                if (NUM_VAR > 0)
+                    printf("\tDMEM\t%d\n", NUM_VAR);
                 printf("\tFIMP\n");
                 break;
             /* (...) */
@@ -192,9 +196,9 @@ A análise sintática verifica se a sequência de *tokens* produzida pelo analis
     }
     ```
 
-2.  O nó `PRG` possui três filhos: o nome do programa, que não requer tradução; a declaração de variáveis (`DVR`); e a lista de comandos do corpo principal (`LCM`). As chamadas recursivas para `DVR` e `LCM` ficam entre a geração das instruções `INPP` e `FIMP`.
+2.  O nó `PRG` possui três filhos: o nome do programa, que não requer tradução; a declaração de variáveis (`DVR`); e a lista de comandos do corpo principal (`LCM`). A chamada recursiva para `DVR` contabiliza as variáveis declaradas em `NUM_VAR`, o que permite emitir `AMEM` antes do corpo e `DMEM` antes de `FIMP`; a chamada para `LCM` gera o código dos comandos entre essas instruções.
 
-3.  O nó `REP` possui dois filhos: a expressão que controla a repetição e a lista de comandos repetidos. Os rótulos e os desvios `DSVF` e `DSVS` são gerados nas posições adequadas, como no esquema de tradução da repetição apresentado no @sec-semantico.
+3.  O nó `REP` possui dois filhos: a expressão que controla a repetição e a lista de comandos repetidos. Os rótulos e os desvios `DSVF` e `DSVS` são gerados nas posições adequadas, como no esquema de tradução da repetição apresentado na @fig-repeticao, no @sec-maquinas.
 
 4.  Como etapa adicional, percorra a árvore uma segunda vez para realizar as verificações de tipos, antes da geração de código.
 

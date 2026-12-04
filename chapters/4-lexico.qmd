@@ -523,7 +523,7 @@ possibilidades.
 
 Esse resultado é uma consequência direta do princípio multiplicativo. Para cada uma das $n$ posições da cadeia existem $k$ possibilidades de escolha.
 
-### Ordenação lexicográfica
+### Ordem lexicográfica e ordem canônica
 
 As cadeias podem ser organizadas de acordo com uma ordem. Uma das formas mais utilizadas é a **ordenação lexicográfica**, também conhecida como ordem de dicionário.
 
@@ -535,7 +535,7 @@ $$
 
 As cadeias podem então ser organizadas considerando inicialmente o primeiro símbolo em que duas cadeias diferem.
 
-No caso do alfabeto binário, uma enumeração das cadeias em ordem lexicográfica, agrupando-as pelo comprimento, é
+Para enumerar as cadeias, entretanto, costuma-se ordená-las primeiro pelo comprimento e, dentro de cada comprimento, lexicograficamente. Essa ordem é denominada **ordem canônica** (ou *shortlex*). No caso do alfabeto binário, a enumeração em ordem canônica é
 
 $$
 \varepsilon,\quad
@@ -552,9 +552,7 @@ $$
 100,\ldots
 $$
 
-É importante observar que diferentes convenções podem ser utilizadas para organizar cadeias. A ordem lexicográfica propriamente dita e a ordem por comprimento seguida de ordem lexicográfica não são necessariamente a mesma coisa.
-
-Na **ordem lexicográfica**, por exemplo, uma cadeia pode ser considerada menor que outra simplesmente porque o primeiro símbolo em que elas diferem é menor, independentemente do comprimento. Já a ordenação por comprimento e, dentro de cada comprimento, lexicograficamente, é frequentemente utilizada para enumerar $\Sigma^*$ em Computação.
+A ordem canônica não coincide com a ordem lexicográfica propriamente dita. Nesta, uma cadeia é menor que outra quando o primeiro símbolo em que elas diferem é menor, ou quando é prefixo da outra, independentemente do comprimento. Assim, na ordem lexicográfica, $0<00<000<\cdots$, e a cadeia $1$ nunca seria alcançada em uma enumeração. Por isso, a ordem canônica é a utilizada para enumerar $\Sigma^*$ em Computação.
 
 ### Linguagens
 
@@ -960,6 +958,8 @@ $$
 
 em que $F$ é o conjunto de estados finais. A condição $[q_0,w]\vdash^*[f,\varepsilon]$ é exatamente o critério de aceitação: o autômato começa no estado inicial, processa completamente a cadeia $w$ e termina em algum estado final $f$.
 
+Uma linguagem é denominada **regular** quando existe um autômato finito que a reconhece. Ao longo deste capítulo, veremos que as linguagens regulares podem ser descritas, de forma equivalente, por autômatos finitos determinísticos, por autômatos finitos não determinísticos e por expressões regulares.
+
 ### Autômatos finitos determinísticos
 
 Os **Autômatos Finitos Determinísticos (AFDs)** constituem um dos modelos mais simples de máquinas abstratas utilizadas para reconhecer linguagens formais. Um AFD processa uma cadeia símbolo por símbolo, mantendo, a cada instante, um único estado corrente. Para cada combinação de estado e símbolo de entrada existe **exatamente uma transição possível**.
@@ -1023,7 +1023,7 @@ O estado $q_0$ representa o estado em que a computação começa. Finalmente, o 
 Usando a definição anterior, podemos descrever formalmente a máquina apresentada na @fig-afd1 como
 
 $$
-A_1=
+D_1=
 (\{q_0,q_1\},
 \{0,1\},
 \delta,
@@ -1109,7 +1109,7 @@ A função $\delta$ permite determinar apenas o próximo estado do autômato ap�
 Para isso, definimos a **função de transição estendida**, normalmente representada por $\hat{\delta}$.
 
 ::: {#def-transicao-estendida}
-Seja um AFD $M = (Q,\Sigma,\delta,q_0,F)$. A função de transição estendida para $M$, $\hat{\delta} : Q \times \Sigma^* \rightarrow Q$, definida recursivamente como:
+Seja um AFD $M = (Q,\Sigma,\delta,q_0,F)$. A função de transição estendida para $M$, $\hat{\delta} : Q \times \Sigma^* \rightarrow Q$, é definida recursivamente como:
 
 -   $\hat{\delta}(q,\varepsilon) = q$
 
@@ -1142,7 +1142,7 @@ Observe que o domínio da primeira função utiliza $\Sigma$, enquanto o domíni
 
 #### Exemplo de computação utilizando $\hat{\delta}$
 
-Considere novamente o autômato $A_1$ e a cadeia
+Considere novamente o autômato $D_1$ e a cadeia
 
 $$
 w=001.
@@ -1199,7 +1199,7 @@ $$
 
 Essa definição é equivalente à definição baseada nas configurações instantâneas apresentada anteriormente. A diferença está apenas na forma de representar a computação.
 
-Para o autômato $A_1$, por exemplo, $\hat{\delta}(q_0,001)=q_1\in F$ e, portanto, $001\in L(A_1)$. Por outro lado, $\hat{\delta}(q_0,000)=q_0\notin F$ e, portanto, $000\notin L(A_1)$.
+Para o autômato $D_1$, por exemplo, $\hat{\delta}(q_0,001)=q_1\in F$ e, portanto, $001\in L(D_1)$. Por outro lado, $\hat{\delta}(q_0,000)=q_0\notin F$ e, portanto, $000\notin L(D_1)$.
 
 #### Implementação da computação
 
@@ -1480,7 +1480,7 @@ A função de transição é definida de modo que a leitura de $a$ conduza ao es
 
 A @fig-afd1-a contém a representação desse autômato.
 
-![Autômato $A_1$](/chapters/images/afd1-a.png){#fig-afd1-a width="30%"}
+![Autômato $M_1$](/chapters/images/afd1-a.png){#fig-afd1-a width="30%"}
 
 **Segundo autômato: cadeias que terminam em `b`**
 
@@ -1493,7 +1493,7 @@ Ao ler $a$, o autômato passa para $p_0$; ao ler $b$, passa para $p_1$. Portanto
 
 A @fig-afd2-b apresenta a representação gráfica desse autômato.
 
-![Autômato $A_2$](/chapters/images/afd2-b.png){#fig-afd2-b width="30%"}
+![Autômato $M_2$](/chapters/images/afd2-b.png){#fig-afd2-b width="30%"}
 
 **Construção do autômato produto**
 
@@ -2086,7 +2086,7 @@ Vamos acompanhar uma possível computação do AFN.
 
 Inicialmente, o autômato encontra-se em $q_0$. Como existe uma transição
 $\varepsilon$ de $q_0$ para $q_2$, antes mesmo de consumir qualquer símbolo
-o autômato também pode estar em $q_2$. Portanto, a
+o autômato também pode estar em $q_2$. Portanto, o
 $\varepsilon$-fecho do estado inicial é
 
 $$
@@ -2163,9 +2163,9 @@ $$
 
 onde $L(M)$ representa a linguagem reconhecida pelo autômato $M$.
 
-As múltiplas computações possíveis no AFN também podem ser representada numa árvore:
+As múltiplas computações possíveis no AFN também podem ser representadas numa árvore:
 
-![Múltiplas computações do AFN](/chapters/images/computa-afn.png){#fig-computa-anf width="60%"}
+![Múltiplas computações do AFN](/chapters/images/computa-afn.png){#fig-computa-afn width="60%"}
 
 
 #### Não determinismo e múltiplas computações
@@ -2239,14 +2239,14 @@ de algoritmos para AFNs e na conversão de AFNs em AFDs.
 
 ### Expressões regulares
 
-Um outro formalismo que pode ser utilizado para definição de linguagens são as Expressões Regulares (ER). Assim como as expressões aritméticas tem operadores (soma, multiplicação, divisão, ...) que são utilizados para expressar valores numéricos, as **expressões regulares** usam os operadores de concatenação, união (representado pelo símbolo +) e fecho de Kleene (representado pelo símbolo \*) para definir linguagens regulares.
+Um outro formalismo que pode ser utilizado para definição de linguagens são as Expressões Regulares (ER). Assim como as expressões aritméticas têm operadores (soma, multiplicação, divisão, ...) que são utilizados para expressar valores numéricos, as **expressões regulares** usam os operadores de concatenação, união (representado pelo símbolo +) e fecho de Kleene (representado pelo símbolo \*) para definir linguagens regulares.
 
 As três **operações regulares** (união, concatenação e fecho de Kleene) foram definidas na @sec-operacoes-linguagens.
 
 ::: {#def-expressao-regular}
-Uma ER sobre uma alfabeto $\Sigma$ é definida recursivamente como:
+Uma ER sobre um alfabeto $\Sigma$ é definida recursivamente como:
 
-1.  $\emptyset$, $\varepsilon$ e $a$ para qualquer $a \in \Sigma$ são expressões regulares; tais que ER's denotam, respectivamente, os conjuntos $\emptyset$, $\{\varepsilon\}$ e $\{a\}$
+1.  $\emptyset$, $\varepsilon$ e $a$ para qualquer $a \in \Sigma$ são expressões regulares; tais ER's denotam, respectivamente, os conjuntos $\emptyset$, $\{\varepsilon\}$ e $\{a\}$
 
 2.  Se $r$ e $s$ são expressões regulares, então também são expressões regulares $(r+s)$, $(rs)$ e $r^*$; tais ER's denotam, respectivamente, $L(r) \cup L(s)$, $L(r)L(s)$ e $L(r)^*$.
 :::
@@ -2257,7 +2257,7 @@ Alguns exemplos de ER considerando o alfabeto $\Sigma = \{a, b\}$:
 
 2.  (a + $\varepsilon$)b = {$w \in \Sigma^* | w$ começa com a ou nada seguido de b}
 
-3.  a\*b = {$w \in \Sigma^* | w$ contém zero ou mais a´s finalizado por b}
+3.  a\*b = {$w \in \Sigma^* | w$ contém zero ou mais a's finalizado por b}
 
 4.  a(a+b)\*a+a = {$w \in \Sigma^* | w$ começa e termina com a}
 
@@ -2285,7 +2285,7 @@ O novo estado final passa a ser o único estado final do autômato resultante. P
 
 A demonstração da construção de AFNs para união está ilustrada na @fig-uniao-vieira.
 
-![Construção de uma AFN $A$ para reconhecer $A \cup B$](/chapters/images/uniao-vieira.png){#fig-uniao-vieira width="60%"}
+![Construção de um AFN $A$ para reconhecer $A \cup B$](/chapters/images/uniao-vieira.png){#fig-uniao-vieira width="60%"}
 
 #### Operação de concatenação
 
@@ -2299,7 +2299,7 @@ Dessa maneira, uma cadeia será aceita somente se puder ser dividida em duas par
 
 A demonstração da construção de AFNs para concatenação está ilustrada na @fig-concatena-vieira.
 
-![Construção de uma AFN $A$ para reconhecer $AB$](/chapters/images/concatena-vieira.png){#fig-concatena-vieira width="60%"}
+![Construção de um AFN $A$ para reconhecer $AB$](/chapters/images/concatena-vieira.png){#fig-concatena-vieira width="60%"}
 
 #### Fecho de Kleene
 
@@ -2317,7 +2317,7 @@ O novo estado final passa a ser o único estado final do autômato resultante. A
 
 A demonstração da construção de AFNs para a operação de fecho de Kleene está ilustrada na @fig-kleene-vieira.
 
-![Construção de uma AFN $A$ para reconhecer $A^*$](/chapters/images/kleene-vieira.png){#fig-kleene-vieira width="60%"}
+![Construção de um AFN $A$ para reconhecer $A^*$](/chapters/images/kleene-vieira.png){#fig-kleene-vieira width="60%"}
 
 #### Variante com menos estados
 
@@ -2325,15 +2325,15 @@ Uma variante das construções anteriores, apresentada por @sipser, cria novos e
 
 Na **união**, cria-se apenas um novo estado inicial, ligado por transições $\varepsilon$ aos estados iniciais de $A$ e $B$; os estados finais dos dois autômatos permanecem finais (@fig-uniao-sipser).
 
-![Construção de uma AFN $A$ para reconhecer $A \cup B$](/chapters/images/uniao-sipser.png){#fig-uniao-sipser width="60%"}
+![Construção de um AFN $A$ para reconhecer $A \cup B$](/chapters/images/uniao-sipser.png){#fig-uniao-sipser width="60%"}
 
 Na **concatenação**, nenhum estado é criado: cada estado final de $A$ recebe uma transição $\varepsilon$ para o estado inicial de $B$ e deixa de ser final. O estado inicial do resultado é o de $A$, e os estados finais são os de $B$ (@fig-concatena-sipser).
 
-![Construção de uma AFN $A$ para reconhecer $AB$](/chapters/images/concatena-sipser.png){#fig-concatena-sipser width="60%"}
+![Construção de um AFN $A$ para reconhecer $AB$](/chapters/images/concatena-sipser.png){#fig-concatena-sipser width="60%"}
 
 No **fecho de Kleene**, cria-se um novo estado inicial que também é final, o que garante a aceitação de $\varepsilon$, ligado por $\varepsilon$ ao estado inicial de $A$. Cada estado final de $A$ recebe uma transição $\varepsilon$ de volta ao estado inicial de $A$, permitindo reconhecer várias ocorrências de cadeias de $L(A)$; os estados finais de $A$ permanecem finais (@fig-kleene-sipser).
 
-![Construção de uma AFN $A$ para reconhecer $A^*$](/chapters/images/kleene-sipser.png){#fig-kleene-sipser width="60%"}
+![Construção de um AFN $A$ para reconhecer $A^*$](/chapters/images/kleene-sipser.png){#fig-kleene-sipser width="60%"}
 
 #### Resumo das operações
 
@@ -2354,7 +2354,7 @@ Para todo Autômato Finito Não Determinístico existe um Autômato Finito Deter
 
 A demonstração pode ser realizada através da simulação da execução em paralelo da computação do AFN [@rabin; @vieira; @lewis; @sipser].
 
-Basicamente, ao invés de mudar para um único estado a cada transição, no AFN poderemos nos deslocar para um conjunto de estados possíveis, dada o não determinismo de algumas transições.
+Basicamente, ao invés de mudar para um único estado a cada transição, no AFN poderemos nos deslocar para um conjunto de estados possíveis, dado o não determinismo de algumas transições.
 
 Como visto anteriormente, um conjunto com $k$ elementos possui $2^k$ subconjuntos. Assim, para um conjunto de estados
 
@@ -2437,7 +2437,7 @@ Através de $\mathcal{P}(Q)$ e $\varepsilon\text{-fecho}(R)$ podemos construir o
 
 Para exemplificar todo o processo de conversão de uma expressão regular para um autômato finito não determinístico e desse para um autômato finito determinístico, faremos uma tradução para $ER = 0^*1+0$:
 
-1.  A tradução da $ER = 0$ para o AFN está representada @fig-zero;
+1.  A tradução da $ER = 0$ para o AFN está representada na @fig-zero;
 
     ![AFN correspondente a $ER = 0$](/chapters/images/afn-zero.png){#fig-zero width="35%"}
 
@@ -2457,7 +2457,7 @@ Para exemplificar todo o processo de conversão de uma expressão regular para u
 
     ![AFN correspondente a $ER = 0^*1+0$](/chapters/images/afn-zero-estrela-um-ou-zero.png){#fig-zeroestrelaumouzero width="100%"}
 
-6.  A tradução do AFN = $(\{q_0,q_1,q_2,q_3,q_4,q_5,q_6,q_7,q_8,q_9,q_{10},q_{11}\}, \{0,1\}, \delta,q_0,\{q_1\})$ da @fig-zeroestrelaumouzero para o AFD = $(\{q_0', q_1', q_2', q_3'\}, \{0,1\}, \delta', q_0', \{q_1', q_2'\})$ correspondente da @fig-afd é realizada conforme os passos seguintes. Primeiro o estado inicial para AFD correspondente é calculado como: $$q_0' = \varepsilon\text{-fecho}(q_0) = \{q_0, q_2, q_4, q_6, q_{10}, q_7, q_8\}$$ A função de transição $\delta'$ é calculada até a idempotência, da seguinte forma:
+6.  A tradução do AFN = $(\{q_0,q_1,q_2,q_3,q_4,q_5,q_6,q_7,q_8,q_9,q_{10},q_{11}\}, \{0,1\}, \delta,q_0,\{q_1\})$ da @fig-zeroestrelaumouzero para o AFD = $(\{q_0', q_1', q_2', q_3'\}, \{0,1\}, \delta', q_0', \{q_1', q_2'\})$ correspondente da @fig-afd é realizada conforme os passos seguintes. Primeiro o estado inicial para o AFD correspondente é calculado como: $$q_0' = \varepsilon\text{-fecho}(q_0) = \{q_0, q_2, q_4, q_6, q_{10}, q_7, q_8\}$$ A função de transição $\delta'$ é calculada até a idempotência, da seguinte forma:
 
     $$
     \begin{array}{ll}
@@ -2489,9 +2489,9 @@ Para exemplificar todo o processo de conversão de uma expressão regular para u
 
     ![AFD equivalente ao AFN da @fig-zeroestrelaumouzero](/chapters/images/afd.png){#fig-afd width="100%"}
 
-O resultado desse processo todo é um autômato finito determinístico correspondente a expressão regular informada.
+O resultado desse processo todo é um autômato finito determinístico correspondente à expressão regular informada.
 
-Todo esse processo pode ser automatizado, executado através de ferramentas que representam essas estruturas (autômatos, expressões regulares) e implementam os algoritmos conforme descritos. São esses algoritmos que estão implementados em ferramentas de geração de analisadores léxicos, como Lex e Flex. A partir de um arquivo de especificação que contém as expressões regulares que pretende-se reconhecer, Lex/Flex traduzem as expressões em autômatos e desse em código em linguagem C, que implementam a programa de reconhecimento dos lexemas.
+Todo esse processo pode ser automatizado, executado através de ferramentas que representam essas estruturas (autômatos, expressões regulares) e implementam os algoritmos conforme descritos. São esses algoritmos que estão implementados em ferramentas de geração de analisadores léxicos, como Lex e Flex. A partir de um arquivo de especificação que contém as expressões regulares que se pretende reconhecer, Lex/Flex traduzem as expressões em autômatos e desses em código em linguagem C, que implementa o programa de reconhecimento dos lexemas.
 
 No exemplo ilustrativo em sequência estão implementados esses algoritmos. Você pode entrar com a expressão regular para converter para o autômato finito não determinístico, usando as construções sugeridas por @sipser. Pode-se ainda calcular o autômato finito determinístico e o caso mínimo deste AFD. A busca de padrões num texto está disponível na última aba desta simulação.
 
@@ -2500,7 +2500,7 @@ No exemplo ilustrativo em sequência estão implementados esses algoritmos. Voc�
 
 ### Linguagens que não são regulares {#sec-linguagens-nao-regulares}
 
-Ao longo deste capítulo vimos que autômatos finitos determinísticos, autômatos finitos não determinísticos e expressões regulares são formalismos equivalentes: todos descrevem exatamente a classe das linguagens regulares. Vimos também que essa classe é fechada sob operações como união, interseção, concatenação, fecho de Kleene e complemento. Uma pergunta natural surge então: **toda linguagem é regular?**
+Ao longo deste capítulo vimos como converter uma expressão regular em um AFN e um AFN em um AFD. A conversão de um AFD em uma expressão regular, não apresentada aqui, também é possível [@sipser]; portanto, autômatos finitos determinísticos, autômatos finitos não determinísticos e expressões regulares são formalismos equivalentes: todos descrevem exatamente a classe das linguagens regulares. Vimos também que essa classe é fechada sob operações como união, interseção, concatenação, fecho de Kleene e complemento. Uma pergunta natural surge então: **toda linguagem é regular?**
 
 A resposta é não. A limitação das linguagens regulares decorre da principal característica dos autômatos finitos: eles possuem uma **memória finita**. Durante a computação, a única informação que um AFD guarda sobre o prefixo já lido é o seu estado corrente. Se o autômato possui $|Q|$ estados, ele é capaz de distinguir, no máximo, $|Q|$ situações diferentes, independentemente do tamanho da cadeia de entrada.
 
@@ -2759,12 +2759,12 @@ Novamente, a escolha de $s$ é decisiva: a cadeia $0^p0^p=0^{2p}\in E$ não serv
 Seja
 
 $$
-F=\{1^{n^2}\mid n\geq0\},
+K=\{1^{n^2}\mid n\geq0\},
 $$
 
 a linguagem das cadeias de símbolos $1$ cujo comprimento é um quadrado perfeito: $\varepsilon$, $1$, $1111$, $1^9$, $1^{16}$, $\ldots$
 
-Suponha que $F$ seja regular e seja $p$ o comprimento de bombeamento. Escolhemos $s=1^{p^2}\in F$. Para qualquer decomposição válida, $y=1^k$, com $1\leq k\leq|xy|\leq p$. Bombeando com $i=2$,
+Suponha que $K$ seja regular e seja $p$ o comprimento de bombeamento. Escolhemos $s=1^{p^2}\in K$. Para qualquer decomposição válida, $y=1^k$, com $1\leq k\leq|xy|\leq p$. Bombeando com $i=2$,
 
 $$
 |xy^2z|=p^2+k.
@@ -2776,7 +2776,7 @@ $$
 p^2<p^2+k\leq p^2+p<p^2+2p+1=(p+1)^2.
 $$
 
-Portanto, o comprimento de $xy^2z$ está estritamente entre dois quadrados perfeitos consecutivos, $p^2$ e $(p+1)^2$, e não pode ser ele próprio um quadrado perfeito. Logo, $xy^2z\notin F$, e $F$ não é regular.
+Portanto, o comprimento de $xy^2z$ está estritamente entre dois quadrados perfeitos consecutivos, $p^2$ e $(p+1)^2$, e não pode ser ele próprio um quadrado perfeito. Logo, $xy^2z\notin K$, e $K$ não é regular.
 
 Esse exemplo evidencia outra limitação dos autômatos finitos: as linguagens regulares sobre um alfabeto de um único símbolo possuem comprimentos que, a partir de certo ponto, se repetem periodicamente. Sequências de comprimentos cujas diferenças crescem indefinidamente, como os quadrados perfeitos, não podem ser reconhecidas por um autômato finito.
 
@@ -2890,16 +2890,16 @@ Na próxima seção será apresentada a ferramenta `Flex`, amplamente utilizada 
 
 ## Lex/Flex - geradores de analisadores léxicos
 
-A primeira fase do compilador deve ler o arquivo fonte e converter sequência de caracteres em *tokens*. A construção dessa rotina não é tão complicada de se implementar, no entanto, existem ferramentas que podem ser utilizadas para automatizar essa fase da tradução. Lex é uma ferramenta usada para geração de analisadores léxicos. Especifica-se padrões léxicos para lex usando expressões regulares. E para cada símbolo encontrado associa-se uma ação que pode ser, por exemplo, retornar a codificação numérica (*token*) do símbolo encontrado [@levine].
+A primeira fase do compilador deve ler o arquivo fonte e converter a sequência de caracteres em *tokens*. A construção dessa rotina não é tão complicada de se implementar, no entanto, existem ferramentas que podem ser utilizadas para automatizar essa fase da tradução. Lex é uma ferramenta usada para geração de analisadores léxicos. Os padrões léxicos são especificados para o Lex por meio de expressões regulares. E para cada símbolo encontrado associa-se uma ação que pode ser, por exemplo, retornar a codificação numérica (*token*) do símbolo encontrado [@levine].
 
 A ferramenta lex funciona basicamente implementando os algoritmos de Conversão de Expressões Regulares em autômatos finitos não determinísticos e destes para autômatos finitos determinísticos, conforme apresentado anteriormente. Essa tradução transforma as expressões regulares num código em linguagem C que implementa um autômato de estados finitos para reconhecimento dos símbolos léxicos. O próximo estado é determinado pela indexação numa tabela de estados gerada pelo computador usando o próximo caractere de entrada e o estado corrente.
 
 ### Metacaracteres Lex
 
-Alguns carateres tem um significado especial nas expressões regulares escritas para Lex. Os principais são apresentados na @tbl-metacaracteres.
+Alguns caracteres têm um significado especial nas expressões regulares escritas para Lex. Os principais são apresentados na @tbl-metacaracteres.
 
 ::: {#tbl-metacaracteres}
-| **Metacaracter** | **Correspondência**                          |
+| **Metacaractere** | **Correspondência**                          |
 |:----------------:|:---------------------------------------------|
 |        $x$         | caractere 'x', exceto nova linha              |
 |        $.$         | Qualquer caractere exceto nova linha          |
@@ -2938,7 +2938,7 @@ Alguns exemplos de correspondências entre expressões regulares para Lex e os s
 : Exemplos de Expressões Regulares para Lex
 :::
 
-As expressões regulares em lex são compostas de metacaracteres (@tbl-metacaracteres). Os exemplos de casamento de padrões são mostrados na @tbl-exemplosLex. Com uma classe de caracteres, os caracteres normais perdem seu significado. Os dois caracteres usados em classes de caracteres (entre colchetes) são o hífen ("-") e o circunflexo ("\^"). Quando usado entre dois caracteres o hífen significa o intervalo de caracteres. O circunflexo, quando usado como o primeiro caractere, nega a expressão. Se dois padrões reconhecem o mesmo string, o casamento mais longo é utilizado. No caso de dois casamentos de padrões com o mesmo comprimento, então o primeiro padrão listado é usado.
+As expressões regulares em lex são compostas de metacaracteres (@tbl-metacaracteres). Os exemplos de casamento de padrões são mostrados na @tbl-exemplosLex. Dentro de uma classe de caracteres, os operadores perdem seu significado especial. Os dois caracteres usados em classes de caracteres (entre colchetes) são o hífen ("-") e o circunflexo ("\^"). Quando usado entre dois caracteres o hífen significa o intervalo de caracteres. O circunflexo, quando usado como o primeiro caractere, nega a expressão. Se dois padrões reconhecem a mesma cadeia, o casamento mais longo é utilizado. No caso de dois casamentos de padrões com o mesmo comprimento, então o primeiro padrão listado é usado.
 
 O arquivo de entrada para Lex tem o seguinte formato:
 
@@ -2977,29 +2977,29 @@ int main(void) {
 }
 ```
 
-Dois padrões foram especificados na seção de regras. Cada padrão tem que começar na primeira coluna do arquivo texto. Estes são seguidos por caractere em branco (espaço, tabulação ou nova linha) e uma ação opcional associada com o padrão. A ação pode ser um único comando C ou múltiplos comandos delimitados por chaves. Qualquer comando que não começa na primeira coluna é copiado como está para o arquivo C gerado. Podemos usar comentários no arquivo lex. Neste exemplo há dois padrões "." e "\$\$n", com a ação ECHO associada com cada padrão. Várias macros e variáveis são pré-definidas por lex. ECHO é uma macro que escreve o código reconhecido pelo padrão léxico. Esta é a ação default para qualquer string não reconhecido. Normalmente, ECHO é definido como:
+Dois padrões foram especificados na seção de regras. Cada padrão tem que começar na primeira coluna do arquivo texto. Estes são seguidos por caractere em branco (espaço, tabulação ou nova linha) e uma ação opcional associada com o padrão. A ação pode ser um único comando C ou múltiplos comandos delimitados por chaves. Qualquer comando que não começa na primeira coluna é copiado como está para o arquivo C gerado. Podemos usar comentários no arquivo lex. Neste exemplo há dois padrões "." e "\\n", com a ação ECHO associada com cada padrão. Várias macros e variáveis são predefinidas por lex. ECHO é uma macro que escreve o código reconhecido pelo padrão léxico. Esta é a ação default para qualquer cadeia não reconhecida. Normalmente, ECHO é definida como:
 
 ```         
 #define ECHO fwrite(yytext, yyleng, 1, yyout)
 ```
 
-A variável yytext é um ponteiro para o string reconhecido (terminado por NULL), e yyleng é o tamanho do string reconhecido. A variável yyout é o arquivo de saída, e o default é stdout. A função yywrap é chamada por lex quando a entrada é esgotada. Retorna um se terminou, ou 0 se mais processamento é necessário. Todo programa C completo precisa de uma função main. Neste exemplos, nós simplesmente chamamos yylex, o ponto de entrada principal para lex. Algumas implementações de lex incluem cópias de main e yywrap na biblioteca, eliminando a necessidade de codificá-las explicitamente.
+A variável `yytext` é um ponteiro para a cadeia reconhecida (terminada pelo caractere nulo `'\0'`), e `yyleng` é o tamanho dessa cadeia. A variável yyout é o arquivo de saída, e o default é stdout. A função yywrap é chamada por lex quando a entrada é esgotada. Retorna um se terminou, ou 0 se mais processamento é necessário. Todo programa C completo precisa de uma função main. Neste exemplo, nós simplesmente chamamos yylex, o ponto de entrada principal para lex. Algumas implementações de lex incluem cópias de main e yywrap na biblioteca, eliminando a necessidade de codificá-las explicitamente.
 
-Algumas das funções, macros e variáveis pré-definidas no arquivo gerado por Lex estão listados na @tbl-variaveisLex.
+Algumas das funções, macros e variáveis predefinidas no arquivo gerado por Lex estão listadas na @tbl-variaveisLex.
 
 ::: {#tbl-variaveisLex}
 | **Nome** | **Função** |
 |:--:|:--:|
 | int yylex(void) | Função principal do analisador que retorna o próximo token. |
 | char \*yytext | Ponteiro para o padrão léxico (string) reconhecido. |
-| yyleng | Tamanho do string reconhecido. |
+| yyleng | Tamanho da cadeia reconhecida. |
 | yylval | Valor associado com o token. |
 | int yywrap(void) | wrapup, retorna 1 se acabou, 0 se não acabou. |
 | FILE \*yyout | Arquivo de saída. |
 | FILE \*yyin | Arquivo de entrada. |
 | INITIAL | Condição inicial. |
 | BEGIN condition | Troca a condição inicial. |
-| ECHO | Escreve o string reconhecido. |
+| ECHO | Escreve a cadeia reconhecida. |
 
 : Variáveis, Macros e Funções geradas por Lex
 :::
@@ -3030,7 +3030,7 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-A seção de definições é composta de substituições, códigos e estados iniciais. O código na seção de definições é copiado como está para o topo do arquivo C gerado e precisa ser delimitado com os marcadores "%{" and "%}". As substituições simplificam as regras para casamento de padrões. Por exemplo, podemos definir dígitos e letras como segue:
+A seção de definições é composta de substituições, códigos e estados iniciais. O código na seção de definições é copiado como está para o topo do arquivo C gerado e precisa ser delimitado com os marcadores "%{" e "%}". As substituições simplificam as regras para casamento de padrões. Por exemplo, podemos definir dígitos e letras como segue:
 
 ```         
 digit     [0-9]
@@ -3122,7 +3122,7 @@ inicio
 fimprograma
 ```
 
-Obtem-se como saída a seguinte tabela:
+Obtém-se como saída a seguinte tabela:
 
 ```         
    programa: palavra reservada
@@ -3210,7 +3210,7 @@ int main (void) {
 }
 ```
 
-A exclusão dos comentários tem um tratamento especial na sintaxe Lex/Flex. A marca de início de comentário, normalmente representada por uma sequência de símbolos como /\* e (\*, determina uma configuração especial para o autômato. A partir dessa sequência, o analisador léxico deve descartar todos os símbolos, exceto a marca de fim de linha que é utilizada na contagem de linhas do arquivo fonte. Essa contagem é necessária para que as rotinas de tratamento de erro possam indicar a linha correta do erro. E quando o autômato identifica a sequência que fecha o comentário (\*/ ou \*)), o autômato deve retornar ao seu estado normal. A @fig-af-coment representa o autômato para o tratamento de comentário de linhas. O autômato vai para o estado X quando encontra a marca de início de comentário. Nesse estado, o autômato consome os símbolos da entrada, quando encontra a sequência que marca o fim do comentário, o autômato volta ao estado inicial de aceitação.
+A exclusão dos comentários tem um tratamento especial na sintaxe Lex/Flex. A marca de início de comentário, normalmente representada por uma sequência de símbolos como /\* e (\*, determina uma configuração especial para o autômato. A partir dessa sequência, o analisador léxico deve descartar todos os símbolos, exceto a marca de fim de linha que é utilizada na contagem de linhas do arquivo fonte. Essa contagem é necessária para que as rotinas de tratamento de erro possam indicar a linha correta do erro. Quando o autômato identifica a sequência que fecha o comentário, como \*/ ou \*), ele deve retornar ao seu estado normal. A @fig-af-coment representa o autômato para o tratamento de comentário de linhas. O autômato vai para o estado X quando encontra a marca de início de comentário. Nesse estado, o autômato consome os símbolos da entrada, quando encontra a sequência que marca o fim do comentário, o autômato volta ao estado inicial de aceitação.
 
 ![Comentário para autômatos de estados finitos](/chapters/images/automato-comentario.png){#fig-af-coment width="70%"}
 
@@ -3353,7 +3353,7 @@ As estruturas aninhadas das linguagens de programação, como expressões com pa
 
 ## Exercícios
 
-1.  Seja $\Sigma=\{a,b\}$, com $a<b$. Liste, em ordem lexicográfica agrupada por comprimento, todas as cadeias de $\Sigma^*$ com comprimento menor ou igual a $3$. Quantas cadeias de comprimento $n$ existem sobre $\Sigma$?
+1.  Seja $\Sigma=\{a,b\}$, com $a<b$. Liste, em ordem canônica, todas as cadeias de $\Sigma^*$ com comprimento menor ou igual a $3$. Quantas cadeias de comprimento $n$ existem sobre $\Sigma$?
 
 2.  Para a cadeia $w=abba$, determine todos os seus prefixos e sufixos, o reverso $w^R$, a potência $w^2$ e o comprimento $|w^3|$. A cadeia $w$ é um palíndromo?
 

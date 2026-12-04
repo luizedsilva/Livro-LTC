@@ -124,6 +124,8 @@ Cada fase é detalhada nas subseções seguintes; em linhas gerais:
 - a **otimização** transforma essa representação para torná-la mais eficiente, preservando seu comportamento;
 - a **geração de código** produz o código para a máquina ou plataforma-alvo.
 
+As três primeiras fases constituem a etapa de **análise**, que reconhece a estrutura e verifica o significado do programa; as demais constituem a etapa de **síntese**, que produz o programa-alvo.
+
 A @fig-fases apresenta uma visão geral dessas fases.
 
 ![As fases da compilação](/chapters/images/fases.png){#fig-fases width=70%}
@@ -214,10 +216,10 @@ Uma entrada da tabela pode conter diferentes informações, dependendo da lingua
 
 Um exemplo simplificado de tabela de símbolos é apresentado na @tbl-simbolos.
 
-| Nome |  Tipo | Endereço |
-| :--: | :---: | -------: |
-|  `A` | `int` |        0 |
-|  `B` | `int` |        1 |
+| Nome |  Tipo  | Endereço |
+| :--: | :----: | -------: |
+|  `A` | `byte` |        0 |
+|  `B` | `byte` |        1 |
 
 : Exemplo de tabela de símbolos {#tbl-simbolos}
 
@@ -358,13 +360,13 @@ Essa transformação elimina a repetição desnecessária da atribuição.
 
 As otimizações podem ser realizadas em diferentes níveis. Algumas dependem apenas da estrutura lógica do programa e podem ser realizadas independentemente do processador. Outras dependem das características da arquitetura da máquina-alvo e, portanto, são realizadas em uma etapa mais próxima da geração do código final.
 
-#### Otimização local
+#### Otimização dependente da máquina
 
-A **otimização local** considera características específicas do código produzido para uma determinada arquitetura. Nesse nível, o compilador pode utilizar informações sobre o conjunto de instruções, os registradores disponíveis, os modos de endereçamento e outras características do processador-alvo.
+A **otimização dependente da máquina** considera características específicas do código produzido para uma determinada arquitetura. Nesse nível, o compilador pode utilizar informações sobre o conjunto de instruções, os registradores disponíveis, os modos de endereçamento e outras características do processador-alvo.
 
 Por exemplo, uma sequência de operações da representação intermediária pode ser substituída por uma instrução específica do processador que realize a mesma tarefa com menor número de instruções.
 
-A otimização local é, portanto, fortemente dependente da arquitetura para a qual o código está sendo gerado. Essa característica estabelece uma separação importante entre as otimizações independentes da máquina e aquelas que exploram características específicas do ambiente de execução.
+Esse tipo de otimização é, portanto, fortemente dependente da arquitetura para a qual o código está sendo gerado. Essa característica estabelece uma separação importante entre as otimizações independentes da máquina e aquelas que exploram características específicas do ambiente de execução.
 
 ### Geração de código objeto
 
@@ -406,7 +408,7 @@ Para estudar esses formalismos com precisão, é necessário um vocabulário mat
 
 2.  Linguagens como Java e Python combinam compilação e interpretação. Descreva como isso ocorre, identificando o programa-fonte e o programa-alvo de cada etapa.
 
-3.  Liste os *tokens* produzidos pela análise léxica para o trecho da linguagem Simples a seguir, classificando cada um como palavra reservada, identificador, número ou operador.
+3.  Liste os *tokens* produzidos pela análise léxica para o trecho a seguir, escrito na linguagem Simples (que será apresentada no @sec-analise-sintatica), sabendo que `se`, `entao` e `fimse` são palavras reservadas e que `<-` é o operador de atribuição. Classifique cada um como palavra reservada, identificador, número ou operador.
 
     ```{.simples}
     se a > 10 entao
@@ -416,8 +418,8 @@ Para estudar esses formalismos com precisão, é necessário um vocabulário mat
 
 4.  Indique em qual fase da compilação (léxica, sintática ou semântica) cada erro a seguir é detectado, justificando sua resposta.
 
-    a.  Uso do caractere `@` em um programa da linguagem Simples.
-    b.  O comando `a <- + 3`.
+    a.  Uso do caractere `@`, que não pertence ao alfabeto da linguagem.
+    b.  O comando de atribuição `a <- + 3`, em que falta um operando.
     c.  O uso de uma variável que não foi declarada.
     d.  A atribuição de uma expressão lógica a uma variável inteira.
     e.  Um comando `enquanto` sem o `fimenquanto` correspondente.
